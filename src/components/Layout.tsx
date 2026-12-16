@@ -1,10 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Home, Plane, Plus, Settings } from 'lucide-react'
+import { Home, Plane, Plus, Scale, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const items = [
   { to: '/', label: 'Viagens', icon: Home, end: true },
   { to: '/nova', label: 'Nova viagem', icon: Plus },
+  { to: '/comparar', label: 'Comparar destinos', icon: Scale },
   { to: '/definicoes', label: 'Definições', icon: Settings },
 ]
 
