@@ -37,23 +37,23 @@ export default function Landing() {
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-slate-950 text-white">
-      <img src={fundo} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" style={{ animation: 'ken 40s ease-in-out infinite alternate' }} />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/50 via-slate-950/10 to-transparent" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/25" />
+      <img src={fundo} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover brightness-[1.35] contrast-[1.05] saturate-[1.1]" style={{ animation: 'ken 40s ease-in-out infinite alternate' }} />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/30 via-transparent to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/30" />
 
       <header className="flex items-center justify-between p-5 sm:px-10">
         <Link to="/" className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sun-soft to-sun shadow-lg shadow-orange-500/30"><Plane size={20} className="-rotate-12" /></span><span className="font-display text-2xl font-semibold">Viagens</span></Link>
         <nav aria-label="Início" className="flex items-center gap-2 text-sm font-semibold">
-          <button type="button" onClick={som.alternar} aria-pressed={som.ativo} aria-label={som.ativo ? 'Desligar sons' : 'Ligar sons'} className="rounded-full bg-white/10 p-2.5 backdrop-blur hover:bg-white/20">{som.ativo ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
-          <Link to="/viagens" className="rounded-full bg-white/10 px-4 py-2.5 backdrop-blur hover:bg-white/20">As minhas viagens</Link>
-          <Link to="/em-viagem" className="hidden rounded-full bg-white/10 px-4 py-2.5 backdrop-blur hover:bg-white/20 sm:block">Em viagem</Link>
+          <button type="button" onClick={som.alternar} aria-pressed={som.ativo} aria-label={som.ativo ? 'Desligar sons' : 'Ligar sons'} className="rounded-full bg-slate-950/35 p-2.5 backdrop-blur hover:bg-slate-950/50">{som.ativo ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
+          <Link to="/viagens" className="rounded-full bg-slate-950/35 px-4 py-2.5 backdrop-blur hover:bg-slate-950/50">As minhas viagens</Link>
+          <Link to="/em-viagem" className="hidden rounded-full bg-slate-950/35 px-4 py-2.5 backdrop-blur hover:bg-slate-950/50 sm:block">Em viagem</Link>
         </nav>
       </header>
 
       <main className="flex min-h-[calc(100vh-5.5rem)] flex-col justify-between px-5 pb-6 pt-6 sm:px-10">
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-start">
           <div className="max-w-4xl">
-            <h1 className="anim-up text-5xl font-semibold leading-[1.02] drop-shadow-lg sm:text-7xl lg:text-8xl">O teu consultor de viagens pessoal</h1>
+            <h1 className="anim-up text-5xl font-semibold leading-[1.02] [text-shadow:0_2px_24px_rgb(0_0_0/.45)] sm:text-7xl lg:text-8xl">O teu consultor de viagens pessoal</h1>
             <p className="anim-up mt-6 max-w-md text-lg text-white/85" style={{ '--d': '.12s' } as React.CSSProperties}>Das cidades vibrantes aos cumes mais altos: planeia, compara e leva tudo contigo.</p>
           </div>
           {proxima && (
