@@ -36,6 +36,7 @@ describe('páginas dos módulos', () => {
     const reservar = screen.getByRole('link', { name: /reservar antes/ })
     expect(reservar).toHaveAttribute('href', expect.stringContaining('getyourguide.pt/s/?q=Coliseu%20Roma'))
     expect(reservar).toHaveAttribute('target', '_blank')
+    expect(screen.getAllByRole('link', { name: 'TripAdvisor' }).some((a) => a.getAttribute('href')?.includes('q=Coliseu%20Roma'))).toBe(true)
     expect(screen.getAllByRole('link', { name: 'Civitatis' })[0]).toHaveAttribute('href', expect.stringContaining('q=Coliseu%20Roma'))
     expect(screen.getAllByRole('link', { name: 'Viator' })[0]).toHaveAttribute('href', expect.stringContaining('text=Coliseu%20Roma'))
     expect(screen.getByText(/1 EUR ≈ 1.10 USD/)).toBeInTheDocument()
@@ -64,6 +65,7 @@ describe('páginas dos módulos', () => {
     expect(within(painel).getByText('Romântico')).toBeInTheDocument()
     expect(screen.getByText(/não foram localizados no mapa/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Booking.com' })).toHaveAttribute('href', expect.stringContaining('Hotel+Barato'))
+    expect(screen.getByRole('link', { name: 'TripAdvisor' })).toHaveAttribute('href', expect.stringContaining('Hotel%20Barato%20Roma'))
   })
 
   it('Transportes: alterna entre chegada e destino e mostra recomendações', async () => {

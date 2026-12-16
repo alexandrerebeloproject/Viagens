@@ -6,7 +6,7 @@ import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { ClimateChart, Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
-import { activityLinks, civitatisUrl, flightLinks, getYourGuideUrl, groundTransportLinks, hotelLinks, mapsSearchUrl, restaurantLinks, tripLinkParams, viatorUrl } from '@/lib/deeplinks'
+import { activityLinks, civitatisUrl, flightLinks, getYourGuideUrl, groundTransportLinks, hotelLinks, mapsSearchUrl, restaurantLinks, tripAdvisorUrl, tripLinkParams, viatorUrl } from '@/lib/deeplinks'
 import { overviewDef } from '@/lib/modules/overview'
 import type { OverviewData } from '@/lib/schemas/overview'
 import type { Trip } from '@/lib/types'
@@ -82,7 +82,7 @@ export default function Overview({ trip }: { trip: Trip }) {
                       {a.dica && <p className="text-slate-500">{a.dica}</p>}
                       <p className="text-xs">
                         {a.reservarAntecipado && <>Bilhetes: <a className={link} target="_blank" rel="noopener noreferrer" href={getYourGuideUrl(q)}>GetYourGuide</a> · <a className={link} target="_blank" rel="noopener noreferrer" href={civitatisUrl(q)}>Civitatis</a> · <a className={link} target="_blank" rel="noopener noreferrer" href={viatorUrl(q)}>Viator</a> · </>}
-                        <a className={link} target="_blank" rel="noopener noreferrer" href={mapsSearchUrl(`${a.nome}, ${trip.destino}`)}>Ver no Google Maps</a>
+                        <a className={link} target="_blank" rel="noopener noreferrer" href={tripAdvisorUrl(q)}>TripAdvisor</a> · <a className={link} target="_blank" rel="noopener noreferrer" href={mapsSearchUrl(`${a.nome}, ${trip.destino}`)}>Ver no Google Maps</a>
                       </p>
                     </li>
                   )
