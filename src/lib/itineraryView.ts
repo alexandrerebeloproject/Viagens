@@ -27,7 +27,10 @@ export function deslocacaoTotalMin(d: Dia): number {
 
 export const diaSobrecarregado = (d: Dia, limite = MAX_DESLOCACAO_DIA_MIN) => deslocacaoTotalMin(d) > limite
 
-export interface Conflito { tipo: 'sobreposicao' | 'hora_invalida' | 'noite'; mensagem: string }
+/** Atrasos até este valor (minutos) não contam como conflito: o itinerário é uma estimativa. */
+export const TOLERANCIA_ATRASO_MIN = 5
+
+export interface Conflito { tipo: 'sobreposicao' | 'hora_invalida' | 'noite'; mensagem: string; atrasoMin?: number }
 
 /** Verifica se os horários do dia são coerentes (sem sobreposições nem horas inválidas). */
 export function encontrarConflitos(d: Dia): Conflito[] {
@@ -41,8 +44,8 @@ export function encontrarConflitos(d: Dia): Conflito[] {
     const fimPrev = prev ? fimBloco(prev) : undefined
     if (prev && fimPrev !== undefined) {
       const chegada = fimPrev + (b.deslocacaoAnterior.minutos || 0)
-      if (chegada > ini) {
-        out.push({ tipo: 'sobreposicao', mensagem: `"${prev.atividade}" termina às ${formatHora(fimPrev)} e a deslocação (${b.deslocacaoAnterior.minutos} min) chega depois do início de "${b.atividade}" (${b.hora}).` })
+      if (chegada - ini > TOLERANCIA_ATRASO_MIN) {
+        out.push({ tipo: 'sobreposicao', atrasoMin: chegada - ini, mensagem: `"${prev.atividade}" termina às ${formatHora(fimPrev)} e a deslocação (${b.deslocacaoAnterior.minutos} min) chega ${chegada - ini} min depois do início de "${b.atividade}" (${b.hora}).` })
       }
     }
   }
