@@ -121,3 +121,22 @@ describe('GeminiProvider', () => {
     expect(out).toEqual([{ a: 1 }])
   })
 })
+
+describe('structure: plano B para esquemas complexos', () => {
+  it('se o Google recusar o esquema (400) repete com o esquema no prompt', async () => {
+    const f = vi.fn()
+      .mockResolvedValueOnce(new Response('schema too complex', { status: 400 }))
+      .mockResolvedValueOnce(ok(reply('{"a":2}')))
+    vi.stubGlobal('fetch', f)
+    expect(await mk().structure('t', z.object({ a: z.number() }), { system: 's' })).toEqual({ a: 2 })
+    const second = JSON.parse(f.mock.calls[1][1].body)
+    expect(second.generationConfig.responseSchema).toBeUndefined()
+    expect(second.contents[0].parts[0].text).toContain('ESQUEMA JSON')
+  })
+  it('não repete em erros de chave', async () => {
+    const f = vi.fn().mockResolvedValue(new Response('API key not valid', { status: 400 }))
+    vi.stubGlobal('fetch', f)
+    await expect(mk().structure('t', z.object({}), { system: 's' })).rejects.toMatchObject({ kind: 'auth' })
+    expect(f).toHaveBeenCalledTimes(1)
+  })
+})

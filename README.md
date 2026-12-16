@@ -1,7 +1,7 @@
 # Viagens — consultor de viagens pessoal (gratuito)
 
 App web (PWA) para planear viagens. Os dados ficam **só no teu dispositivo** (IndexedDB).
-Plano completo de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado atual: Fase 2 concluída** (motor Gemini com pesquisa web, APIs abertas, links diretos, componentes base). Os módulos de planeamento chegam na Fase 3.
+Plano completo de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado atual: Fase 3 concluída** (Planeador, Hotéis e Transportes com mapa, clima e links de reserva). Itinerário e experiências chegam na Fase 4.
 
 ## Desenvolver
 ```bash

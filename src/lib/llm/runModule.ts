@@ -5,14 +5,14 @@ import { LLMError } from './errors'
 import { hashInputs } from './hash'
 import type { LLMProvider } from './provider'
 
-export interface ModuleDef<T> {
+export interface ModuleDef<T, U = T> {
   key: ModuleKey
   schema: ZodType<T>
   /** Módulos cujos dados já gerados entram como contexto (coerência e menos quota). */
   dependsOn?: ModuleKey[]
   prompt: (trip: Trip, context: string) => string
   /** Cálculos determinísticos (geocodificação, rotas, câmbio, somas) depois da validação. */
-  postProcess?: (data: T, trip: Trip, onProgress: (msg: string) => void) => Promise<T>
+  postProcess?: (data: T, trip: Trip, onProgress: (msg: string) => void) => Promise<U>
 }
 
 export interface RunOptions {
@@ -38,12 +38,12 @@ function formatIssues(err: { issues: { path: PropertyKey[]; message: string }[] 
 }
 
 /** Pipeline pesquisa → estruturação → validação (+1 tentativa) → pós-processamento. */
-export async function runModule<T>(
-  def: ModuleDef<T>,
+export async function runModule<T, U = T>(
+  def: ModuleDef<T, U>,
   trip: Trip,
   provider: LLMProvider,
   opts: RunOptions,
-): Promise<ModuleResult<T>> {
+): Promise<ModuleResult<U>> {
   const progress = opts.onProgress ?? (() => {})
   const ctx = buildDependencyContext(trip, def.dependsOn)
   const system = SYSTEM_PROMPT
@@ -70,10 +70,10 @@ export async function runModule<T>(
   }
   if (data === undefined) throw new LLMError('invalid', feedback?.split('\n')[0], research.text)
 
-  if (def.postProcess) data = await def.postProcess(data, trip, progress)
+  const final = (def.postProcess ? await def.postProcess(data, trip, progress) : data) as U
 
   return {
-    data,
+    data: final,
     sources: research.sources,
     generatedAt: new Date().toISOString(),
     model: opts.model,

@@ -1,0 +1,61 @@
+import { useEffect } from 'react'
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+
+export interface MapMarker {
+  id: string
+  lat: number
+  lon: number
+  label: string
+  kind: 'hotel' | 'atracao' | 'restaurante' | 'outro'
+  detail?: string
+}
+
+export const KIND_STYLE: Record<MapMarker['kind'], { color: string; label: string }> = {
+  hotel: { color: '#0369a1', label: 'Hotéis' },
+  atracao: { color: '#c2410c', label: 'Atrações' },
+  restaurante: { color: '#15803d', label: 'Restaurantes' },
+  outro: { color: '#6b21a8', label: 'Outros' },
+}
+
+function FitBounds({ markers }: { markers: MapMarker[] }) {
+  const map = useMap()
+  // Chave estável: só reajusta quando os pontos mudam (e não a cada render).
+  const key = markers.map((m) => `${m.id}:${m.lat}:${m.lon}`).join('|')
+  useEffect(() => {
+    if (!key) return
+    const pts = key.split('|').map((k) => k.split(':').slice(-2).map(Number) as [number, number])
+    map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 16, animate: false })
+  }, [map, key])
+  return null
+}
+
+export default function MapView({ markers, height = 380 }: { markers: MapMarker[]; height?: number }) {
+  if (!markers.length) {
+    return <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-600">Sem localizações para mostrar no mapa.</p>
+  }
+  const kinds = [...new Set(markers.map((m) => m.kind))]
+  return (
+    <div className="space-y-2">
+      <div style={{ height }} className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+        <MapContainer center={[markers[0].lat, markers[0].lon]} zoom={13} scrollWheelZoom={false} zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} style={{ height: '100%', width: '100%' }}>
+          <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          <FitBounds markers={markers} />
+          {markers.map((m) => (
+            <CircleMarker key={m.id} center={[m.lat, m.lon]} radius={9} pathOptions={{ color: '#fff', weight: 2, fillColor: KIND_STYLE[m.kind].color, fillOpacity: 0.95 }}>
+              <Popup><strong>{m.label}</strong>{m.detail && <><br />{m.detail}</>}</Popup>
+            </CircleMarker>
+          ))}
+        </MapContainer>
+      </div>
+      <ul className="flex flex-wrap gap-3 text-xs" aria-label="Legenda do mapa">
+        {kinds.map((k) => (
+          <li key={k} className="flex items-center gap-1">
+            <span className="inline-block h-3 w-3 rounded-full" style={{ background: KIND_STYLE[k].color }} />{KIND_STYLE[k].label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

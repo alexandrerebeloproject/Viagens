@@ -13,21 +13,21 @@ import { formatDate } from '@/lib/format'
 import type { ModuleResult, Trip } from '@/lib/types'
 import { useSettings } from '@/store/settingsStore'
 
-interface Props<T> {
+interface Props<T, U> {
   trip: Trip
-  def: ModuleDef<T>
+  def: ModuleDef<T, U>
   title: string
-  children: (data: T, result: ModuleResult<T>) => ReactNode
+  children: (data: U, result: ModuleResult<U>) => ReactNode
 }
 
 /** Botão "Gerar/Regenerar" + estados (a gerar, erro com tentar de novo, dados desatualizados) + resultado. */
-export default function ModuleRunner<T>({ trip, def, title, children }: Props<T>) {
+export default function ModuleRunner<T, U = T>({ trip, def, title, children }: Props<T, U>) {
   const { settings } = useSettings()
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState('')
   const [error, setError] = useState<LLMError | Error | null>(null)
   const abortRef = useRef<AbortController | null>(null)
-  const result = trip.modules[def.key] as ModuleResult<T> | undefined
+  const result = trip.modules[def.key] as ModuleResult<U> | undefined
   const stale = !!result && result.inputsHash !== hashInputs(trip)
 
   const run = async () => {

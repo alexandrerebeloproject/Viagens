@@ -109,15 +109,25 @@ export class GeminiProvider implements LLMProvider {
       'Usa apenas factos presentes no texto; se um dado não existir, omite-o (campos opcionais) ou usa um valor vazio. ' +
       'Valores monetários em número (sem símbolo).' +
       (opts.feedback ? `\n\nA tentativa anterior falhou na validação. Corrige estes erros:\n${opts.feedback}` : '')
-    const res = await this.request(
-      'generateContent',
-      {
-        systemInstruction: { parts: [{ text: opts.system }] },
-        contents: [{ role: 'user', parts: [{ text: `${instruction}\n\n--- INFORMAÇÃO ---\n${text}` }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: toGeminiSchema(schema) },
-      },
-      opts.signal,
-    )
+    const jsonSchema = toGeminiSchema(schema)
+    const call = (generationConfig: object, extra = '') =>
+      this.request(
+        'generateContent',
+        {
+          systemInstruction: { parts: [{ text: opts.system }] },
+          contents: [{ role: 'user', parts: [{ text: `${instruction}${extra}\n\n--- INFORMAÇÃO ---\n${text}` }] }],
+          generationConfig,
+        },
+        opts.signal,
+      )
+    let res: Response
+    try {
+      res = await call({ responseMimeType: 'application/json', responseSchema: jsonSchema })
+    } catch (e) {
+      // Esquemas muito complexos podem ser recusados (HTTP 400): repete só com JSON mode e o esquema no prompt.
+      if (!(e instanceof LLMError && e.kind === 'invalid' && /HTTP 400/.test(e.message))) throw e
+      res = await call({ responseMimeType: 'application/json' }, `\n\nESQUEMA JSON (obrigatório):\n${JSON.stringify(jsonSchema)}`)
+    }
     const json = (await res.json()) as GeminiResponse
     this.checkBlocked(json)
     const out = extractText(json)
