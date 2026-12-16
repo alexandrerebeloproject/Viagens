@@ -18,12 +18,13 @@ import Concierge from './Concierge'
 import Dashboard from './Dashboard'
 import Plan from './Plan'
 import Experiences from './Experiences'
+import Choices from './Choices'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 const TABS = [
   ['', 'Resumo'], ['planeador', 'Planeador'], ['itinerario', 'Itinerário'], ['hoteis', 'Hotéis'],
-  ['transportes', 'Transportes'], ['orcamento', 'Orçamento'], ['experiencias', 'Experiências'],
+  ['transportes', 'Transportes'], ['orcamento', 'Orçamento'], ['experiencias', 'Experiências'], ['escolhas', 'Minhas escolhas'],
   ['cerebro', 'Segundo cérebro'], ['dashboard', 'Dashboard'], ['concierge', 'Plano total'], ['plano', 'Plano de viagem'],
 ] as const
 
@@ -78,6 +79,7 @@ export default function TripLayout() {
         <Route path="itinerario" element={<Itinerary trip={trip} />} />
         <Route path="experiencias" element={<Experiences trip={trip} />} />
         <Route path="orcamento" element={<Budget trip={trip} />} />
+        <Route path="escolhas" element={<Choices trip={trip} />} />
         <Route path="dashboard" element={<Dashboard trip={trip} />} />
         <Route path="concierge" element={<Concierge trip={trip} />} />
         <Route path="plano" element={<Plan trip={trip} />} />

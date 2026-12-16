@@ -1,3 +1,5 @@
+import { mesmaCoisa, norm } from './nomes'
+import { reservadaPorEscolha } from './escolhas'
 import { total } from './budget'
 import { documentosUrgentes } from './dashboard'
 import { daysUntil } from './format'
@@ -22,21 +24,9 @@ export interface Insight {
   dia?: number
 }
 
-const PARASITAS = new Set(['the', 'del', 'della', 'delle', 'dei', 'dos', 'das', 'para', 'com', 'visita', 'bilhete', 'bilhetes', 'reserva', 'aula', 'tour', 'hora', 'marcada'])
-const tokens = (s: string) => new Set(norm(s).split(' ').filter((w) => w.length > 2 && !PARASITAS.has(w)))
-/** Duas descrições falam da mesma coisa? (≥ 60 % das palavras da mais curta em comum, e pelo menos 2 quando possível). */
-export function mesmaCoisa(a: string, b: string): boolean {
-  const ta = tokens(a), tb = tokens(b)
-  const menor = Math.min(ta.size, tb.size)
-  if (!menor) return false
-  const comum = [...ta].filter((w) => tb.has(w)).length
-  return comum >= Math.min(2, menor) && comum / menor >= 0.6
-}
-
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
 /** Há uma reserva (não cancelada) cuja descrição menciona a atividade (ou vice-versa)? */
 const temReserva = (trip: Trip, nome: string) => {
-  return trip.bookings.some((b) => b.estado !== 'cancelado' && mesmaCoisa(b.descricao, nome))
+  return trip.bookings.some((b) => b.estado !== 'cancelado' && mesmaCoisa(b.descricao, nome)) || reservadaPorEscolha(trip, nome)
 }
 
 /** Deteções determinísticas (não gastam quota): dias cheios, conflitos, orçamento, reservas e documentos. */
@@ -115,3 +105,5 @@ export function caminhoDeResolucao(i: Pick<Insight, 'pagina' | 'dia'>): string {
 }
 
 export const eConflito = (i: Insight) => i.tipo === 'conflito'
+
+export { mesmaCoisa }
