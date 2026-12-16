@@ -16,9 +16,9 @@ export default function ClimateChart({ clima }: { clima: MonthClimate[] }) {
             <YAxis yAxisId="c" orientation="right" unit="mm" />
             <Tooltip />
             <Legend />
-            <Bar yAxisId="c" dataKey="Chuva (mm)" fill="#38bdf8" opacity={0.6} />
+            <Bar yAxisId="c" dataKey="Chuva (mm)" fill="#d5b87f" opacity={0.6} />
             <Line yAxisId="t" type="monotone" dataKey="Máx. (°C)" stroke="#ea580c" strokeWidth={2} />
-            <Line yAxisId="t" type="monotone" dataKey="Mín. (°C)" stroke="#2563eb" strokeWidth={2} />
+            <Line yAxisId="t" type="monotone" dataKey="Mín. (°C)" stroke="#6b7a8f" strokeWidth={2} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

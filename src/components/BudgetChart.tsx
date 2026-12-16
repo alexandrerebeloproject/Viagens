@@ -16,8 +16,8 @@ export default function BudgetChart({ data, moeda }: { data: BudgetData; moeda: 
             <YAxis unit={moeda === 'EUR' ? '€' : ` ${moeda}`} />
             <Tooltip />
             <Legend />
-            <Bar dataKey="Económico" fill="#38bdf8" isAnimationActive={false} />
-            <Bar dataKey="Intermédio" fill="#0369a1" isAnimationActive={false} />
+            <Bar dataKey="Económico" fill="#d5b87f" isAnimationActive={false} />
+            <Bar dataKey="Intermédio" fill="#8c6a2e" isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>

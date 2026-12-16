@@ -8,16 +8,18 @@
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
 
-  --color-sky-50: #eefaf9; --color-sky-100: #d5f2ef; --color-sky-200: #aee5df; --color-sky-300: #7bd2cb;
-  --color-sky-400: #43b9b1; --color-sky-500: #1f9d96; --color-sky-600: #14807c; --color-sky-700: #0f6664;
-  --color-sky-800: #0f5150; --color-sky-900: #0e4343; --color-sky-950: #062a2b;
+  /* acento: bronze / caramelo */
+  --color-sky-50: #faf6ee; --color-sky-100: #f2e8d5; --color-sky-200: #e6d2ad; --color-sky-300: #d5b87f;
+  --color-sky-400: #c19a54; --color-sky-500: #a8803a; --color-sky-600: #8c6a2e; --color-sky-700: #735526;
+  --color-sky-800: #5d4522; --color-sky-900: #4a371d; --color-sky-950: #2a1f10;
 
-  --color-slate-50: #fbf8f3; --color-slate-100: #f4efe6; --color-slate-200: #e8e1d4; --color-slate-300: #d6cdbc;
-  --color-slate-400: #9a9aa0; --color-slate-500: #6c7285; --color-slate-600: #4d556b; --color-slate-700: #2c3650;
-  --color-slate-800: #19223a; --color-slate-900: #0e1526; --color-slate-950: #080d1a;
+  /* neutros: creme / areia (claro) e castanho-café (escuro) */
+  --color-slate-50: #fbf7ef; --color-slate-100: #f5eee0; --color-slate-200: #eadfca; --color-slate-300: #d9cbae;
+  --color-slate-400: #a79b86; --color-slate-500: #7b705e; --color-slate-600: #594f41; --color-slate-700: #3d3529;
+  --color-slate-800: #2a241b; --color-slate-900: #1c1812; --color-slate-950: #12100c;
 
-  --color-sun: #ff7a45;
-  --color-sun-soft: #ffb36b;
+  --color-sun: #d9743c;
+  --color-sun-soft: #eca56a;
 
   --animate-fade-up: fade-up .55s cubic-bezier(.2,.7,.2,1) both;
   --animate-pop: pop .22s cubic-bezier(.2,.9,.3,1.2) both;
@@ -45,7 +47,7 @@
   :focus-visible { @apply outline-2 outline-offset-2 outline-sky-600 dark:outline-sky-400; }
   label { @apply block text-sm font-medium; }
   summary { @apply cursor-pointer; }
-  ::selection { background: rgb(67 185 177 / .35); }
+  ::selection { background: rgb(193 154 84 / .4); }
 }
 
 @layer components {

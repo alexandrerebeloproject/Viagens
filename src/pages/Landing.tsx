@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, Calendar, MapPin, Plane, Search, Users, Volume2, VolumeX } from 'lucide-react'
-import Paisagem from '@/components/Paisagem'
+import fundo from '@/assets/fundo.jpg'
 import DestinoFoto from '@/components/DestinoFoto'
 import DialogHost from '@/components/DialogHost'
 import { db } from '@/lib/db'
 import { daysUntil, formatDate } from '@/lib/format'
-import { fotoCenario } from '@/lib/foto'
 import { iniciarSomDeToque, useSom } from '@/lib/sound'
 
 const campo = 'w-full !rounded-none !border-0 !bg-transparent !px-0 !py-0 text-sm font-medium text-white placeholder:text-white/50 focus:!outline-none'
@@ -17,10 +16,7 @@ export default function Landing() {
   const nav = useNavigate()
   const som = useSom()
   const trips = useLiveQuery(() => db.trips.toArray(), [])
-  const [foto, setFoto] = useState<string>()
-  const [ok, setOk] = useState(false)
   const [f, setF] = useState({ origem: '', destino: '', dataInicio: '', dataFim: '', adultos: 2 })
-  useEffect(() => { let v = true; fotoCenario().then((u) => v && setFoto(u)).catch(() => undefined); return () => { v = false } }, [])
   useEffect(() => iniciarSomDeToque(), [])
 
   const viagens = (trips ?? []).filter((t) => !t.filhaDe)
@@ -41,10 +37,9 @@ export default function Landing() {
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-slate-950 text-white">
-      <Paisagem semente="landing" noite className="-z-30" />
-      {foto && <img src={foto} alt="" onLoad={() => setOk(true)} onError={() => setFoto(undefined)} className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-1000 ${ok ? 'opacity-100' : 'opacity-0'}`} style={ok ? { animation: 'ken 40s ease-in-out infinite alternate' } : undefined} />}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/70 via-slate-950/25 to-slate-950/10" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/40" />
+      <img src={fundo} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" style={{ animation: 'ken 40s ease-in-out infinite alternate' }} />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/50 via-slate-950/10 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/25" />
 
       <header className="flex items-center justify-between p-5 sm:px-10">
         <Link to="/" className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sun-soft to-sun shadow-lg shadow-orange-500/30"><Plane size={20} className="-rotate-12" /></span><span className="font-display text-2xl font-semibold">Viagens</span></Link>

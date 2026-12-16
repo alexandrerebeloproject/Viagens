@@ -7,7 +7,7 @@ const TEMAS = [
   { ceu: ['#ffe2b8', '#f6b36b', '#d9774a'], sol: '#fff6e0', a: '#b8593b', b: '#8f3f33', c: '#5e2a2e' }, // deserto
   { ceu: ['#c9d3ff', '#8e9bf0', '#5a58b8'], sol: '#f5f0ff', a: '#4a4a9e', b: '#33337a', c: '#20204f' }, // crepúsculo
 ]
-const NOITE = { ceu: ['#0b0d2e', '#171a4a', '#2a2a6b'], sol: '#e8ecff', a: '#2a3162', b: '#1a2048', c: '#0d112e' }
+const NOITE = { ceu: ['#2a2118', '#4a3a2a', '#7a6248'], sol: '#fff3dc', a: '#5a4733', b: '#3d3024', c: '#241b13' }
 
 const hash = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h }
 
