@@ -63,4 +63,9 @@ describe('deeplinks', () => {
     }
     expect(d.modeLinks('comboio', 'chegada', p)[0].url).toContain('01%2F05%2F2026')
   })
+  it('ticketLinks inclui nome e destino', () => {
+    const l = d.ticketLinks('MilanoCard', 'Milão')
+    expect(l.length).toBe(4)
+    expect(l.every((x) => decodeURIComponent(x.url).includes('MilanoCard Milão'))).toBe(true)
+  })
 })
