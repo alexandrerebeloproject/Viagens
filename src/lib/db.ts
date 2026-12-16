@@ -21,6 +21,7 @@ export const defaultSettings: Settings = {
   idioma: 'pt-PT',
   perfilPorOmissao: defaultProfile,
   tema: 'sistema',
+  pesquisaWeb: true,
 }
 
 class ViagensDB extends Dexie {

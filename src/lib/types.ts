@@ -84,6 +84,8 @@ export interface Settings {
   idioma: 'pt-PT'
   perfilPorOmissao: TravelerProfile
   tema: 'sistema' | 'claro' | 'escuro'
+  /** Usar pesquisa na web (Google Search). Desligar poupa quota mas perde fontes e dados recentes. */
+  pesquisaWeb: boolean
 }
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }
