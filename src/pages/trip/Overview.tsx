@@ -6,7 +6,7 @@ import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { ClimateChart, Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
-import { activityLinks, flightLinks, groundTransportLinks, hotelLinks, mapsSearchUrl, restaurantLinks, tripLinkParams } from '@/lib/deeplinks'
+import { activityLinks, civitatisUrl, flightLinks, getYourGuideUrl, groundTransportLinks, hotelLinks, mapsSearchUrl, restaurantLinks, tripLinkParams, viatorUrl } from '@/lib/deeplinks'
 import { overviewDef } from '@/lib/modules/overview'
 import type { OverviewData } from '@/lib/schemas/overview'
 import type { Trip } from '@/lib/types'
@@ -68,14 +68,25 @@ export default function Overview({ trip }: { trip: Trip }) {
 
             <Section title="Atrações imperdíveis">
               <ul className="space-y-3">
-                {d.atracoesImperdiveis.map((a) => (
-                  <li key={a.nome} className="text-sm">
-                    <p><strong>{a.nome}</strong> · {a.tempoVisita}{a.preco && <> · <PriceTag money={a.preco} /></>}
-                      {a.reservarAntecipado && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">reservar antes</span>}</p>
-                    {a.dica && <p className="text-slate-500">{a.dica}</p>}
-                    <a className="text-xs text-sky-600 underline" target="_blank" rel="noopener noreferrer" href={mapsSearchUrl(`${a.nome}, ${trip.destino}`)}>Ver no Google Maps</a>
-                  </li>
-                ))}
+                {d.atracoesImperdiveis.map((a) => {
+                  const q = `${a.nome} ${trip.destino}`
+                  const link = 'text-sky-600 underline'
+                  return (
+                    <li key={a.nome} className="text-sm">
+                      <p><strong>{a.nome}</strong> · {a.tempoVisita}{a.preco && <> · <PriceTag money={a.preco} /></>}
+                        {a.reservarAntecipado && (
+                          <a href={getYourGuideUrl(q)} target="_blank" rel="noopener noreferrer"
+                            title="Abrir pesquisa de bilhetes no GetYourGuide"
+                            className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 underline hover:bg-amber-200">reservar antes ↗</a>
+                        )}</p>
+                      {a.dica && <p className="text-slate-500">{a.dica}</p>}
+                      <p className="text-xs">
+                        {a.reservarAntecipado && <>Bilhetes: <a className={link} target="_blank" rel="noopener noreferrer" href={getYourGuideUrl(q)}>GetYourGuide</a> · <a className={link} target="_blank" rel="noopener noreferrer" href={civitatisUrl(q)}>Civitatis</a> · <a className={link} target="_blank" rel="noopener noreferrer" href={viatorUrl(q)}>Viator</a> · </>}
+                        <a className={link} target="_blank" rel="noopener noreferrer" href={mapsSearchUrl(`${a.nome}, ${trip.destino}`)}>Ver no Google Maps</a>
+                      </p>
+                    </li>
+                  )
+                })}
               </ul>
               <Map markers={markers(d)} />
             </Section>

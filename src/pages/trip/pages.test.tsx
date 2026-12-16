@@ -33,7 +33,11 @@ describe('páginas dos módulos', () => {
       expect(screen.getByRole('heading', { name: t })).toBeInTheDocument()
     }
     expect(screen.getByTestId('map')).toHaveTextContent('Coliseu')
-    expect(screen.getByText(/reservar antes/)).toBeInTheDocument()
+    const reservar = screen.getByRole('link', { name: /reservar antes/ })
+    expect(reservar).toHaveAttribute('href', expect.stringContaining('getyourguide.pt/s/?q=Coliseu%20Roma'))
+    expect(reservar).toHaveAttribute('target', '_blank')
+    expect(screen.getAllByRole('link', { name: 'Civitatis' })[0]).toHaveAttribute('href', expect.stringContaining('q=Coliseu%20Roma'))
+    expect(screen.getAllByRole('link', { name: 'Viator' })[0]).toHaveAttribute('href', expect.stringContaining('text=Coliseu%20Roma'))
     expect(screen.getByText(/1 EUR ≈ 1.10 USD/)).toBeInTheDocument()
     // links de reserva com datas e IATA
     expect(screen.getByRole('link', { name: /Skyscanner/ })).toHaveAttribute('href', expect.stringContaining('/lis/fco/260501/260505/'))
