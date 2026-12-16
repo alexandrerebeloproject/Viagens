@@ -70,3 +70,9 @@ No Dashboard, «Excel para Power BI» gera um `.xlsx` com uma Tabela Excel por f
 ## Usar sem internet
 
 O plano de viagem, o dashboard e os módulos já gerados ficam guardados no dispositivo (IndexedDB) e a app é uma PWA: depois de abrires a app uma vez com ligação, abre sem rede. O separador **Plano de viagem** é a vista de consulta para o dia a dia. Sem rede, os mapas aparecem sem o fundo (os pontos e a lista de locais continuam disponíveis), e a previsão do tempo e novas gerações precisam de ligação.
+
+## Gerar tudo, estado «a gerar» e Resumo
+
+- **Gerar tudo**: botão no cabeçalho da viagem e no Resumo. Gera por ordem (Planeador → … → Insights), um módulo de cada vez e com pausa, só o que falta ou está desatualizado. A geração individual em cada aba continua igual.
+- **«A gerar» persistente**: as gerações correm num estado global (`src/store/generationStore.ts`), por isso a mensagem de progresso, o botão Cancelar e o ícone na aba mantêm-se ao mudar de aba e voltar; há ainda uma faixa visível em todas as abas.
+- **Resumo**: dados da viagem, estado de cada módulo (gerado / desatualizado / por gerar), dinheiro (orçamento, escolhas, reservas), essencial do destino, avisos e previsão do tempo.

@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Loader2, Pencil, Trash2 } from 'lucide-react'
 import { db, deleteTrip, saveTrip } from '@/lib/db'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import InsightsPanel, { ConflictBell } from '@/components/InsightsPanel'
+import GenerationBar, { GerarTudoButton } from '@/components/GenerationBar'
+import { ROTA_MODULO } from '@/lib/summary'
+import { useAGerar } from '@/store/generationStore'
+import Summary from './Summary'
 import TripForm from '@/components/TripForm'
 import { PAGINA_POR_ROTA } from '@/lib/insights'
 import Overview from './Overview'
@@ -33,6 +37,7 @@ export default function TripLayout() {
   const nav = useNavigate()
   const trip = useLiveQuery(() => db.trips.get(id), [id])
   const [editing, setEditing] = useState(false)
+  const aGerar = useAGerar(id)
   const rota = useLocation().pathname.split('/').filter(Boolean)[2] ?? ''
 
   if (trip === undefined) return <div role="status" aria-label="A carregar a viagem" className="space-y-3"><div className="h-8 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-slate-700" /><div className="h-4 w-1/3 animate-pulse rounded bg-slate-200 dark:bg-slate-700" /><div className="h-40 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-700" /></div>
@@ -46,6 +51,7 @@ export default function TripLayout() {
           <p className="text-sm text-slate-500">{trip.origem} → {trip.destino} · {formatDate(trip.dataInicio)}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</p>
         </div>
         <div className="flex gap-2">
+          <GerarTudoButton trip={trip} />
           <ConflictBell trip={trip} />
           <Button variant="secondary" onClick={() => setEditing((e) => !e)}><Pencil size={16} />{editing ? 'Fechar' : 'Editar'}</Button>
           <Button variant="danger" onClick={async () => { if (confirm(`Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { await deleteTrip(trip.id); nav('/') } }}><Trash2 size={16} />Apagar</Button>
@@ -65,14 +71,16 @@ export default function TripLayout() {
       <nav aria-label="Módulos da viagem" className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0">
         {TABS.map(([path, label]) => (
           <NavLink key={path} end={path === ''} to={`/viagem/${trip.id}/${path}`}
-            className={({ isActive }) => cn('whitespace-nowrap rounded-full px-3 py-1.5 text-sm', isActive ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800')}>{label}</NavLink>
+            className={({ isActive }) => cn('whitespace-nowrap rounded-full px-3 py-1.5 text-sm', isActive ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800')}>{aGerar.some((k) => ROTA_MODULO[k] === path) && <Loader2 size={12} className="mr-1 inline animate-spin" aria-label="a gerar" />}{label}</NavLink>
         ))}
       </nav>
+
+      <GenerationBar trip={trip} />
 
       {PAGINA_POR_ROTA[rota] && <InsightsPanel trip={trip} pagina={PAGINA_POR_ROTA[rota]} />}
 
       <Routes>
-        <Route index element={<Card><p>Resumo da viagem. Os módulos de planeamento chegam nas próximas fases.</p></Card>} />
+        <Route index element={<Summary trip={trip} />} />
         <Route path="planeador" element={<Overview trip={trip} />} />
         <Route path="hoteis" element={<Hotels trip={trip} />} />
         <Route path="transportes" element={<Transport trip={trip} />} />

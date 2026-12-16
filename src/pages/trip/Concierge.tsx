@@ -1,20 +1,18 @@
-import { useRef, useState } from 'react'
 import { CheckCircle2, Circle, Loader2, XCircle, MinusCircle, Rocket, X } from 'lucide-react'
 import ModuleRunner from '@/components/ModuleRunner'
 import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { patchTrip } from '@/lib/db'
 import { checklistNova, contactosNovos, reservasNovas } from '@/lib/conciergeActions'
-import { db, patchTrip, saveModule } from '@/lib/db'
-import { createProvider } from '@/lib/llm'
-import { runModule } from '@/lib/llm/runModule'
 import { modulosEmFalta } from '@/lib/orchestratorView'
-import { PASSOS, planearTudo, progressoInicial, type Progresso } from '@/lib/orchestrator'
+import { PASSOS, progressoInicial } from '@/lib/orchestrator'
 import { conciergeDef } from '@/lib/modules/concierge'
 import type { ConciergeData } from '@/lib/schemas/concierge'
 import type { Trip } from '@/lib/types'
 import { useSettings } from '@/store/settingsStore'
+import { planoVazio, useGeneration } from '@/store/generationStore'
 
 const ICONE = {
   pendente: <Circle size={16} className="text-slate-400" />,
@@ -27,35 +25,18 @@ const TEXTO = { pendente: 'Por fazer', a_correr: 'A gerar…', feito: 'Feito', j
 
 function Orquestrador({ trip, pausaMs }: { trip: Trip; pausaMs: number }) {
   const { settings } = useSettings()
-  const [prog, setProg] = useState<Progresso | null>(null)
-  const [msg, setMsg] = useState('')
-  const [aCorrer, setACorrer] = useState(false)
-  const [erro, setErro] = useState('')
-  const abort = useRef<AbortController | null>(null)
+  const plano = useGeneration((g) => g.planos[trip.id]) ?? planoVazio
+  const gerarTudo = useGeneration((g) => g.gerarTudo)
+  const cancelarPlano = useGeneration((g) => g.cancelarPlano)
+  const { prog, msg, running: aCorrer, erro } = plano
   const atual = prog ?? progressoInicial(trip)
   const falhados = PASSOS.filter((p) => atual[p.key]?.estado === 'erro').length
   const emFalta = modulosEmFalta(atual)
+  const semChave = !settings.apiKey.trim()
 
   const correr = async (refazer: boolean) => {
     if (refazer && !confirm('Isto volta a gerar TODOS os módulos e substitui o que existe (incluindo edições manuais). Continuar?')) return
-    setErro(''); setACorrer(true)
-    abort.current = new AbortController()
-    try {
-      const provider = createProvider(settings)
-      const res = await planearTudo(trip, {
-        signal: abort.current.signal,
-        pauseMs: pausaMs,
-        onProgress: setProg,
-        reload: async () => (await db.trips.get(trip.id))!,
-        runStep: async (key, t) => {
-          const passo = PASSOS.find((p) => p.key === key)!
-          setMsg(`${passo.label}: a pesquisar e organizar…`)
-          const r = await runModule(passo.def, t, provider, { model: settings.model, signal: abort.current?.signal, onProgress: (m) => setMsg(`${passo.label}: ${m}`) })
-          await saveModule(trip.id, key, r)
-        },
-      }, { refazer, anterior: refazer ? Object.fromEntries(PASSOS.map((p) => [p.key, { estado: 'pendente' as const }])) : prog ? Object.fromEntries(Object.entries(prog).map(([k, v]) => [k, v.estado === 'erro' ? { estado: 'pendente' as const } : v])) : undefined })
-      setProg(res)
-    } catch (e) { setErro((e as Error).message) } finally { setACorrer(false); setMsg('') }
+    await gerarTudo(trip, { refazer, pauseMs: pausaMs })
   }
 
   return (
@@ -65,9 +46,9 @@ function Orquestrador({ trip, pausaMs }: { trip: Trip; pausaMs: number }) {
           <h3 className="font-semibold">Planear tudo</h3>
           <p className="text-sm text-slate-500">Gera por ordem: Planeador, Hotéis, Transportes, Experiências, Itinerário, Orçamento, Concierge e Insights. Pede um módulo de cada vez, com pausa, para respeitar a quota gratuita.</p>
         </div>
-        {aCorrer ? <Button variant="secondary" onClick={() => abort.current?.abort()}><X size={16} />Cancelar</Button> : (
+        {aCorrer ? <Button variant="secondary" onClick={() => cancelarPlano(trip.id)}><X size={16} />Cancelar</Button> : (
           <div className="flex gap-2">
-            {(falhados > 0 || emFalta > 0) && <Button onClick={() => void correr(false)}><Rocket size={16} />{falhados > 0 ? 'Repetir os que falharam' : emFalta === PASSOS.length ? 'Planear tudo' : 'Gerar o que falta'}</Button>}
+            {(falhados > 0 || emFalta > 0) && <Button disabled={semChave} onClick={() => void correr(false)}><Rocket size={16} />{falhados > 0 ? 'Repetir os que falharam' : emFalta === PASSOS.length ? 'Planear tudo' : 'Gerar o que falta'}</Button>}
             {emFalta === 0 && falhados === 0 && <Button variant="secondary" onClick={() => void correr(true)}>Refazer tudo</Button>}
           </div>
         )}
