@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CATEGORIA_LABEL } from '@/lib/budget'
 
-const CORES = ['#0369a1', '#38bdf8', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#64748b', '#ec4899']
+const CORES = ['#8c6a2e', '#d5b87f', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#7b705e', '#ec4899']
 
 export function GastoDonut({ dados, moeda }: { dados: { nome: string; valor: number }[]; moeda: string }) {
   const rows = dados.map((d) => ({ name: CATEGORIA_LABEL[d.nome] ?? d.nome, value: d.valor }))
@@ -31,7 +31,7 @@ export function DiasBarras({ dados, moeda }: { dados: { dia: string; custo: numb
           <YAxis yAxisId="m" orientation="right" unit=" min" />
           <Tooltip />
           <Legend />
-          <Bar yAxisId="c" dataKey="custo" name={`Custo por pessoa (${moeda})`} fill="#0369a1" isAnimationActive={false} />
+          <Bar yAxisId="c" dataKey="custo" name={`Custo por pessoa (${moeda})`} fill="#8c6a2e" isAnimationActive={false} />
           <Bar yAxisId="m" dataKey="deslocacaoMin" name="Deslocações (min)" fill="#f59e0b" isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>

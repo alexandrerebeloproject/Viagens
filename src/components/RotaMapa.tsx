@@ -74,17 +74,17 @@ export default function RotaMapa({ pontos, className = '' }: { pontos: Ponto[]; 
   return (
     <svg role="img" aria-label={pontos.length > 1 ? `Mapa da rota ${pontos.map((p) => p.nome).join(' → ')}` : 'Mapa'} viewBox={`0 0 ${L} ${A}`} preserveAspectRatio="xMidYMid slice" className={className}>
       <defs>
-        <radialGradient id={`m${uid}`} cx="60%" cy="50%" r="80%"><stop offset="0" stopColor="#0f4650" /><stop offset=".55" stopColor="#0a2230" /><stop offset="1" stopColor="#070a1c" /></radialGradient>
+        <radialGradient id={`m${uid}`} cx="60%" cy="50%" r="80%"><stop offset="0" stopColor="#4a3a2b" /><stop offset=".55" stopColor="#2a2118" /><stop offset="1" stopColor="#15110c" /></radialGradient>
         <linearGradient id={`f${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={L} y2="0"><stop offset="0" stopColor="#ffb34d" stopOpacity="0" /><stop offset=".35" stopColor="#ff9d2e" /><stop offset=".8" stopColor="#ffe29a" /><stop offset="1" stopColor="#fff6dc" /></linearGradient>
         <radialGradient id={`d${uid}`}><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".7" stopColor="#ffb34d" stopOpacity=".18" /><stop offset="1" stopColor="#ffb34d" stopOpacity=".05" /></radialGradient>
         <filter id={`b${uid}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter>
         <filter id={`l${uid}`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" /></filter>
       </defs>
       <rect width={L} height={A} fill={`url(#m${uid})`} />
-      {g.grat && <path d={g.grat} fill="none" stroke="#5fb7c4" strokeOpacity=".16" strokeDasharray="2 7" />}
+      {g.grat && <path d={g.grat} fill="none" stroke="#d9c39a" strokeOpacity=".16" strokeDasharray="2 7" />}
       {g.terra && <>
-        <path d={g.terra} fill="#0c3a4a" stroke="#6cc4d0" strokeOpacity=".45" strokeWidth="1.1" strokeLinejoin="round" />
-        <path d={g.terra} fill="none" stroke="#7fe0e8" strokeOpacity=".18" strokeWidth="5" filter={`url(#l${uid})`} />
+        <path d={g.terra} fill="#3b2f23" stroke="#e0c898" strokeOpacity=".45" strokeWidth="1.1" strokeLinejoin="round" />
+        <path d={g.terra} fill="none" stroke="#f0dcb0" strokeOpacity=".18" strokeWidth="5" filter={`url(#l${uid})`} />
       </>}
       {g.arcos.map((d, i) => (
         <g key={d}>
@@ -97,7 +97,7 @@ export default function RotaMapa({ pontos, className = '' }: { pontos: Ponto[]; 
         <g key={`p${i}`}>
           <circle cx={x} cy={y} r="14" fill="#ffb34d" opacity=".25" style={{ animation: 'pulso 2.6s ease-out infinite', transformOrigin: `${x}px ${y}px` }} />
           <circle cx={x} cy={y} r="5" fill="#ffd89a" stroke="#fff" strokeWidth="1.5" />
-          <text x={x - 6} y={y + 30} fill="#e9f6f8" fontSize="17" fontWeight="600" style={{ paintOrder: 'stroke' }} stroke="#06101c" strokeWidth="4" strokeLinejoin="round">{pontos[i].nome}</text>
+          <text x={x - 6} y={y + 30} fill="#fbf3e2" fontSize="17" fontWeight="600" style={{ paintOrder: 'stroke' }} stroke="#120e09" strokeWidth="4" strokeLinejoin="round">{pontos[i].nome}</text>
         </g>
       ) : null)}
       {fim && g.xy.length > 1 && (
@@ -105,7 +105,7 @@ export default function RotaMapa({ pontos, className = '' }: { pontos: Ponto[]; 
           <circle cx={fim[0]} cy={fim[1]} r="26" fill={`url(#d${uid})`} stroke="#fff" strokeOpacity=".55" strokeWidth="1.5" />
           <circle cx={fim[0]} cy={fim[1]} r="34" fill="none" stroke="#ffd89a" strokeOpacity=".5" style={{ animation: 'pulso 2.6s ease-out infinite', transformOrigin: `${fim[0]}px ${fim[1]}px` }} />
           <path transform={`translate(${fim[0] - 11} ${fim[1] - 11}) scale(.92)`} d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" fill="#fff" />
-          <text x={fim[0] + 36} y={fim[1] + 6} fill="#fff" fontSize="19" fontWeight="700" stroke="#06101c" strokeWidth="4" strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{pontos[pontos.length - 1].nome}</text>
+          <text x={fim[0] + 36} y={fim[1] + 6} fill="#fff" fontSize="19" fontWeight="700" stroke="#120e09" strokeWidth="4" strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{pontos[pontos.length - 1].nome}</text>
         </g>
       )}
     </svg>

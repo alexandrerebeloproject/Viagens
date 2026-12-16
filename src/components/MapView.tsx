@@ -15,7 +15,7 @@ export interface MapMarker {
 }
 
 export const KIND_STYLE: Record<MapMarker['kind'], { color: string; label: string }> = {
-  hotel: { color: '#0369a1', label: 'Hotéis' },
+  hotel: { color: '#8c6a2e', label: 'Hotéis' },
   atracao: { color: '#c2410c', label: 'Atrações' },
   restaurante: { color: '#15803d', label: 'Restaurantes' },
   outro: { color: '#6b21a8', label: 'Outros' },
@@ -63,7 +63,7 @@ export default function MapView({ markers, height = 380, route = false }: { mark
           </LayersControl>
           <FitBounds markers={markers} />
           {route && markers.length > 1 && (
-            <Polyline positions={markers.map((m) => [m.lat, m.lon] as [number, number])} pathOptions={{ color: '#0ea5e9', weight: 4, opacity: 0.8, dashArray: '6 6' }} />
+            <Polyline positions={markers.map((m) => [m.lat, m.lon] as [number, number])} pathOptions={{ color: '#c19a54', weight: 4, opacity: 0.8, dashArray: '6 6' }} />
           )}
           {markers.map((m) => m.number != null ? (
             <Marker key={m.id} position={[m.lat, m.lon]} icon={numIcon(m.number, KIND_STYLE[m.kind].color)}>

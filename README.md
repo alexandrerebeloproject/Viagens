@@ -101,5 +101,5 @@ Redesenho só visual (a lógica e as funcionalidades são as mesmas): paleta oce
 ## Landing, fundo e mapa da rota
 
 - **Página inicial** (`#/`): foto de paisagem em ecrã inteiro, título grande, resumo dos teus números e barra de pesquisa (origem, destino, datas, viajantes) que abre «Nova viagem» já preenchida. A lista de viagens passou para `#/viagens`.
-- **Fundo da app**: paisagem fotográfica no topo que se dissolve no azul-noite (muda por dia; sem ligação mostra uma paisagem noturna ilustrada). O tema escuro é agora o padrão.
+- **Fundo da app**: o lago de montanha (`src/assets/fundo.jpg`) no topo, dissolvido no creme; paleta bege/creme com acento bronze (tema claro por omissão; o escuro usa castanho-café).
 - **«As minhas viagens»**: mapa escuro com um fio dourado animado da origem ao destino da viagem escolhida (num roteiro, passa por todas as cidades). O mapa é desenhado pela própria app (contornos de `world-atlas`, sem mosaicos); as coordenadas vêm do Nominatim e ficam em cache.

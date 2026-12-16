@@ -1,7 +1,7 @@
 import { Legend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { CRITERIOS, type CompareDestino } from '@/lib/schemas/compare'
 
-const CORES = ['#2563eb', '#ea580c', '#16a34a', '#9333ea', '#db2777']
+const CORES = ['#8c6a2e', '#ea580c', '#16a34a', '#9333ea', '#db2777']
 
 export default function CompareRadar({ destinos }: { destinos: CompareDestino[] }) {
   const data = CRITERIOS.map((c) => {
