@@ -10,6 +10,7 @@ import Overview from './Overview'
 import Hotels from './Hotels'
 import Transport from './Transport'
 import Itinerary from './Itinerary'
+import Budget from './Budget'
 import Experiences from './Experiences'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -70,7 +71,8 @@ export default function TripLayout() {
         <Route path="transportes" element={<Transport trip={trip} />} />
         <Route path="itinerario" element={<Itinerary trip={trip} />} />
         <Route path="experiencias" element={<Experiences trip={trip} />} />
-        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
+        <Route path="orcamento" element={<Budget trip={trip} />} />
+        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias', 'orcamento'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
       </Routes>
     </div>
   )

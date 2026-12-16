@@ -98,3 +98,19 @@ export const itineraryRoma: ItineraryData = {
     },
   ],
 }
+
+export const budgetRoma: import('@/lib/schemas/budget').BudgetData = {
+  imprevistosPct: 10,
+  categorias: [
+    { categoria: 'voos', base: '2 pessoas · ida e volta', economico: { valor: 200, detalhe: '2 × 100 € low-cost' }, intermedio: { valor: 400, detalhe: '2 × 200 € TAP' } },
+    { categoria: 'hoteis', base: '3 noites', economico: { valor: 270, detalhe: '3 × 90 €' }, intermedio: { valor: 540, detalhe: '3 × 180 €' } },
+    { categoria: 'refeicoes', base: '2 pessoas × 4 dias', economico: { valor: 160, detalhe: '20 €/pessoa/dia' }, intermedio: { valor: 320, detalhe: '40 €/pessoa/dia' } },
+    { categoria: 'transportes', base: 'Transportes locais', economico: { valor: 40, detalhe: 'Bilhetes 24 h' }, intermedio: { valor: 80, detalhe: 'Táxis pontuais' } },
+    { categoria: 'entradas', base: 'Coliseu, Vaticano', economico: { valor: 60, detalhe: 'só o essencial' }, intermedio: { valor: 120, detalhe: 'com visitas guiadas' } },
+    { categoria: 'seguros', base: 'Seguro de viagem', economico: { valor: 20, detalhe: 'básico' }, intermedio: { valor: 40, detalhe: 'completo' } },
+    { categoria: 'compras', base: 'Lembranças', economico: { valor: 0, detalhe: '—' }, intermedio: { valor: 60, detalhe: 'lembranças' } },
+  ],
+  pressupostos: ['Preços de maio de 2026 (época média)', 'Câmbio EUR=EUR'],
+  dicasPoupanca: ['Reserva o Coliseu online com antecedência', 'Usa o bilhete de 72 h'],
+  sugestoesCorte: [{ onde: 'Hotéis', poupanca: 150, como: 'Fica em Termini em vez de Monti' }],
+}
