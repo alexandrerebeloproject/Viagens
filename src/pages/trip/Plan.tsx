@@ -35,7 +35,7 @@ export default function Plan({ trip }: { trip: Trip }) {
   const marcadores = useMemo<MapMarker[]>(() => (dia?.blocos ?? []).flatMap((b, i) => (b.local.lat != null && b.local.lon != null ? [{ id: `p-${i}`, lat: b.local.lat, lon: b.local.lon, label: b.atividade, kind: 'atracao' as const, number: i + 1 }] : [])), [dia])
   const faltam = daysUntil(trip.dataInicio, agora)
 
-  if (!it) return <Card><p className="text-sm">Ainda não há itinerário. Gera-o no separador <Link className="text-sky-600 underline" to="../itinerario">Itinerário</Link> ou usa <Link className="text-sky-600 underline" to="../concierge">Planear tudo</Link>.</p></Card>
+  if (!it) return <Card><p className="text-sm">Ainda não há itinerário. Gera-o no separador <Link className="text-sky-700 dark:text-sky-400 underline" to="../itinerario">Itinerário</Link> ou usa <Link className="text-sky-700 dark:text-sky-400 underline" to="../concierge">Planear tudo</Link>.</p></Card>
 
   return (
     <div className="space-y-4">
@@ -59,7 +59,7 @@ export default function Plan({ trip }: { trip: Trip }) {
                   <p className="text-base font-medium"><span className="tabular-nums">{b.hora}</span> · {b.atividade}</p>
                   <p className="text-xs text-slate-500">{b.local.nome}{b.local.morada ? `, ${b.local.morada}` : ''} · {b.duracaoMin} min{b.reservaNecessaria ? ' · reserva necessária' : ''}</p>
                   {b.dicaFila && <p className="text-xs">💡 {b.dicaFila}</p>}
-                  {i > 0 && <a className="text-xs text-sky-600 underline" target="_blank" rel="noopener noreferrer" href={mapsDirectionsUrl(dia.blocos[i - 1].local.nome || dia.blocos[i - 1].atividade, b.local.nome || b.atividade, b.deslocacaoAnterior.modo === 'a pé' ? 'walking' : 'transit')}>Como chegar ({b.deslocacaoAnterior.minutos} min)</a>}
+                  {i > 0 && <a className="text-xs text-sky-700 dark:text-sky-400 underline" target="_blank" rel="noopener noreferrer" href={mapsDirectionsUrl(dia.blocos[i - 1].local.nome || dia.blocos[i - 1].atividade, b.local.nome || b.atividade, b.deslocacaoAnterior.modo === 'a pé' ? 'walking' : 'transit')}>Como chegar ({b.deslocacaoAnterior.minutos} min)</a>}
                 </li>
               ))}
             </ol>
@@ -73,7 +73,7 @@ export default function Plan({ trip }: { trip: Trip }) {
       )}
 
       {(trip.contactos?.length ?? 0) > 0 && (
-        <Section title="Contactos"><ul className="space-y-1 text-sm">{trip.contactos!.map((c) => <li key={c.id}><strong>{c.nome}</strong>{c.telefone && <> · <a className="text-sky-600 underline" href={`tel:${c.telefone.replace(/[^\d+]/g, '')}`}>{c.telefone}</a></>}{c.nota && <span className="text-slate-500"> · {c.nota}</span>}</li>)}</ul></Section>
+        <Section title="Contactos"><ul className="space-y-1 text-sm">{trip.contactos!.map((c) => <li key={c.id}><strong>{c.nome}</strong>{c.telefone && <> · <a className="text-sky-700 dark:text-sky-400 underline" href={`tel:${c.telefone.replace(/[^\d+]/g, '')}`}>{c.telefone}</a></>}{c.nota && <span className="text-slate-500"> · {c.nota}</span>}</li>)}</ul></Section>
       )}
       {co && co.planosAlternativos.length > 0 && (
         <Section title="Plano B">

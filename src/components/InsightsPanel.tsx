@@ -31,7 +31,7 @@ export default function InsightsPanel({ trip, pagina, max = 4 }: { trip: Trip; p
     <details open={lista.some((i) => i.severidade === 'alta')} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
       <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium"><Lightbulb size={16} className="text-amber-500" />Insights desta página ({lista.length})</summary>
       <ul className="mt-2 space-y-2">{lista.slice(0, max).map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul>
-      {lista.length > max && <p className="mt-2 text-xs"><Link className="text-sky-600 underline" to="../cerebro">Ver todos no Segundo cérebro</Link></p>}
+      {lista.length > max && <p className="mt-2 text-xs"><Link className="text-sky-700 dark:text-sky-400 underline" to="../cerebro">Ver todos no Segundo cérebro</Link></p>}
     </details>
   )
 }

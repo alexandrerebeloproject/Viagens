@@ -107,7 +107,7 @@ function Chat({ trip }: { trip: Trip }) {
         {msgs.map((m) => <Mensagem key={m.id} m={m} trip={trip} />)}
         {aCorrer && <div className="max-w-[85%] rounded-2xl bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800"><p className="whitespace-pre-wrap">{extrairAcoes(parcial ?? '').texto || 'A pensar…'}</p></div>}
       </div>
-      {semChave && <p className="text-sm">Falta a chave do Gemini nas Definições.</p>}
+      {semChave && <p className="text-sm">Falta a chave de API nas Definições.</p>}
       {erro && <Card role="alert" className="border-red-300 text-sm text-red-600">{erro}</Card>}
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(texto) }}>
         <input aria-label="Mensagem" className="flex-1" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Pergunta algo sobre a viagem…" disabled={semChave} />

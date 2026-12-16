@@ -119,7 +119,7 @@ export default function Compare() {
           </Field>
         </div>
         {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
-        {noKey && <Card><p className="text-sm">Falta a chave do Gemini. <Link to="/definicoes" className="text-sky-600 underline">Abrir Definições</Link></p></Card>}
+        {noKey && <Card><p className="text-sm">Falta a chave de API. <Link to="/definicoes" className="text-sky-700 dark:text-sky-400 underline">Abrir Definições</Link></p></Card>}
         {running
           ? <Button type="button" variant="secondary" onClick={() => abortRef.current?.abort()}><X size={16} />Cancelar</Button>
           : <Button type="submit" disabled={noKey}>{r ? <RefreshCw size={16} /> : <Sparkles size={16} />}{r ? 'Comparar de novo' : 'Comparar'}</Button>}

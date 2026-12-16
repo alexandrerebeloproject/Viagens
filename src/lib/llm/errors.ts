@@ -3,11 +3,11 @@ export type LLMErrorKind =
 
 const MESSAGES: Record<LLMErrorKind, string> = {
   auth: 'Chave de API inválida ou sem permissões. Verifica-a em Definições.',
-  quota: 'Limite gratuito do Google atingido. Espera 1 minuto e tenta de novo (o limite diário repõe-se de madrugada). Se persistir, desliga a pesquisa web em Definições ou experimenta outro modelo.',
+  quota: 'Limite do serviço de IA atingido (quota ou ritmo de pedidos). Espera 1 minuto e tenta de novo (o limite diário repõe-se de madrugada). Se persistir, desliga a pesquisa web em Definições ou experimenta outro modelo.',
   model: 'Modelo não encontrado. Em Definições, carrega a lista de modelos e escolhe um.',
-  overloaded: 'O serviço da Google está sobrecarregado. Tenta de novo dentro de instantes ou muda de modelo.',
-  network: 'Sem ligação ao Google. Verifica a rede ou se uma extensão está a bloquear o pedido.',
-  timeout: 'O Google demorou demasiado a responder. Tenta de novo.',
+  overloaded: 'O serviço de IA está sobrecarregado. Tenta de novo dentro de instantes ou muda de modelo.',
+  network: 'Sem ligação ao serviço de IA. Verifica a rede ou se uma extensão está a bloquear o pedido.',
+  timeout: 'O serviço de IA demorou demasiado a responder. Tenta de novo.',
   blocked: 'O pedido foi bloqueado pelos filtros de segurança do modelo. Reformula o destino ou o pedido.',
   invalid: 'Não foi possível organizar a resposta em dados válidos. Tenta de novo.',
   cancelled: 'Operação cancelada.',
@@ -43,6 +43,6 @@ export function errorFromStatus(status: number, body = ''): LLMError {
   if (status === 404) return new LLMError('model')
   if (status === 401 || status === 403) return new LLMError('auth')
   if (status === 400 && (lower.includes('api key') || lower.includes('api_key'))) return new LLMError('auth')
-  if (status === 500 || status === 502 || status === 503 || status === 504) return new LLMError('overloaded', String(status))
+  if (status === 529 || status === 500 || status === 502 || status === 503 || status === 504) return new LLMError('overloaded', String(status))
   return new LLMError('invalid', `HTTP ${status}`)
 }

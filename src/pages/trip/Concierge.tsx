@@ -18,7 +18,7 @@ import { useSettings } from '@/store/settingsStore'
 
 const ICONE = {
   pendente: <Circle size={16} className="text-slate-400" />,
-  a_correr: <Loader2 size={16} className="animate-spin text-sky-600" />,
+  a_correr: <Loader2 size={16} className="animate-spin text-sky-700 dark:text-sky-400" />,
   feito: <CheckCircle2 size={16} className="text-green-600" />,
   ja_existia: <MinusCircle size={16} className="text-slate-400" />,
   erro: <XCircle size={16} className="text-red-600" />,
@@ -126,7 +126,7 @@ function Content({ d, trip }: { d: ConciergeData; trip: Trip }) {
       )}
       {d.reservasSugeridas.length > 0 && (
         <Section title="Reservas sugeridas">
-          <ul className="space-y-1 text-sm">{d.reservasSugeridas.map((r) => <li key={r.descricao}><span className="rounded bg-slate-200 px-1.5 text-xs dark:bg-slate-700">{r.tipo}</span> {r.descricao} — <span className="text-slate-500">{r.quandoReservar}</span>{r.link?.startsWith('https://') && <> · <a className="text-sky-600 underline" href={r.link} target="_blank" rel="noopener noreferrer">link</a></>}</li>)}</ul>
+          <ul className="space-y-1 text-sm">{d.reservasSugeridas.map((r) => <li key={r.descricao}><span className="rounded bg-slate-200 px-1.5 text-xs dark:bg-slate-700">{r.tipo}</span> {r.descricao} — <span className="text-slate-500">{r.quandoReservar}</span>{r.link?.startsWith('https://') && <> · <a className="text-sky-700 dark:text-sky-400 underline" href={r.link} target="_blank" rel="noopener noreferrer">link</a></>}</li>)}</ul>
         </Section>
       )}
       {d.documentosLembrete.length > 0 && (

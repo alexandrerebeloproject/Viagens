@@ -70,10 +70,10 @@ export default function Overview({ trip }: { trip: Trip }) {
               <ul className="space-y-3">
                 {d.atracoesImperdiveis.map((a) => {
                   const q = `${a.nome} ${trip.destino}`
-                  const link = 'text-sky-600 underline'
+                  const link = 'text-sky-700 dark:text-sky-400 underline'
                   return (
                     <li key={a.nome} className="text-sm">
-                      <p><strong><a href={monumentUrl(a.nome, trip.destino, a.siteOficial)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{a.nome}</a></strong> · {a.tempoVisita}{a.preco && <> · <PriceTag money={a.preco} /></>}
+                      <p><strong><a href={monumentUrl(a.nome, trip.destino, a.siteOficial)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{a.nome}</a></strong> · {a.tempoVisita}{a.preco && <> · <PriceTag money={a.preco} /></>}
                         {a.reservarAntecipado && (
                           <a href={getYourGuideUrl(q)} target="_blank" rel="noopener noreferrer"
                             title="Abrir pesquisa de bilhetes no GetYourGuide"
@@ -119,7 +119,7 @@ export default function Overview({ trip }: { trip: Trip }) {
               <ol className="space-y-2 text-sm">
                 {d.itinerarioResumo.map((i) => <li key={i.dia}><strong>Dia {i.dia} — {i.titulo}</strong><br /><span className="text-slate-500">{i.destaques.join(' · ')}</span></li>)}
               </ol>
-              <Link to={`/viagem/${trip.id}/itinerario`} className="inline-block text-sm text-sky-600 underline">Gerar itinerário detalhado →</Link>
+              <Link to={`/viagem/${trip.id}/itinerario`} className="inline-block text-sm text-sky-700 dark:text-sky-400 underline">Gerar itinerário detalhado →</Link>
             </Section>
 
             <Section title="Reservar e comparar">

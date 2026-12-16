@@ -49,7 +49,7 @@ export default function Home() {
                 <h2 className="font-semibold">{t.titulo}</h2>
                 <p className="text-sm text-slate-500">{t.origem} → {t.destino}</p>
                 <p className="mt-2 text-sm">{formatDate(t.dataInicio)}{t.dataFim ? ` – ${formatDate(t.dataFim)}` : ''}{dias ? ` · ${dias} dias` : ''}</p>
-                {until !== undefined && until >= 0 && <p className="text-xs text-sky-600">Faltam {until} dia(s)</p>}
+                {until !== undefined && until >= 0 && <p className="text-xs text-sky-700 dark:text-sky-400">Faltam {until} dia(s)</p>}
               </Card>
             </Link>
           )

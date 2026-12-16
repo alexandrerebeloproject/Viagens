@@ -59,7 +59,7 @@ function Card({ exp, trip, indice }: { exp: Experience; trip: Trip; indice: numb
     <li className="space-y-2 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="font-semibold"><a href={monumentUrl(exp.nome, trip.destino, exp.local.url)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{exp.nome}</a></h4>
+          <h4 className="font-semibold"><a href={monumentUrl(exp.nome, trip.destino, exp.local.url)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{exp.nome}</a></h4>
           <p className="text-xs text-slate-500">{CATEGORIA_LABEL[exp.categoria]} · {exp.local.bairro ?? exp.local.nome} · {exp.duracao}</p>
         </div>
         <div className="flex flex-wrap items-center gap-1 text-xs">

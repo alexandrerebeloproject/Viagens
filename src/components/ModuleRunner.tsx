@@ -65,7 +65,7 @@ export default function ModuleRunner<T, U = T>({ trip, def, title, children }: P
       </div>
 
       {noKey && (
-        <Card><p className="text-sm">Falta a chave do Gemini. <Link to="/definicoes" className="text-sky-600 underline">Abrir Definições</Link></p></Card>
+        <Card><p className="text-sm">Falta a chave de API. <Link to="/definicoes" className="text-sky-700 dark:text-sky-400 underline">Abrir Definições</Link></p></Card>
       )}
       {running && (
         <Card role="status" className="flex items-center gap-2 text-sm"><Loader2 className="animate-spin" size={16} />{progress || 'A iniciar…'}</Card>
