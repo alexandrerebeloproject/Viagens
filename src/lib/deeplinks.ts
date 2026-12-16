@@ -128,6 +128,17 @@ export function modeLinks(modo: string, ambito: 'chegada' | 'local', p: LinkPara
   }
 }
 
+/** Links para comprar um bilhete/passe/transfer concreto (ex.: «MilanoCard», «Malpensa Express»). */
+export function ticketLinks(nome: string, destino: string): DeepLink[] {
+  const q = `${nome} ${destino}`
+  return [
+    { id: 'oficial', label: 'Comprar (site oficial)', url: google(`${q} comprar bilhete site oficial`) },
+    { id: 'gyg', label: 'GetYourGuide', url: getYourGuideUrl(q) },
+    { id: 'viator', label: 'Viator', url: viatorUrl(q) },
+    { id: 'maps', label: 'Google Maps', url: mapsSearchUrl(q) },
+  ]
+}
+
 export function activityLinks(query: string): DeepLink[] {
   return [
     { id: 'gyg', label: 'GetYourGuide', url: getYourGuideUrl(query) },
