@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Pencil, Trash2 } from 'lucide-react'
 import { db, deleteTrip, saveTrip } from '@/lib/db'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import InsightsPanel from '@/components/InsightsPanel'
 import TripForm from '@/components/TripForm'
+import { PAGINA_POR_ROTA } from '@/lib/insights'
 import Overview from './Overview'
 import Hotels from './Hotels'
 import Transport from './Transport'
 import Itinerary from './Itinerary'
+import Brain from './Brain'
 import Budget from './Budget'
 import Concierge from './Concierge'
 import Dashboard from './Dashboard'
@@ -33,6 +36,7 @@ export default function TripLayout() {
   const nav = useNavigate()
   const trip = useLiveQuery(() => db.trips.get(id), [id])
   const [editing, setEditing] = useState(false)
+  const rota = useLocation().pathname.split('/').filter(Boolean)[2] ?? ''
 
   if (trip === undefined) return <p className="text-sm">A carregar…</p>
   if (!trip) return <p>Viagem não encontrada. <Link className="underline" to="/">Voltar</Link></p>
@@ -67,6 +71,8 @@ export default function TripLayout() {
         ))}
       </nav>
 
+      {PAGINA_POR_ROTA[rota] && <InsightsPanel trip={trip} pagina={PAGINA_POR_ROTA[rota]} />}
+
       <Routes>
         <Route index element={<Card><p>Resumo da viagem. Os módulos de planeamento chegam nas próximas fases.</p></Card>} />
         <Route path="planeador" element={<Overview trip={trip} />} />
@@ -78,7 +84,8 @@ export default function TripLayout() {
         <Route path="dashboard" element={<Dashboard trip={trip} />} />
         <Route path="concierge" element={<Concierge trip={trip} />} />
         <Route path="plano" element={<Plan trip={trip} />} />
-        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias', 'orcamento', 'dashboard', 'concierge', 'plano'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
+        <Route path="cerebro" element={<Brain trip={trip} />} />
+        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias', 'orcamento', 'dashboard', 'concierge', 'plano', 'cerebro'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
       </Routes>
     </div>
   )
