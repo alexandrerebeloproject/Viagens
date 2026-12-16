@@ -1,18 +1,17 @@
-import { useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Loader2, RefreshCw, Sparkles, X } from 'lucide-react'
 import { Button } from './ui/Button'
 import { Card } from './ui/Card'
 import SourceList from './SourceList'
 import { ORIGENS_POR_MODULO } from '@/lib/origens'
-import { saveModule } from '@/lib/db'
 import { hashInputs } from '@/lib/llm/hash'
 import { LLMError } from '@/lib/llm/errors'
-import { createProvider } from '@/lib/llm'
-import { runModule, type ModuleDef } from '@/lib/llm/runModule'
+import type { ModuleDef } from '@/lib/llm/runModule'
 import { formatDate } from '@/lib/format'
 import type { ModuleResult, Trip } from '@/lib/types'
 import { useSettings } from '@/store/settingsStore'
+import { useEstadoModulo, useGeneration } from '@/store/generationStore'
 
 interface Props<T, U> {
   trip: Trip
@@ -24,30 +23,17 @@ interface Props<T, U> {
 /** Botão "Gerar/Regenerar" + estados (a gerar, erro com tentar de novo, dados desatualizados) + resultado. */
 export default function ModuleRunner<T, U = T>({ trip, def, title, children }: Props<T, U>) {
   const { settings } = useSettings()
-  const [running, setRunning] = useState(false)
-  const [progress, setProgress] = useState('')
-  const [error, setError] = useState<LLMError | Error | null>(null)
-  const abortRef = useRef<AbortController | null>(null)
+  const { running, progress, error } = useEstadoModulo(trip.id, def.key)
+  const gerarModulo = useGeneration((g) => g.gerarModulo)
+  const cancelarModulo = useGeneration((g) => g.cancelarModulo)
+  const cancelarPlano = useGeneration((g) => g.cancelarPlano)
+  const planoAtivo = useGeneration((g) => !!g.planos[trip.id]?.running)
   const result = trip.modules[def.key] as ModuleResult<U> | undefined
   const stale = !!result && result.inputsHash !== hashInputs(trip)
 
   const run = async () => {
     if (result && !confirm('Regenerar substitui o resultado atual (incluindo edições manuais). Continuar?')) return
-    setError(null)
-    setRunning(true)
-    abortRef.current = new AbortController()
-    try {
-      const provider = createProvider(settings)
-      const r = await runModule(def, trip, provider, {
-        model: settings.model, onProgress: setProgress, signal: abortRef.current.signal,
-      })
-      await saveModule(trip.id, def.key, r)
-    } catch (e) {
-      if (!(e instanceof LLMError && e.kind === 'cancelled')) setError(e as Error)
-    } finally {
-      setRunning(false)
-      setProgress('')
-    }
+    await gerarModulo(trip, def)
   }
 
   const noKey = !settings.apiKey.trim()
@@ -57,9 +43,9 @@ export default function ModuleRunner<T, U = T>({ trip, def, title, children }: P
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">{title}</h2>
         {running ? (
-          <Button variant="secondary" onClick={() => abortRef.current?.abort()}><X size={16} />Cancelar</Button>
+          <Button variant="secondary" onClick={() => { cancelarModulo(trip.id, def.key); cancelarPlano(trip.id) }}><X size={16} />Cancelar</Button>
         ) : (
-          <Button onClick={() => void run()} disabled={noKey}>
+          <Button onClick={() => void run()} disabled={noKey || planoAtivo}>
             {result ? <RefreshCw size={16} /> : <Sparkles size={16} />}{result ? 'Regenerar' : 'Gerar'}
           </Button>
         )}
