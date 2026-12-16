@@ -3,6 +3,7 @@ import Compare from './pages/Compare'
 import BestWeek from './pages/BestWeek'
 import Quota from './pages/Quota'
 import { Route, Routes } from 'react-router-dom'
+import EmViagem from './pages/EmViagem'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Settings from './pages/Settings'
@@ -22,6 +23,8 @@ export default function App() {
         <Route path="nova" element={<NewTrip />} />
         <Route path="comparar" element={<Compare />} />
         <Route path="melhor-semana" element={<BestWeek />} />
+        <Route path="em-viagem" element={<EmViagem />} />
+        <Route path="em-viagem/:id" element={<EmViagem />} />
         <Route path="quota" element={<Quota />} />
         <Route path="definicoes" element={<Settings />} />
         <Route path="viagem/:id/*" element={<TripLayout />} />

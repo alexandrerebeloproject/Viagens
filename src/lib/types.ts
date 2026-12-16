@@ -76,6 +76,8 @@ export interface Trip {
   escolhas?: Escolha[]
   /** Preferências de pesquisa (ex.: perto do centro histórico) que restringem o Planeador e os Hotéis. */
   preferenciasBusca?: Partial<Record<'planeador' | 'hoteis', { escolhas: string[]; nota?: string }>>
+  /** Plano final (cópia das escolhas, só editável à mão; nunca é gerado nem substituído pela IA). */
+  planoFinal?: PlanoFinal
   /** Ids de insights que o utilizador ignorou. */
   insightsDispensados?: string[]
   notes: string
@@ -130,3 +132,28 @@ export interface Settings {
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }
 export interface ChatMessage { id?: number; tripId: string; role: 'user' | 'assistant'; content: string; createdAt: string; /** Índices das ações propostas já aplicadas. */ aplicadas?: number[]; /** Fontes web em que o assistente se baseou. */ fontes?: Source[] }
+
+/** Um item do plano final: bilhete, reserva, atividade… Cópia independente da escolha de origem. */
+export interface ItemPlano {
+  id: string
+  categoria: CategoriaEscolha
+  titulo: string
+  /** AAAA-MM-DD */
+  data?: string
+  /** HH:MM */
+  hora?: string
+  local?: string
+  /** Nº de reserva / código do bilhete. */
+  referencia?: string
+  preco?: number
+  moeda?: string
+  link?: string
+  notas?: string
+  reservado: boolean
+  /** Id da escolha de onde veio (evita duplicar ao atualizar o plano). */
+  escolhaId?: string
+}
+export interface PlanoFinal { concluidoEm: string; atualizadoEm: string; itens: ItemPlano[]; notas: string }
+
+/** Ficheiro do utilizador (bilhete, fatura…), guardado só neste browser. `itemId` vazio = geral. */
+export interface Ficheiro { id: string; tripId: string; itemId?: string; nome: string; tipo: string; tamanho: number; blob: Blob; criadoEm: string }

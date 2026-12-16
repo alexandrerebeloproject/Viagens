@@ -1,5 +1,7 @@
-import { Trash2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { CheckCheck, Trash2 } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Button } from '@/components/ui/Button'
+import { concluirPlano, escolhasNovas } from '@/lib/planoFinal'
 import AdicionarEscolha from '@/components/AdicionarEscolha'
 import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
@@ -62,7 +64,9 @@ function Linha({ e, trip }: { e: Escolha; trip: Trip }) {
 }
 
 export default function Choices({ trip }: { trip: Trip }) {
+  const nav = useNavigate()
   const lista = escolhasDe(trip)
+  const novas = escolhasNovas(trip).length
   const r = resumoEscolhas(trip)
   const orc = trip.modules.budget?.data as BudgetData | undefined
   const sugerido = orc ? totalOrcamento(orc, 'intermedio') : undefined
@@ -74,6 +78,14 @@ export default function Choices({ trip }: { trip: Trip }) {
       <h2 className="text-xl font-semibold">Minhas escolhas</h2>
       <p className="text-sm text-slate-600 dark:text-slate-300">Aqui está <strong>o teu plano</strong>: só o que marcaste com «Escolher» nas outras páginas ou adicionaste à mão. Os valores e estatísticas abaixo contam apenas estas escolhas. Quando comprares algo, marca «Já reservado».</p>
       <AdicionarEscolha trip={trip} />
+      {lista.length > 0 && (
+        <Card className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm">{trip.planoFinal
+            ? <>Já tens um <Link className="underline" to={`/em-viagem/${trip.id}`}>plano final</Link>. {novas > 0 ? `Há ${novas} escolha(s) nova(s) que podes acrescentar (o que já lá está não é alterado).` : 'Está tudo acrescentado.'}</>
+            : 'Quando estiveres satisfeito, conclui o plano: fica numa aba «Em viagem» (só editável à mão), onde guardas bilhetes e faturas.'}</p>
+          {(!trip.planoFinal || novas > 0) && <Button onClick={async () => { await concluirPlano(trip.id); nav(`/em-viagem/${trip.id}`) }}><CheckCheck size={16} />{trip.planoFinal ? 'Acrescentar ao plano final' : 'Concluir plano'}</Button>}
+        </Card>
+      )}
 
       {lista.length === 0 ? (
         <Card className="space-y-2 text-sm">

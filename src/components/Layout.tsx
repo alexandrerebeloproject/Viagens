@@ -1,9 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Home, Plane, CalendarSearch, Gauge, Plus, Scale, Settings } from 'lucide-react'
+import { Home, Plane, Ticket, CalendarSearch, Gauge, Plus, Scale, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const items = [
   { to: '/', label: 'Viagens', icon: Home, end: true },
+  { to: '/em-viagem', label: 'Em viagem', icon: Ticket },
   { to: '/nova', label: 'Nova viagem', icon: Plus },
   { to: '/comparar', label: 'Comparar destinos', icon: Scale },
   { to: '/melhor-semana', label: 'Melhor semana', icon: CalendarSearch },
@@ -11,7 +12,7 @@ const items = [
   { to: '/definicoes', label: 'Definições', icon: Settings },
 ]
 
-const CURTO: Record<string, string> = { '/': 'Viagens', '/nova': 'Nova', '/comparar': 'Comparar', '/melhor-semana': 'Semana', '/quota': 'Quota', '/definicoes': 'Ajustes' }
+const CURTO: Record<string, string> = { '/': 'Viagens', '/em-viagem': 'Viagem', '/nova': 'Nova', '/comparar': 'Comparar', '/melhor-semana': 'Semana', '/quota': 'Quota', '/definicoes': 'Ajustes' }
 
 const link = ({ isActive }: { isActive: boolean }) =>
   cn(

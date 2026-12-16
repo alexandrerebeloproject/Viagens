@@ -80,3 +80,7 @@ O plano de viagem, o dashboard e os módulos já gerados ficam guardados no disp
 ## Preferências de pesquisa (Planeador e Hotéis)
 
 Nestas duas abas há um bloco «Preferências de pesquisa» (perto do centro histórico, do aeroporto, da estação de comboio… ou texto livre). Entram no pedido como condição obrigatória, para a app descartar opções que não as cumprem. Aplicam-se na próxima geração; alterá-las marca o módulo como «desatualizado».
+
+## Em viagem (plano final + ficheiros)
+
+Em «Minhas escolhas», o botão **Concluir plano** copia as escolhas para a aba **Em viagem** (barra lateral). Aí o plano só se edita à mão (nome, data, hora, local, nº de reserva, preço, notas, «reservado», adicionar/remover itens): nunca é gerado nem substituído pela IA. Voltar a clicar só **acrescenta** escolhas novas e não mexe no que já lá está. Cada item e o plano em geral aceitam ficheiros (PDF, imagens…: bilhetes, faturas), guardados **apenas neste browser** (IndexedDB) e disponíveis sem internet. Nota: o backup JSON das Definições não inclui os ficheiros.
