@@ -54,6 +54,8 @@ export interface ChecklistItem {
   prazo?: string
 }
 
+export interface Contact { id: string; nome: string; telefone?: string; nota?: string }
+
 export interface Trip {
   id: string
   titulo: string
@@ -69,6 +71,7 @@ export interface Trip {
   modules: Partial<Record<ModuleKey, ModuleResult>>
   bookings: Booking[]
   checklist: ChecklistItem[]
+  contactos?: Contact[]
   notes: string
   createdAt: string
   updatedAt: string

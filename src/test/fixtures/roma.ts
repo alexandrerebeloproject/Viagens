@@ -114,3 +114,19 @@ export const budgetRoma: import('@/lib/schemas/budget').BudgetData = {
   dicasPoupanca: ['Reserva o Coliseu online com antecedência', 'Usa o bilhete de 72 h'],
   sugestoesCorte: [{ onde: 'Hotéis', poupanca: 150, como: 'Fica em Termini em vez de Monti' }],
 }
+
+export const conciergeRoma: import('@/lib/schemas/concierge').ConciergeData = {
+  alternativasMauTempo: [{ dia: 1, alternativa: 'Museus Capitolinos' }],
+  checklist: [
+    { categoria: 'documentos', texto: 'Passaporte válido', prazo: '2026-04-01' },
+    { categoria: 'tecnologia', texto: 'Comprar eSIM', prazo: 'em breve' },
+  ],
+  documentosLembrete: [{ documento: 'Seguro de viagem', prazo: '2 semanas antes' }],
+  riscos: [{ risco: 'Greve de transportes', probabilidade: 'media', impacto: 'alta', mitigacao: 'Ter alternativa de táxi' }],
+  planosAlternativos: [{ cenario: 'Atraso de voo', oQueFazer: ['Pedir assistência à companhia'], direitos: 'Regulamento UE 261/2004', contactos: ['Companhia aérea'] }],
+  contactosUteis: [{ nome: 'Emergência', telefone: '112' }, { nome: 'Embaixada de Portugal', telefone: '+39 06 1234' }],
+  reservasSugeridas: [
+    { tipo: 'atividade', descricao: 'Coliseu — bilhete com hora', quandoReservar: '2026-04-01', link: 'https://example.com/coliseu' },
+    { tipo: 'hotel', descricao: 'Hotel Família, 3 noites', quandoReservar: '2 meses antes' },
+  ],
+}

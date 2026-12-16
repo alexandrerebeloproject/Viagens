@@ -11,6 +11,9 @@ import Hotels from './Hotels'
 import Transport from './Transport'
 import Itinerary from './Itinerary'
 import Budget from './Budget'
+import Concierge from './Concierge'
+import Dashboard from './Dashboard'
+import Plan from './Plan'
 import Experiences from './Experiences'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -18,7 +21,7 @@ import { cn } from '@/lib/utils'
 const TABS = [
   ['', 'Resumo'], ['planeador', 'Planeador'], ['itinerario', 'Itinerário'], ['hoteis', 'Hotéis'],
   ['transportes', 'Transportes'], ['orcamento', 'Orçamento'], ['experiencias', 'Experiências'],
-  ['cerebro', 'Segundo cérebro'], ['dashboard', 'Dashboard'], ['concierge', 'Plano total'],
+  ['cerebro', 'Segundo cérebro'], ['dashboard', 'Dashboard'], ['concierge', 'Plano total'], ['plano', 'Plano de viagem'],
 ] as const
 
 function Soon({ name }: { name: string }) {
@@ -72,7 +75,10 @@ export default function TripLayout() {
         <Route path="itinerario" element={<Itinerary trip={trip} />} />
         <Route path="experiencias" element={<Experiences trip={trip} />} />
         <Route path="orcamento" element={<Budget trip={trip} />} />
-        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias', 'orcamento'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
+        <Route path="dashboard" element={<Dashboard trip={trip} />} />
+        <Route path="concierge" element={<Concierge trip={trip} />} />
+        <Route path="plano" element={<Plan trip={trip} />} />
+        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias', 'orcamento', 'dashboard', 'concierge', 'plano'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
       </Routes>
     </div>
   )

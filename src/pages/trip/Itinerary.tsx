@@ -122,7 +122,7 @@ function Content({ d, trip }: { d: ItineraryData; trip: Trip }) {
 
   const exportar = () => {
     if (!trip.dataInicio) return
-    downloadText(buildIcs({ tripId: trip.id, titulo: trip.titulo, dataInicio: trip.dataInicio, itinerario: d }), `${trip.destino.replace(/[^\w-]+/g, '_')}-itinerario.ics`, 'text/calendar;charset=utf-8')
+    downloadText(buildIcs({ tripId: trip.id, titulo: trip.titulo, dataInicio: trip.dataInicio, itinerario: d, reservas: trip.bookings }), `${trip.destino.replace(/[^\w-]+/g, '_')}-itinerario.ics`, 'text/calendar;charset=utf-8')
   }
 
   return (

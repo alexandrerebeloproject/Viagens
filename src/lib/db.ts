@@ -75,6 +75,15 @@ export function createTripObject(
 export async function saveTrip(trip: Trip) {
   await db.trips.put({ ...trip, updatedAt: new Date().toISOString() })
 }
+/** Altera campos de nível superior da viagem (reservas, checklist, contactos) de forma atómica. */
+export async function patchTrip(tripId: string, fn: (t: Trip) => Partial<Trip>) {
+  await db.transaction('rw', db.trips, async () => {
+    const t = await db.trips.get(tripId)
+    if (!t) throw new Error('Viagem não encontrada.')
+    await db.trips.put({ ...t, ...fn(t), updatedAt: new Date().toISOString() })
+  })
+}
+
 /** Guarda o resultado de um módulo sem sobrescrever outras alterações à viagem. */
 export async function saveModule(tripId: string, key: ModuleKey, result: ModuleResult) {
   await db.transaction('rw', db.trips, async () => {
