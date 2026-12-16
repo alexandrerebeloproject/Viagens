@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { confirmar } from '@/lib/dialogs'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
@@ -56,7 +57,7 @@ function Linha({ trip, i }: { trip: Trip; i: ItemPlano }) {
             <div className="flex items-center gap-3 text-sm">
               <label className="flex items-center gap-1"><input type="checkbox" className="!w-auto" checked={i.reservado} onChange={(e) => { const v = e.target.checked; void alterar({ ...i, reservado: v }) }} />Reservado</label>
               <button type="button" aria-label={`Editar ${i.titulo}`} onClick={() => setEdit(true)}><Pencil size={16} /></button>
-              <button type="button" aria-label={`Remover ${i.titulo}`} onClick={() => { if (confirm(`Remover "${i.titulo}" do plano? Os ficheiros anexados também são apagados.`)) { void editarPlano(trip.id, (p) => ({ ...p, itens: p.itens.filter((x) => x.id !== i.id) })); void db.ficheiros.where('itemId').equals(i.id).delete() } }}><Trash2 size={16} className="text-red-600" /></button>
+              <button type="button" aria-label={`Remover ${i.titulo}`} onClick={async () => { if (await confirmar(`Remover "${i.titulo}" do plano? Os ficheiros anexados também são apagados.`)) { void editarPlano(trip.id, (p) => ({ ...p, itens: p.itens.filter((x) => x.id !== i.id) })); void db.ficheiros.where('itemId').equals(i.id).delete() } }}><Trash2 size={16} className="text-red-600" /></button>
             </div>
           </div>
           <Ficheiros tripId={trip.id} itemId={i.id} />

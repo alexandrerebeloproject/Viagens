@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { confirmar } from '@/lib/dialogs'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Send, Square, Trash2 } from 'lucide-react'
 import { InsightCard } from '@/components/InsightsPanel'
@@ -103,7 +104,7 @@ function Chat({ trip }: { trip: Trip }) {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         {ACOES_RAPIDAS.map((a) => <Button key={a.rotulo} variant="secondary" disabled={aCorrer || semChave} onClick={() => void enviar(a.pergunta)}>{a.rotulo}</Button>)}
-        {msgs.length > 0 && <Button variant="ghost" disabled={aCorrer} onClick={() => { if (confirm('Apagar a conversa desta viagem?')) void db.chats.where('tripId').equals(trip.id).delete() }}><Trash2 size={14} />Limpar conversa</Button>}
+        {msgs.length > 0 && <Button variant="ghost" disabled={aCorrer} onClick={async () => { if (await confirmar('Apagar a conversa desta viagem?')) void db.chats.where('tripId').equals(trip.id).delete() }}><Trash2 size={14} />Limpar conversa</Button>}
       </div>
       <div className="space-y-2" aria-live="polite">
         {vazio && <p className="text-sm text-slate-500">Pergunta o que quiseres sobre a viagem: o assistente conhece o planeamento todo e sugere alternativas.</p>}

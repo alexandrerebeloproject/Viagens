@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { CalendarDays, Plane, Ticket, TrendingUp, Wallet } from 'lucide-react'
+import { Stat } from '@/components/ui/Stat'
 import Forecast from '@/components/Forecast'
 import Disclaimer from '@/components/Disclaimer'
 import { InsightCard } from '@/components/InsightsPanel'
@@ -21,14 +23,10 @@ import type { Trip } from '@/lib/types'
 
 const safe = (t: Trip) => t.destino.replace(/[^\w-]+/g, '_')
 
+const ICONES_KPI = [Wallet, TrendingUp, CalendarDays, Ticket, Plane]
 function Kpi({ rotulo, valor, sub, alerta }: { rotulo: string; valor: string; sub?: string; alerta?: boolean }) {
-  return (
-    <Card className="space-y-0.5">
-      <p className="text-xs text-slate-500">{rotulo}</p>
-      <p className={`text-xl font-semibold ${alerta ? 'text-red-600' : ''}`}>{valor}</p>
-      {sub && <p className="text-xs text-slate-500">{sub}</p>}
-    </Card>
-  )
+  const i = [...rotulo].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 5
+  return <Stat rotulo={rotulo} valor={valor} sub={sub} alerta={alerta} icone={ICONES_KPI[i]} indice={i} />
 }
 
 export default function Dashboard({ trip }: { trip: Trip }) {

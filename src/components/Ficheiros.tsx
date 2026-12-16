@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { confirmar } from '@/lib/dialogs'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, ExternalLink, FileText, Image as Img, Paperclip, Trash2 } from 'lucide-react'
 import { db } from '@/lib/db'
@@ -39,7 +40,7 @@ export default function Ficheiros({ tripId, itemId, rotulo = 'Anexar ficheiros' 
               <span className="text-xs text-slate-500">{tamanhoLegivel(f.tamanho)}</span>
               <button type="button" aria-label={`Abrir ${f.nome}`} onClick={() => abrir(f)}><ExternalLink size={16} /></button>
               <button type="button" aria-label={`Descarregar ${f.nome}`} onClick={() => descarregar(f)}><Download size={16} /></button>
-              <button type="button" aria-label={`Apagar ${f.nome}`} onClick={() => { if (confirm(`Apagar o ficheiro "${f.nome}"?`)) void db.ficheiros.delete(f.id) }}><Trash2 size={16} className="text-red-600" /></button>
+              <button type="button" aria-label={`Apagar ${f.nome}`} onClick={async () => { if (await confirmar(`Apagar o ficheiro "${f.nome}"?`)) void db.ficheiros.delete(f.id) }}><Trash2 size={16} className="text-red-600" /></button>
             </li>
           ))}
         </ul>

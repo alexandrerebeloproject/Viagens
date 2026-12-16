@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Loader2, XCircle, MinusCircle, Rocket, X } from 'lucide-react'
+import { confirmar } from '@/lib/dialogs'
 import ModuleRunner from '@/components/ModuleRunner'
 import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
@@ -35,7 +36,7 @@ function Orquestrador({ trip, pausaMs }: { trip: Trip; pausaMs: number }) {
   const semChave = !settings.apiKey.trim()
 
   const correr = async (refazer: boolean) => {
-    if (refazer && !confirm('Isto volta a gerar TODOS os módulos e substitui o que existe (incluindo edições manuais). Continuar?')) return
+    if (refazer && !(await confirmar('Isto volta a gerar TODOS os módulos e substitui o que existe (incluindo edições manuais). Continuar?'))) return
     await gerarTudo(trip, { refazer, pauseMs: pausaMs })
   }
 

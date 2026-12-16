@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { AlertTriangle, CheckCircle2, Circle, Loader2 } from 'lucide-react'
+import { AlertTriangle, CalendarDays, CheckCircle2, Circle, Heart, Loader2, MapPin, Plane, Ticket, TrendingUp, Wallet } from 'lucide-react'
+import { Stat } from '@/components/ui/Stat'
 import { GerarTudoButton } from '@/components/GenerationBar'
 import Forecast from '@/components/Forecast'
 import { Card } from '@/components/ui/Card'
@@ -17,8 +18,10 @@ import { useAGerar } from '@/store/generationStore'
 const TXT: Record<EstadoModulo, string> = { gerado: 'Gerado', desatualizado: 'Desatualizado', por_gerar: 'Por gerar' }
 const link = 'text-sky-700 dark:text-sky-400 underline'
 
+const ICONES_FACTO = [MapPin, CalendarDays, Plane, CheckCircle2, Wallet, TrendingUp, Heart, Ticket]
 function Facto({ rotulo, valor, sub }: { rotulo: string; valor: string; sub?: string }) {
-  return <Card className="p-3"><p className="text-xs text-slate-500">{rotulo}</p><p className="text-lg font-semibold">{valor}</p>{sub && <p className="text-xs text-slate-500">{sub}</p>}</Card>
+  const i = [...rotulo].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 8
+  return <Stat rotulo={rotulo} valor={valor} sub={sub} icone={ICONES_FACTO[i]} indice={i} />
 }
 
 export default function Summary({ trip, pausaMs }: { trip: Trip; pausaMs?: number }) {

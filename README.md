@@ -93,3 +93,7 @@ Em «Nova viagem» → **Várias cidades (roteiro)**: indicas a origem, as datas
 - O orçamento do roteiro soma o orçamento de cada cidade e as ligações recomendadas (pode contar algum transporte de chegada duas vezes).
 
 Na visão geral do roteiro, **Concluir plano do roteiro** junta num só plano da aba «Em viagem» as escolhas de todas as cidades e as ligações recomendadas entre elas (cada item mostra a sua cidade). Funciona como o plano de uma cidade: só se edita à mão, aceita ficheiros, e voltar a clicar só acrescenta o que é novo.
+
+## Novo visual
+
+Redesenho só visual (a lógica e as funcionalidades são as mesmas): paleta oceano + areia + pôr do sol, letra Fraunces (títulos) e Plus Jakarta Sans (texto), instaladas na própria app (funciona offline); capas com a foto do destino (Wikipédia, sem chave; se não houver ligação ou foto, mostra uma paisagem ilustrada); animações suaves (desligam-se com «reduzir movimento» do sistema); janelas de confirmação/aviso da própria app em vez das do browser; sons curtos e suaves ao toque, gerados no momento (botão «Sons» na barra lateral para desligar). Pedido de rede novo: `pt.wikipedia.org`/`en.wikipedia.org` (só o nome da cidade) e `upload.wikimedia.org` para as fotos.
