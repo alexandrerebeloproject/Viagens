@@ -142,6 +142,11 @@ export function safeHttpsUrl(u?: string): string | undefined {
   } catch { return undefined }
 }
 
+/** Página do monumento/atração: o site oficial (https) se existir; senão a 1.ª pesquisa Google «site oficial». */
+export function monumentUrl(nome: string, destino: string, url?: string): string {
+  return safeHttpsUrl(url) ?? google(`${nome} ${destino} site oficial`)
+}
+
 /** Links para comprar um bilhete/passe/transfer concreto (ex.: «MilanoCard», «Malpensa Express»). */
 export function ticketLinks(nome: string, destino: string, siteOficial?: string): DeepLink[] {
   const q = `${nome} ${destino}`

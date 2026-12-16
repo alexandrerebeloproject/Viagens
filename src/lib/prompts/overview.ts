@@ -10,7 +10,7 @@ export function overviewPrompt(trip: Trip): string {
 - Orçamento estimado total para as datas e perfil indicados, em 2 cenários (económico e intermédio) e por pessoa/dia, em ${trip.moeda}.
 - Transporte recomendado para chegar e para circular no destino; hotéis, voos ou comboios recomendados (só nomes; o detalhe fica noutros módulos). Indica os códigos IATA dos aeroportos principais.
 - 6 a 8 restaurantes recomendados (variados em preço e bairro).
-- 6 a 8 atrações imperdíveis (tempo de visita, preço, se convém reservar com antecedência, dica para evitar filas).
+- 6 a 8 atrações imperdíveis (tempo de visita, preço, se convém reservar com antecedência, dica para evitar filas, URL https da página oficial em siteOficial se a encontrares; nunca inventes).
 - Experiências locais autênticas.
 - Custos médios locais (refeição barata e média, café, água, transporte público, táxi, cerveja…).
 - Dicas de segurança, dicas culturais (gorjetas, vestuário, horários, frases úteis) e erros mais frequentes dos turistas.

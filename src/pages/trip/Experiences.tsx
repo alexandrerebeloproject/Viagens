@@ -6,7 +6,7 @@ import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
 import { Map } from '@/components/Lazy'
 import { Button } from '@/components/ui/Button'
-import { mapsSearchUrl, tripAdvisorUrl } from '@/lib/deeplinks'
+import { mapsSearchUrl, monumentUrl, tripAdvisorUrl } from '@/lib/deeplinks'
 import { updateModuleData } from '@/lib/db'
 import { CATEGORIA_LABEL, addToItinerary, groupByCategoria, isGratis, linksDaExperiencia, topValue, valueIndex } from '@/lib/experiencesView'
 import { experiencesDef } from '@/lib/modules/experiences'
@@ -59,7 +59,7 @@ function Card({ exp, trip, indice }: { exp: Experience; trip: Trip; indice: numb
     <li className="space-y-2 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="font-semibold">{exp.nome}</h4>
+          <h4 className="font-semibold"><a href={monumentUrl(exp.nome, trip.destino, exp.local.url)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{exp.nome}</a></h4>
           <p className="text-xs text-slate-500">{CATEGORIA_LABEL[exp.categoria]} · {exp.local.bairro ?? exp.local.nome} · {exp.duracao}</p>
         </div>
         <div className="flex flex-wrap items-center gap-1 text-xs">

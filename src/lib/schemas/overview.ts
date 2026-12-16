@@ -39,6 +39,7 @@ export const OverviewSchema = z.object({
   atracoesImperdiveis: z.array(z.object({
     nome: z.string(), tempoVisita: z.string(), preco: MoneySchema.optional(),
     reservarAntecipado: z.boolean(), dica: z.string().optional(), bairro: z.string().optional(),
+    siteOficial: z.string().optional().describe('URL https da página oficial, só se encontrado; não inventes'),
   })).default([]),
   experienciasLocais: list(),
   custosMedios: z.array(z.object({ item: z.string().describe('Ex.: refeição barata, café, água, bilhete de metro, táxi por km'), preco: MoneySchema })).default([]),
