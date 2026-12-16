@@ -53,7 +53,7 @@ export default function TripLayout() {
   const rota = useLocation().pathname.split('/').filter(Boolean)[2] ?? ''
 
   if (trip === undefined) return <div role="status" aria-label="A carregar a viagem" className="space-y-3"><div className="skeleton h-56 rounded-3xl" /><div className="skeleton h-10 w-2/3 rounded-full" /><div className="skeleton h-40 rounded-2xl" /></div>
-  if (!trip) return <p role="alert">Viagem não encontrada. <Link className="underline" to="/">Voltar às viagens</Link></p>
+  if (!trip) return <p role="alert">Viagem não encontrada. <Link className="underline" to="/viagens">Voltar às viagens</Link></p>
 
   const eRoteiro = !!trip.etapas?.length
   const eCidade = !!trip.filhaDe
@@ -75,7 +75,7 @@ export default function TripLayout() {
               {!eRoteiro && <GerarTudoButton trip={trip} />}
               {!eRoteiro && <ConflictBell trip={trip} />}
               {!eCidade && <Button variant="secondary" aria-label={editing ? 'Fechar' : 'Editar'} className="!border-white/40 !bg-white/20 !text-white" onClick={() => setEditing((e) => !e)}><Pencil size={16} /><span className="hidden sm:inline">{editing ? 'Fechar' : 'Editar'}</span></Button>}
-              {!eCidade && <Button variant="danger" aria-label="Apagar" onClick={async () => { if (await confirmar(eRoteiro ? `Apagar o roteiro "${trip.titulo}" e TODAS as suas cidades? Esta ação não pode ser desfeita.` : `Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { if (eRoteiro) await apagarRoteiro(trip); else await deleteTrip(trip.id); nav('/') } }}><Trash2 size={16} /><span className="hidden sm:inline">Apagar</span></Button>}
+              {!eCidade && <Button variant="danger" aria-label="Apagar" onClick={async () => { if (await confirmar(eRoteiro ? `Apagar o roteiro "${trip.titulo}" e TODAS as suas cidades? Esta ação não pode ser desfeita.` : `Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { if (eRoteiro) await apagarRoteiro(trip); else await deleteTrip(trip.id); nav('/viagens') } }}><Trash2 size={16} /><span className="hidden sm:inline">Apagar</span></Button>}
             </div>
           </div>
         </div>

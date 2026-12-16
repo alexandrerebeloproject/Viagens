@@ -34,18 +34,7 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
-  body {
-    @apply bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-900 dark:text-slate-100;
-    background-image:
-      radial-gradient(1100px 520px at 85% -8%, rgb(255 179 107 / .22), transparent 60%),
-      radial-gradient(900px 480px at -10% 8%, rgb(67 185 177 / .20), transparent 60%);
-    background-attachment: fixed;
-  }
-  .dark body {
-    background-image:
-      radial-gradient(1100px 520px at 85% -8%, rgb(255 122 69 / .10), transparent 60%),
-      radial-gradient(900px 480px at -10% 8%, rgb(31 157 150 / .16), transparent 60%);
-  }
+  body { @apply bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100; }
   h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
   h1 { font-weight: 600; }
   h2 { font-weight: 600; }
@@ -78,3 +67,6 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
+
+@keyframes traco { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes pulso { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(2.2); opacity: 0; } }

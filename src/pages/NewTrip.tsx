@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import RoteiroForm from '@/components/RoteiroForm'
 import { cn } from '@/lib/utils'
 import TripForm from '@/components/TripForm'
@@ -10,7 +10,8 @@ export default function NewTrip() {
   const nav = useNavigate()
   const { settings } = useSettings()
   const [multi, setMulti] = useState(false)
-  const initial = { titulo: '', origem: '', destino: '', flexivel: false, moeda: settings.moedaPreferida, perfil: settings.perfilPorOmissao }
+  const pre = (useLocation().state ?? {}) as { origem?: string; destino?: string; dataInicio?: string; dataFim?: string; adultos?: number }
+  const initial = { titulo: '', origem: pre.origem ?? '', destino: pre.destino ?? '', dataInicio: pre.dataInicio, dataFim: pre.dataFim, flexivel: false, moeda: settings.moedaPreferida, perfil: { ...settings.perfilPorOmissao, adultos: pre.adultos ?? settings.perfilPorOmissao.adultos } }
   return (
     <div>
       <h1 className="mb-4 text-2xl font-bold">Nova viagem</h1>

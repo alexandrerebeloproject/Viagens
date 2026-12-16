@@ -6,6 +6,7 @@ import { Route, Routes } from 'react-router-dom'
 import EmViagem from './pages/EmViagem'
 import Layout from './components/Layout'
 import Home from './pages/Home'
+import Landing from './pages/Landing'
 import Settings from './pages/Settings'
 import NewTrip from './pages/NewTrip'
 import TripLayout from './pages/trip/TripLayout'
@@ -18,8 +19,9 @@ export default function App() {
   if (!loaded) return <p className="p-6 text-sm">A carregar…</p>
   return (
     <Routes>
+      <Route index element={<Landing />} />
       <Route element={<Layout />}>
-        <Route index element={<Home />} />
+        <Route path="viagens" element={<Home />} />
         <Route path="nova" element={<NewTrip />} />
         <Route path="comparar" element={<Compare />} />
         <Route path="melhor-semana" element={<BestWeek />} />
