@@ -53,7 +53,7 @@ export default function Landing() {
       <main className="flex min-h-[calc(100vh-5.5rem)] flex-col justify-between px-5 pb-6 pt-6 sm:px-10">
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-start">
           <div className="max-w-4xl">
-            <h1 className="anim-up text-5xl font-semibold leading-[1.02] [text-shadow:0_2px_24px_rgb(0_0_0/.45)] sm:text-7xl lg:text-8xl">O teu consultor de viagens pessoal</h1>
+            <h1 className="anim-up text-5xl font-semibold leading-[1.02] [text-shadow:0_2px_24px_rgb(0_0_0/.45)] sm:text-7xl lg:text-8xl">Rabbelo's Travel</h1>
             <p className="anim-up mt-6 max-w-md text-lg text-white/85" style={{ '--d': '.12s' } as React.CSSProperties}>Das cidades vibrantes aos cumes mais altos: planeia, compara e leva tudo contigo.</p>
           </div>
           {proxima && (
