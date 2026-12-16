@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
+import ChooseBox from '@/components/ChooseBox'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
@@ -79,6 +80,7 @@ export default function Overview({ trip }: { trip: Trip }) {
                             title="Abrir pesquisa de bilhetes no GetYourGuide"
                             className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 underline hover:bg-amber-200">reservar antes ↗</a>
                         )}</p>
+                      <ChooseBox trip={trip} c={{ categoria: 'atividade', nome: a.nome, money: a.preco, unidade: 'pessoa', link: monumentUrl(a.nome, trip.destino, a.siteOficial) }} />
                       {a.dica && <p className="text-slate-500">{a.dica}</p>}
                       <p className="text-xs">
                         {a.reservarAntecipado && <>Bilhetes: <a className={link} target="_blank" rel="noopener noreferrer" href={getYourGuideUrl(q)}>GetYourGuide</a> · <a className={link} target="_blank" rel="noopener noreferrer" href={civitatisUrl(q)}>Civitatis</a> · <a className={link} target="_blank" rel="noopener noreferrer" href={viatorUrl(q)}>Viator</a> · </>}
@@ -97,6 +99,7 @@ export default function Overview({ trip }: { trip: Trip }) {
                   <li key={r.nome} className="text-sm">
                     <p><strong>{r.nome}</strong> · {r.tipo}{r.bairro && ` · ${r.bairro}`}{r.precoMedio && <> · <PriceTag money={r.precoMedio} /></>}</p>
                     <p className="text-slate-500">{r.porqueIr}</p>
+                    <ChooseBox trip={trip} c={{ categoria: 'restaurante', nome: r.nome, money: r.precoMedio, unidade: 'pessoa' }} />
                     <DeepLinkButtons links={restaurantLinks(`${r.nome} ${trip.destino}`)} />
                   </li>
                 ))}

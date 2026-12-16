@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
+import ChooseBox from '@/components/ChooseBox'
+import AdicionarEscolha from '@/components/AdicionarEscolha'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
@@ -36,7 +38,7 @@ function Content({ d, trip }: { d: TransportData; trip: Trip }) {
       <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="bg-slate-100 dark:bg-slate-800">
-            <tr><th className="p-2">Modo</th><th>Preço médio</th><th>Tempo</th><th>Conforto</th><th>Segurança</th><th>Sustentab.</th><th>Global</th></tr>
+            <tr><th className="p-2">Modo</th><th>Preço médio</th><th>Tempo</th><th>Conforto</th><th>Segurança</th><th>Sustentab.</th><th>Global</th><th>Escolher</th></tr>
           </thead>
           <tbody>
             {opcoes.map((o) => (
@@ -48,9 +50,10 @@ function Content({ d, trip }: { d: TransportData; trip: Trip }) {
                 <td><Rating value={o.seguranca} label="Segurança" /></td>
                 <td><Rating value={o.sustentabilidade} label="Sustentabilidade" />{o.co2Kg != null && <span className="block text-xs text-slate-500">{o.co2Kg} kg CO₂</span>}</td>
                 <td className="font-semibold">{scoreGlobal(o)}</td>
+                <td className="p-2"><ChooseBox trip={trip} c={{ categoria: 'transporte', nome: o.ambito === 'chegada' ? `${MODO_LABEL[o.modo]} (${trip.origem} → ${trip.destino})` : `${MODO_LABEL[o.modo]} (no destino)`, money: o.precoMedio, unidade: 'pessoa' }} /></td>
               </tr>
             ))}
-            {!opcoes.length && <tr><td colSpan={7} className="p-3 text-slate-500">Sem opções disponíveis neste âmbito.</td></tr>}
+            {!opcoes.length && <tr><td colSpan={8} className="p-3 text-slate-500">Sem opções disponíveis neste âmbito.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -75,15 +78,16 @@ function Content({ d, trip }: { d: TransportData; trip: Trip }) {
 
       {d.aeroportoCentro.length > 0 && (
         <Section title="Do aeroporto ao centro">
-          <ul className="space-y-3 text-sm">{d.aeroportoCentro.map((a) => <li key={a.modo}>{a.modo} · {a.tempo}{a.preco && <> · <PriceTag money={a.preco} /></>}<div className="mt-1"><DeepLinkButtons links={ticketLinks(a.modo, trip.destino, a.siteOficial)} /></div></li>)}</ul>
+          <ul className="space-y-3 text-sm">{d.aeroportoCentro.map((a) => <li key={a.modo}>{a.modo} · {a.tempo}{a.preco && <> · <PriceTag money={a.preco} /></>} <ChooseBox trip={trip} c={{ categoria: 'transporte', nome: `${a.modo} (aeroporto → centro)`, money: a.preco, unidade: 'pessoa' }} /><div className="mt-1"><DeepLinkButtons links={ticketLinks(a.modo, trip.destino, a.siteOficial)} /></div></li>)}</ul>
         </Section>
       )}
       {d.passesTuristicos.length > 0 && (
         <Section title="Passes e bilhetes combinados">
-          <ul className="space-y-2 text-sm">{d.passesTuristicos.map((p) => <li key={p.nome}><strong>{p.nome}</strong> · <PriceTag money={p.preco} /><br />{p.inclui}<br /><span className="text-slate-500">Compensa se: {p.compensaSe}</span><div className="mt-1"><DeepLinkButtons links={ticketLinks(p.nome, trip.destino, p.siteOficial)} /></div></li>)}</ul>
+          <ul className="space-y-2 text-sm">{d.passesTuristicos.map((p) => <li key={p.nome}><strong>{p.nome}</strong> · <PriceTag money={p.preco} /> <ChooseBox trip={trip} c={{ categoria: 'transporte', nome: p.nome, money: p.preco, unidade: 'pessoa' }} /><br />{p.inclui}<br /><span className="text-slate-500">Compensa se: {p.compensaSe}</span><div className="mt-1"><DeepLinkButtons links={ticketLinks(p.nome, trip.destino, p.siteOficial)} /></div></li>)}</ul>
         </Section>
       )}
 
+      <AdicionarEscolha trip={trip} categoria="transporte" rotulo="Adicionar um transporte meu" />
       <Section title="Reservar e comparar">
         <h4 className="text-sm font-medium">Voos</h4><DeepLinkButtons links={flightLinks(lp)} />
         <h4 className="text-sm font-medium">Comboio, autocarro e carro</h4><DeepLinkButtons links={groundTransportLinks(lp)} />

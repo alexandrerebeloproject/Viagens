@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
+import ChooseBox from '@/components/ChooseBox'
+import AdicionarEscolha from '@/components/AdicionarEscolha'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
@@ -41,6 +43,7 @@ function HotelCard({ h, trip }: { h: Hotel; trip: Trip }) {
       )}
       <p className="text-sm"><strong>Perfil ideal:</strong> {h.perfilIdeal.join(', ') || '—'}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
+        <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: h.precoMedioNoite, unidade: 'noite', link: bookingUrl(lp) }} />
         <DeepLinkButtons links={[
           { id: 'b', label: 'Booking.com', url: bookingUrl(lp) },
           { id: 'g', label: 'Google Hotéis', url: googleHotelsUrl(lp) },
@@ -89,7 +92,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
         <ol role="tabpanel" className="list-decimal space-y-1 pl-5 text-sm">
           {d.rankings[rank].map((r) => {
             const h = findHotel(d.hoteis, r.nome)
-            return <li key={r.nome}><strong><a href={hotelUrl(r.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{r.nome}</a></strong>{h && <> — <PriceTag money={h.precoMedioNoite} /></>}<br /><span className="text-slate-500">{r.motivo}</span></li>
+            return <li key={r.nome}><strong><a href={hotelUrl(r.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{r.nome}</a></strong>{h && <> — <PriceTag money={h.precoMedioNoite} /> <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: h.precoMedioNoite, unidade: 'noite' }} /></>}<br /><span className="text-slate-500">{r.motivo}</span></li>
           })}
           {!d.rankings[rank].length && <p className="text-slate-500">Sem ranking disponível.</p>}
         </ol>
@@ -110,6 +113,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
         <p className="text-sm text-slate-500" role="status">{lista.length} de {d.hoteis.length} hotéis</p>
       </div>
       <ul className="space-y-3">{lista.map((h) => <HotelCard key={h.nome} h={h} trip={trip} />)}</ul>
+      <AdicionarEscolha trip={trip} categoria="hotel" rotulo="Adicionar um hotel meu" />
       <Disclaimer>Preços e avaliações são estimativas de fontes públicas e variam com as datas e a disponibilidade. Confirma no site de reservas antes de decidir.</Disclaimer>
     </div>
   )

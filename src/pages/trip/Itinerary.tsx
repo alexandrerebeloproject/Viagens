@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, CalendarPlus, Trash2 } from 'lucide-react'
 import ModuleRunner from '@/components/ModuleRunner'
+import ChooseBox from '@/components/ChooseBox'
+import AdicionarEscolha from '@/components/AdicionarEscolha'
+import { patchTrip } from '@/lib/db'
+import { alternarEscolha, categoriaDeBloco, escolhasDe, procurarEscolha, type Candidato } from '@/lib/escolhas'
 import PriceTag, { formatMoneyRange } from '@/components/PriceTag'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
@@ -25,6 +29,18 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
   const desl = deslocacaoTotalMin(dia)
   const sobrecarregado = diaSobrecarregado(dia)
   const conflitos = encontrarConflitos(dia)
+  const candidatoBloco = (b: Dia['blocos'][number], numero: number): Candidato => ({ categoria: categoriaDeBloco(b.atividade), nome: b.atividade, money: b.custo, unidade: 'pessoa', dia: numero, link: monumentUrl(b.atividade, trip.destino, b.local.url) })
+  const candidatos = dia.blocos.map((b) => candidatoBloco(b, dia.numero))
+  const todasEscolhidas = candidatos.length > 0 && candidatos.every((c) => procurarEscolha(trip, c.nome))
+  const minhasDoDia = escolhasDe(trip).filter((e) => e.origem === 'manual' && e.dia === dia.numero)
+  const escolherTodasDoDia = () => patchTrip(trip.id, (t) => {
+    let atual = t
+    for (const c of candidatos) {
+      const ja = procurarEscolha(atual, c.nome)
+      if ((todasEscolhidas && ja) || (!todasEscolhidas && !ja)) atual = { ...atual, escolhas: alternarEscolha(atual, c) }
+    }
+    return { escolhas: atual.escolhas }
+  })
   const markers: MapMarker[] = dia.blocos
     .map((b, i) => ({ b, i }))
     .filter(({ b }) => b.local.lat != null && b.local.lon != null)
@@ -76,6 +92,7 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
             </div>
             {b.dicaFila && <p className="text-sm text-slate-500">💡 {b.dicaFila}</p>}
             <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+              <ChooseBox trip={trip} c={candidatoBloco(b, dia.numero)} />
               {b.reservaNecessaria && (
                 <a href={b.linkReserva && /^https?:\/\//.test(b.linkReserva) ? b.linkReserva : getYourGuideUrl(`${b.atividade} ${trip.destino}`)} target="_blank" rel="noopener noreferrer"
                   className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900 underline">reservar antes ↗</a>
@@ -86,6 +103,16 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
         ))}
       </ol>
 
+      <div className="flex flex-wrap items-start gap-3">
+        <Button variant="secondary" onClick={() => void escolherTodasDoDia()}>{todasEscolhidas ? 'Tirar todas as atividades do dia das minhas escolhas' : 'Escolher todas as atividades do dia'}</Button>
+        <AdicionarEscolha trip={trip} categoria="atividade" dia={dia.numero} rotulo={`Adicionar atividade minha ao dia ${dia.numero}`} />
+      </div>
+      {minhasDoDia.length > 0 && (
+        <Section title="Adicionadas por ti neste dia">
+          <ul className="space-y-1 text-sm">{minhasDoDia.map((e) => <li key={e.id}>{e.nome}{e.preco > 0 && <> · {e.preco} {e.moeda}</>}{e.reservado && <span className="ml-1 rounded bg-green-100 px-1.5 text-xs text-green-900">reservado</span>}</li>)}</ul>
+        </Section>
+      )}
+
       <Section title="Mapa do dia"><Map markers={markers} route /></Section>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -94,7 +121,7 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
             {dia.restaurantes[ref].length === 0 && <p className="text-sm text-slate-500">Sem sugestões.</p>}
             <ul className="space-y-2 text-sm">
               {dia.restaurantes[ref].map((r) => (
-                <li key={r.nome}><strong>{r.nome}</strong>{r.tipo && ` · ${r.tipo}`}{r.precoMedio && <> · <PriceTag money={r.precoMedio} /></>}
+                <li key={r.nome}><strong>{r.nome}</strong>{r.tipo && ` · ${r.tipo}`}{r.precoMedio && <> · <PriceTag money={r.precoMedio} /></>} <ChooseBox trip={trip} c={{ categoria: 'restaurante', nome: r.nome, money: r.precoMedio, unidade: 'pessoa', dia: dia.numero }} />
                   <DeepLinkButtons links={restaurantLinks(`${r.nome} ${trip.destino}`)} /></li>
               ))}
             </ul>

@@ -72,11 +72,40 @@ export interface Trip {
   bookings: Booking[]
   checklist: ChecklistItem[]
   contactos?: Contact[]
+  /** Opções que o utilizador confirmou (a base do orçamento realista). */
+  escolhas?: Escolha[]
   /** Ids de insights que o utilizador ignorou. */
   insightsDispensados?: string[]
   notes: string
   createdAt: string
   updatedAt: string
+}
+
+export type CategoriaEscolha = 'hotel' | 'transporte' | 'atividade' | 'restaurante' | 'outro'
+export type UnidadePreco = 'pessoa' | 'grupo' | 'noite'
+
+/** Uma opção que o utilizador decidiu fazer (sugerida pela app ou adicionada à mão). */
+export interface Escolha {
+  id: string
+  categoria: CategoriaEscolha
+  nome: string
+  origem: 'sugerida' | 'manual'
+  /** Preço unitário em `moeda` (ponto médio da estimativa, ou o valor que o utilizador definiu). */
+  preco: number
+  moeda: string
+  /** Intervalo estimado original, quando veio de uma sugestão. */
+  estimativa?: { min: number; max: number }
+  /** true quando o utilizador alterou o preço (já não é a estimativa da app). */
+  precoAjustado?: boolean
+  unidade: UnidadePreco
+  /** Nº de noites, refeições, bilhetes por pessoa, etc. */
+  quantidade: number
+  dia?: number
+  link?: string
+  notas?: string
+  reservado: boolean
+  reservadoEm?: string
+  criadaEm: string
 }
 
 export type Provider = 'gemini' | 'anthropic'

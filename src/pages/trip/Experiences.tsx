@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
+import ChooseBox from '@/components/ChooseBox'
+import AdicionarEscolha from '@/components/AdicionarEscolha'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
@@ -72,6 +74,7 @@ function Card({ exp, trip, indice }: { exp: Experience; trip: Trip; indice: numb
       <p className="text-sm">{exp.descricao}</p>
       <p className="text-sm"><PriceTag money={exp.preco} /> · <span className="text-slate-500">Reservar: {exp.ondeReservar}</span></p>
       <DeepLinkButtons links={[...linksDaExperiencia(exp, trip.destino), { id: 'ta', label: 'TripAdvisor', url: tripAdvisorUrl(`${exp.nome} ${trip.destino}`) }, { id: 'maps', label: 'Mapa', url: mapsSearchUrl(`${exp.nome}, ${trip.destino}`) }]} />
+      <ChooseBox trip={trip} c={{ categoria: 'atividade', nome: exp.nome, money: exp.preco, unidade: 'pessoa', link: monumentUrl(exp.nome, trip.destino, exp.local.url) }} />
       <AddToItinerary exp={exp} trip={trip} />
     </li>
   )
@@ -111,6 +114,7 @@ function Content({ d, trip }: { d: ExperiencesData; trip: Trip }) {
       </div>
       <ul role="tabpanel" className="space-y-3">{lista.map((e) => <Card key={e.nome} exp={e} trip={trip} indice={valueIndex(e)} />)}</ul>
 
+      <AdicionarEscolha trip={trip} categoria="atividade" rotulo="Adicionar uma atividade minha" />
       <Section title="Mapa das experiências"><Map markers={markers} /></Section>
       <Disclaimer />
     </div>

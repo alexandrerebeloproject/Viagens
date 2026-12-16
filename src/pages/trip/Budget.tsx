@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { resumoEscolhas } from '@/lib/escolhas'
 import { Download } from 'lucide-react'
 import ModuleRunner from '@/components/ModuleRunner'
 import Disclaimer from '@/components/Disclaimer'
@@ -60,6 +62,16 @@ function Content({ d, trip }: { d: BudgetData; trip: Trip }) {
           <ul className="space-y-1 text-sm">{d.sugestoesCorte.map((s) => <li key={s.onde}><strong>{s.onde}</strong> — poupa cerca de {formatMoney(s.poupanca, trip.moeda)}. {s.como}</li>)}</ul>
         </Section>
       )}
+
+      {(trip.escolhas?.length ?? 0) > 0 && (() => {
+        const r = resumoEscolhas(trip)
+        return (
+          <Section title="Com as tuas escolhas (mais realista)">
+            <p className="text-2xl font-semibold" data-testid="total-escolhas">{formatMoney(r.total, trip.moeda)}</p>
+            <p className="text-sm text-slate-500">{r.n} opção(ões) escolhida(s), {formatMoney(r.reservadoValor, trip.moeda)} já reservado. Os cenários acima somam tudo o que a app sugeriu; este valor só conta o que escolheste. <Link className="underline" to="../escolhas">Ver e editar as minhas escolhas</Link></p>
+          </Section>
+        )
+      })()}
 
       <Section title="Tabela de custos (editável)">
         <p className="text-xs text-slate-500">Valores totais para {pessoas} pessoa(s). Altera qualquer número: os totais recalculam e a edição fica guardada.</p>
