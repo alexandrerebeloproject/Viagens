@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ACOES_RAPIDAS, chatSystemPrompt, descreverAcao, extrairAcoes, prepararAcao, type Acao } from '@/lib/chat'
 import { db, patchTrip, updateModuleData } from '@/lib/db'
-import { todosInsights } from '@/lib/insights'
+import { eConflito, todosInsights } from '@/lib/insights'
 import { createProvider } from '@/lib/llm'
 import { LLMError } from '@/lib/llm/errors'
 import { brainDef } from '@/lib/modules/brain'
@@ -118,12 +118,12 @@ function Chat({ trip }: { trip: Trip }) {
 }
 
 export default function Brain({ trip }: { trip: Trip }) {
-  const todos = todosInsights(trip)
+  const todos = todosInsights(trip).filter((i) => !eConflito(i))
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Segundo cérebro</h2>
       <Section title="Insights">
-        {todos.length ? <ul className="space-y-2">{todos.map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul> : <p className="text-sm text-slate-500">Sem insights por agora. Gera os módulos e carrega em «Gerar» abaixo para uma análise mais profunda.</p>}
+        {todos.length ? <ul className="space-y-2">{todos.map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul> : <p className="text-sm text-slate-500">Sem insights por agora (os conflitos estão no sino 🔔 junto ao título da viagem). Gera os módulos e carrega em «Gerar» abaixo para uma análise mais profunda.</p>}
         {(trip.insightsDispensados?.length ?? 0) > 0 && <Button variant="ghost" onClick={() => void patchTrip(trip.id, () => ({ insightsDispensados: [] }))}>Mostrar ignorados ({trip.insightsDispensados!.length})</Button>}
       </Section>
       <ModuleRunner trip={trip} def={brainDef} title="Análise do segundo cérebro">{() => <p className="text-sm text-slate-500">Os insights da análise aparecem acima, misturados com as deteções automáticas.</p>}</ModuleRunner>

@@ -5,7 +5,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { db, deleteTrip, saveTrip } from '@/lib/db'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import InsightsPanel from '@/components/InsightsPanel'
+import InsightsPanel, { ConflictBell } from '@/components/InsightsPanel'
 import TripForm from '@/components/TripForm'
 import { PAGINA_POR_ROTA } from '@/lib/insights'
 import Overview from './Overview'
@@ -45,6 +45,7 @@ export default function TripLayout() {
           <p className="text-sm text-slate-500">{trip.origem} → {trip.destino} · {formatDate(trip.dataInicio)}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</p>
         </div>
         <div className="flex gap-2">
+          <ConflictBell trip={trip} />
           <Button variant="secondary" onClick={() => setEditing((e) => !e)}><Pencil size={16} />{editing ? 'Fechar' : 'Editar'}</Button>
           <Button variant="danger" onClick={async () => { if (confirm(`Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { await deleteTrip(trip.id); nav('/') } }}><Trash2 size={16} />Apagar</Button>
         </div>
