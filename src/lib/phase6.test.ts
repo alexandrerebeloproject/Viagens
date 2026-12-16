@@ -59,17 +59,17 @@ describe('orchestrator (Planear tudo)', () => {
     const runStep = vi.fn(async (key: ModuleKey) => { ordem.push(key); if (falha[key]) throw Object.assign(new Error(falha[key]), { kind: falha[key] === 'auth' ? 'auth' : 'quota' }) })
     return { ordem, runStep, deps: { runStep, reload: async () => base, onProgress: vi.fn(), pause: vi.fn().mockResolvedValue(undefined) } }
   }
-  it('corre os 7 passos por ordem, com pausa entre pedidos', async () => {
+  it('corre os 8 passos por ordem, com pausa entre pedidos', async () => {
     const { ordem, deps } = mk()
     const p = await planearTudo(base, deps)
-    expect(ordem).toEqual(['overview', 'hotels', 'transport', 'experiences', 'itinerary', 'budget', 'concierge'])
+    expect(ordem).toEqual(['overview', 'hotels', 'transport', 'experiences', 'itinerary', 'budget', 'concierge', 'brain'])
     expect(Object.values(p).every((x) => x.estado === 'feito')).toBe(true)
-    expect(deps.pause).toHaveBeenCalledTimes(6)
+    expect(deps.pause).toHaveBeenCalledTimes(7)
   })
   it('um passo que falha não bloqueia os seguintes e fica marcado para repetir', async () => {
     const { ordem, deps } = mk({ hotels: 'Quota esgotada' })
     const p = await planearTudo(base, deps)
-    expect(ordem).toHaveLength(7)
+    expect(ordem).toHaveLength(8)
     expect(p.hotels).toEqual({ estado: 'erro', erro: 'Quota esgotada' })
     expect(p.transport.estado).toBe('feito')
     expect(modulosEmFalta(p)).toBe(1)
@@ -92,10 +92,10 @@ describe('orchestrator (Planear tudo)', () => {
     expect(progressoInicial({ ...t, perfil: { ...t.perfil, adultos: 3 } }).overview.estado).toBe('pendente') // desatualizado
     const a = mk()
     await planearTudo(t, a.deps)
-    expect(a.ordem).toEqual(['transport', 'experiences', 'itinerary', 'budget', 'concierge'])
+    expect(a.ordem).toEqual(['transport', 'experiences', 'itinerary', 'budget', 'concierge', 'brain'])
     const b = mk()
     await planearTudo(t, b.deps, { refazer: true, anterior: Object.fromEntries(PASSOS.map((p) => [p.key, { estado: 'pendente' as const }])) })
-    expect(b.ordem).toHaveLength(7)
+    expect(b.ordem).toHaveLength(8)
   })
   it('respeita o cancelamento', async () => {
     const ac = new AbortController()

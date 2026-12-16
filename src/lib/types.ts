@@ -72,6 +72,8 @@ export interface Trip {
   bookings: Booking[]
   checklist: ChecklistItem[]
   contactos?: Contact[]
+  /** Ids de insights que o utilizador ignorou. */
+  insightsDispensados?: string[]
   notes: string
   createdAt: string
   updatedAt: string
@@ -92,4 +94,4 @@ export interface Settings {
 }
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }
-export interface ChatMessage { id?: number; tripId: string; role: 'user' | 'assistant'; content: string; createdAt: string }
+export interface ChatMessage { id?: number; tripId: string; role: 'user' | 'assistant'; content: string; createdAt: string; /** Índices das ações propostas já aplicadas. */ aplicadas?: number[] }

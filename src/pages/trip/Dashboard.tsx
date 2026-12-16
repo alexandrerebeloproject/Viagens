@@ -3,7 +3,9 @@ import { Download } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Forecast from '@/components/Forecast'
 import Disclaimer from '@/components/Disclaimer'
+import { InsightCard } from '@/components/InsightsPanel'
 import { Section } from '@/components/Section'
+import { todosInsights } from '@/lib/insights'
 import { DiasBarras, GastoDonut, Map } from '@/components/Lazy'
 import { BookingsManager, ChecklistManager, ContactsManager } from '@/components/TripLists'
 import { Button } from '@/components/ui/Button'
@@ -38,6 +40,7 @@ export default function Dashboard({ trip }: { trip: Trip }) {
   const cal = Object.entries(agruparPorData(eventosCalendario(trip)))
   const marc = marcadores(trip)
   const urgentes = documentosUrgentes(trip)
+  const insights = todosInsights(trip)
   const docsPlaneador = documentosDoPlaneador(trip)
   const temDados = Object.keys(trip.modules).length > 0
 
@@ -68,6 +71,13 @@ export default function Dashboard({ trip }: { trip: Trip }) {
         <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
           Documentos por tratar com prazo a menos de 30 dias: {urgentes.map((u) => u.texto).join('; ')}.
         </p>
+      )}
+
+      {insights.length > 0 && (
+        <Section title={`Insights (${insights.length})`}>
+          <ul className="space-y-2">{insights.slice(0, 5).map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul>
+          {insights.length > 5 && <p className="text-xs"><Link className="text-sky-600 underline" to="../cerebro">Ver todos no Segundo cérebro</Link></p>}
+        </Section>
       )}
 
       {marc.length > 0 && <Section title="Mapa"><Map markers={marc} /></Section>}

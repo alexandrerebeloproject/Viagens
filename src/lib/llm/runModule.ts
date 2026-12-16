@@ -10,6 +10,8 @@ export interface ModuleDef<T, U = T> {
   schema: ZodType<T>
   /** Módulos cujos dados já gerados entram como contexto (coerência e menos quota). */
   dependsOn?: ModuleKey[]
+  /** Orçamento de caracteres do contexto (por omissão 24000). */
+  contextChars?: number
   prompt: (trip: Trip, context: string) => string
   /** Cálculos determinísticos (geocodificação, rotas, câmbio, somas) depois da validação. */
   postProcess?: (data: T, trip: Trip, onProgress: (msg: string) => void) => Promise<U>
@@ -49,7 +51,7 @@ export async function runModule<T, U = T>(
   opts: RunOptions,
 ): Promise<ModuleResult<U>> {
   const progress = opts.onProgress ?? (() => {})
-  const ctx = buildDependencyContext(trip, def.dependsOn)
+  const ctx = buildDependencyContext(trip, def.dependsOn, def.contextChars)
   const system = SYSTEM_PROMPT
   const header = `DADOS DA VIAGEM\n${tripContext(trip)}${ctx ? `\n\nINFORMAÇÃO JÁ GERADA (mantém coerência)\n${ctx}` : ''}`
 

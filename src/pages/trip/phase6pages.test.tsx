@@ -103,7 +103,7 @@ describe('Plano total (concierge)', () => {
     expect(screen.getByText('Greve de transportes')).toBeInTheDocument()
     expect(screen.getByText('Atraso de voo')).toBeInTheDocument()
   })
-  it('«Planear tudo» gera os 7 passos por ordem, mostra progresso e continua após uma falha', async () => {
+  it('«Planear tudo» gera os 8 passos por ordem, mostra progresso e continua após uma falha', async () => {
     await saveTrip(base)
     const ordem: string[] = []
     run.fn.mockImplementation(async (def: { key: ModuleKey }) => {
@@ -115,9 +115,9 @@ describe('Plano total (concierge)', () => {
     const u = userEvent.setup()
     await u.click(screen.getByRole('button', { name: /Planear tudo/ }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Repetir os que falharam' })).toBeInTheDocument())
-    expect(ordem).toEqual(['overview', 'hotels', 'transport', 'experiences', 'itinerary', 'budget', 'concierge'])
+    expect(ordem).toEqual(['overview', 'hotels', 'transport', 'experiences', 'itinerary', 'budget', 'concierge', 'brain'])
     expect(screen.getByText('Quota esgotada')).toBeInTheDocument()
-    expect(screen.getAllByText(/· Feito/)).toHaveLength(6)
+    expect(screen.getAllByText(/· Feito/)).toHaveLength(7)
     // repetir: só o falhado
     run.fn.mockClear(); ordem.length = 0
     run.fn.mockImplementation(async (def: { key: ModuleKey }) => { ordem.push(def.key); return { data: {}, sources: [], generatedAt: 'x', model: 'm', inputsHash: hashInputs(base) } })

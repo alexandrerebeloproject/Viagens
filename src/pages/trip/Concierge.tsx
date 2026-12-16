@@ -63,7 +63,7 @@ function Orquestrador({ trip, pausaMs }: { trip: Trip; pausaMs: number }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-semibold">Planear tudo</h3>
-          <p className="text-sm text-slate-500">Gera por ordem: Planeador, Hotéis, Transportes, Experiências, Itinerário, Orçamento e Concierge. Pede um módulo de cada vez, com pausa, para respeitar a quota gratuita.</p>
+          <p className="text-sm text-slate-500">Gera por ordem: Planeador, Hotéis, Transportes, Experiências, Itinerário, Orçamento, Concierge e Insights. Pede um módulo de cada vez, com pausa, para respeitar a quota gratuita.</p>
         </div>
         {aCorrer ? <Button variant="secondary" onClick={() => abort.current?.abort()}><X size={16} />Cancelar</Button> : (
           <div className="flex gap-2">

@@ -130,3 +130,11 @@ export const conciergeRoma: import('@/lib/schemas/concierge').ConciergeData = {
     { tipo: 'hotel', descricao: 'Hotel Família, 3 noites', quandoReservar: '2 meses antes' },
   ],
 }
+
+export const brainRoma: import('@/lib/schemas/brain').BrainData = {
+  insights: [
+    { tipo: 'poupanca', titulo: 'Bilhete de 72 h compensa', texto: 'Com 6 viagens de metro por dia poupas cerca de 18 €.', acaoSugerida: 'Compra o bilhete na chegada.', pagina: 'transportes' },
+    { tipo: 'alternativa', titulo: 'Fica em Termini', texto: 'Poupas 40 €/noite e 25 min por dia em deslocações.', pagina: 'hoteis' },
+    { tipo: 'local_escondido', titulo: 'Giardino degli Aranci', texto: 'Vista gratuita ao pôr do sol, perto do Aventino.', pagina: 'geral' },
+  ],
+}

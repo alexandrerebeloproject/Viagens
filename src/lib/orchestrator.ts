@@ -1,4 +1,5 @@
 import type { ModuleDef } from './llm/runModule'
+import { brainDef } from './modules/brain'
 import { budgetDef } from './modules/budget'
 import { conciergeDef } from './modules/concierge'
 import { experiencesDef } from './modules/experiences'
@@ -17,6 +18,7 @@ export const PASSOS: { key: ModuleKey; label: string; def: ModuleDef<never, unkn
   { key: 'itinerary', label: 'Itinerário', def: itineraryDef as never },
   { key: 'budget', label: 'Orçamento', def: budgetDef as never },
   { key: 'concierge', label: 'Concierge', def: conciergeDef as never },
+  { key: 'brain', label: 'Insights', def: brainDef as never },
 ]
 
 export type EstadoPasso = 'pendente' | 'a_correr' | 'feito' | 'ja_existia' | 'erro'
