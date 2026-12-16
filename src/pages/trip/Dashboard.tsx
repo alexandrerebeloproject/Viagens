@@ -5,7 +5,7 @@ import Forecast from '@/components/Forecast'
 import Disclaimer from '@/components/Disclaimer'
 import { InsightCard } from '@/components/InsightsPanel'
 import { Section } from '@/components/Section'
-import { todosInsights } from '@/lib/insights'
+import { eConflito, todosInsights } from '@/lib/insights'
 import { DiasBarras, GastoDonut, Map } from '@/components/Lazy'
 import { BookingsManager, ChecklistManager, ContactsManager } from '@/components/TripLists'
 import { Button } from '@/components/ui/Button'
@@ -40,7 +40,7 @@ export default function Dashboard({ trip }: { trip: Trip }) {
   const cal = Object.entries(agruparPorData(eventosCalendario(trip)))
   const marc = marcadores(trip)
   const urgentes = documentosUrgentes(trip)
-  const insights = todosInsights(trip)
+  const insights = todosInsights(trip).filter((i) => !eConflito(i))
   const docsPlaneador = documentosDoPlaneador(trip)
   const temDados = Object.keys(trip.modules).length > 0
 

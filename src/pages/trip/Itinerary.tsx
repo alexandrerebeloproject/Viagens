@@ -47,16 +47,14 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
         </ul>
       </div>
 
-      {sobrecarregado && (
-        <p role="alert" className="flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">
-          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-          Dia com muita deslocação ({desl} min; o recomendado é até {MAX_DESLOCACAO_DIA_MIN} min). Considera agrupar as atividades por zona ou escolher um hotel mais central.
-        </p>
-      )}
-      {conflitos.length > 0 && (
-        <ul role="alert" className="space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-          {conflitos.map((c, i) => <li key={i}>⚠ {c.mensagem}</li>)}
-        </ul>
+      {(sobrecarregado || conflitos.length > 0) && (
+        <details className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          <summary className="flex cursor-pointer items-center gap-2 font-medium"><AlertTriangle size={16} className="shrink-0" />Conflitos deste dia ({conflitos.length + (sobrecarregado ? 1 : 0)})</summary>
+          <ul className="mt-2 space-y-1">
+            {sobrecarregado && <li>⚠ Dia com muita deslocação ({desl} min; o recomendado é até {MAX_DESLOCACAO_DIA_MIN} min). Considera agrupar as atividades por zona ou escolher um hotel mais central.</li>}
+            {conflitos.map((c, i) => <li key={i}>⚠ {c.mensagem}</li>)}
+          </ul>
+        </details>
       )}
 
       <ol className="space-y-3 border-l-2 border-sky-300 pl-4" aria-label={`Atividades do dia ${dia.numero}`}>
@@ -123,7 +121,6 @@ function Content({ d, trip }: { d: ItineraryData; trip: Trip }) {
   const dia = d.dias.find((x) => x.numero === sel) ?? d.dias[0]
   const total = custoTotalDias(d)
   const moeda = d.dias[0]?.custoDia.moeda ?? trip.moeda
-  const alertas = d.dias.filter((x) => diaSobrecarregado(x)).length
 
   const exportar = () => {
     if (!trip.dataInicio) return
@@ -136,7 +133,6 @@ function Content({ d, trip }: { d: ItineraryData; trip: Trip }) {
         {d.hotelBase && <p className="text-sm"><strong>Base:</strong> {d.hotelBase.nome} — <span className="text-slate-500">{d.hotelBase.motivo}</span></p>}
         {d.resumo && <p className="text-sm">{d.resumo}</p>}
         <p className="text-sm"><strong>Custo total estimado:</strong> {formatMoneyRange({ ...total, moeda })} por pessoa (atividades e refeições)</p>
-        {alertas > 0 && <p className="text-sm text-red-700">{alertas} dia(s) com deslocação excessiva.</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" disabled={!trip.dataInicio} onClick={exportar}><CalendarPlus size={16} />Exportar calendário (.ics)</Button>
           {!trip.dataInicio && <span className="text-xs text-slate-500">Define a data de início da viagem para exportar.</span>}
