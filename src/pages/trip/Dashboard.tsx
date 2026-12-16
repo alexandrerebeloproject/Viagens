@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, Plane, Ticket, TrendingUp, Wallet } from 'lucide-react'
+import { CalendarDays, Lightbulb, Plane, Ticket, TrendingUp, Wallet } from 'lucide-react'
 import { Stat } from '@/components/ui/Stat'
 import Forecast from '@/components/Forecast'
 import Disclaimer from '@/components/Disclaimer'
@@ -72,10 +72,11 @@ export default function Dashboard({ trip }: { trip: Trip }) {
       )}
 
       {insights.length > 0 && (
-        <Section title={`Insights (${insights.length})`}>
-          <ul className="space-y-2">{insights.slice(0, 5).map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul>
+        <details className="rounded-2xl border border-slate-200 bg-white/70 p-3 backdrop-blur dark:border-slate-700 dark:bg-slate-800/60">
+          <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium"><Lightbulb size={16} className="text-amber-500" />Insights ({insights.length})</summary>
+          <ul className="mt-2 space-y-2">{insights.slice(0, 5).map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul>
           {insights.length > 5 && <p className="text-xs"><Link className="text-sky-700 dark:text-sky-400 underline" to="../cerebro">Ver todos no Segundo cérebro</Link></p>}
-        </Section>
+        </details>
       )}
 
       {marc.length > 0 && <Section title="Mapa"><Map markers={marc} /></Section>}

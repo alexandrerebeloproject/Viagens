@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { confirmar } from '@/lib/dialogs'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Send, Square, Trash2 } from 'lucide-react'
+import { Lightbulb, Send, Square, Trash2 } from 'lucide-react'
 import { InsightCard } from '@/components/InsightsPanel'
 import ModuleRunner from '@/components/ModuleRunner'
 import { Section } from '@/components/Section'
@@ -126,10 +126,10 @@ export default function Brain({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Segundo cérebro</h2>
-      <Section title="Insights">
+      <details className="rounded-2xl border border-slate-200 bg-white/70 p-3 backdrop-blur dark:border-slate-700 dark:bg-slate-800/60"><summary className="flex cursor-pointer items-center gap-2 text-sm font-medium"><Lightbulb size={16} className="text-amber-500" />Insights ({todos.length})</summary><div className="mt-2 space-y-2">
         {todos.length ? <ul className="space-y-2">{todos.map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul> : <p className="text-sm text-slate-500">Sem insights por agora (os conflitos estão no sino 🔔 junto ao título da viagem). Gera os módulos e carrega em «Gerar» abaixo para uma análise mais profunda.</p>}
         {(trip.insightsDispensados?.length ?? 0) > 0 && <Button variant="ghost" onClick={() => void patchTrip(trip.id, () => ({ insightsDispensados: [] }))}>Mostrar ignorados ({trip.insightsDispensados!.length})</Button>}
-      </Section>
+      </div></details>
       <ModuleRunner trip={trip} def={brainDef} title="Análise do segundo cérebro">{() => <p className="text-sm text-slate-500">Os insights da análise aparecem acima, misturados com as deteções automáticas.</p>}</ModuleRunner>
       <Section title="Conversa"><Chat trip={trip} /></Section>
     </div>
