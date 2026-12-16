@@ -12,6 +12,10 @@ App web (PWA) para planear viagens para uma só pessoa: planeador completo, itin
 ## Melhor semana
 Em «Melhor semana» indicas o período em que podes viajar (ex.: 4 semanas), a duração (ex.: 7 dias) e o destino. A app compara as datas de partida possíveis (no máximo 14, para poupar quota) e mostra as 3 mais baratas, com o custo total estimado (voos, hotel e restantes), o que pesa em cada data e ligações diretas (Skyscanner, Google Flights, Booking) com essas datas para confirmares os preços reais. **São estimativas** feitas pelo modelo com pesquisa na web (épocas, feriados, eventos), não preços em tempo real; as somas e o ranking são calculados pela app.
 
+## Fontes e quota
+- **Origem da informação:** cada resultado gerado mostra «Onde obtive esta informação»: os sites que o modelo citou na pesquisa e os serviços abertos usados pela app (clima, câmbio, mapas, rotas). Também as respostas do chat mostram as fontes. Sem pesquisa web não há sites citados e a app avisa que a informação vem só do conhecimento do modelo.
+- **Quota Gemini:** a Google não deixa consultar a quota restante, por isso a página «Quota Gemini» conta o que esta app pediu neste dispositivo (pedidos, pesquisas, tokens), mostra quantas gerações deves ainda conseguir fazer e quando se repõe a quota (meia-noite do Pacífico). Os limites são valores de referência editáveis: confirma os da tua conta no [AI Studio](https://aistudio.google.com/usage).
+
 ## Privacidade
 - Viagens, chats e definições ficam só no teu navegador. Para os guardares ou passares para outro dispositivo usa **Exportar/Importar** na página inicial.
 - A chave de API fica no navegador e é enviada **apenas ao fornecedor de IA escolhido** (Google ou Anthropic), nunca a outro sítio. Nunca a coloques no código nem no repositório.

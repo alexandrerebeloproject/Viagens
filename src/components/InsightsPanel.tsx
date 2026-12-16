@@ -19,6 +19,7 @@ export function InsightCard({ trip, i }: { trip: Trip; i: Insight }) {
           onClick={() => void patchTrip(trip.id, (t) => ({ insightsDispensados: [...(t.insightsDispensados ?? []), i.id] }))}><X size={14} /></button>
       </div>
       <p>{i.texto}</p>
+      <p className="text-xs text-slate-500">Origem: {i.origem === 'regra' ? 'regra da app, calculada com os teus dados (sem IA)' : <>análise do assistente, com base nas fontes do <Link className="underline" to={`/viagem/${trip.id}/cerebro`}>Segundo cérebro</Link></>}</p>
       {i.acaoSugerida && <p className="text-slate-600 dark:text-slate-300">→ {i.acaoSugerida}</p>}
       <Link className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sky-700 underline dark:text-sky-400" to={`/viagem/${trip.id}/${caminhoDeResolucao(i)}`}>
         {i.tipo === 'conflito' ? 'Resolver' : 'Ver'} <ArrowRight size={12} />

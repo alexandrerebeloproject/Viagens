@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { GeminiProvider, extractSources, extractText, parseSse } from './gemini'
 import { LLMError } from './errors'
+import { db } from '../db'
+import { diaPT, lerUso } from '../usage'
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 })
 const mk = (retryDelaysMs: number[] = [0, 0]) => new GeminiProvider({ apiKey: 'k', model: 'm', retryDelaysMs })
@@ -158,5 +160,29 @@ describe('quota e pesquisa web', () => {
     const body = JSON.parse(f.mock.calls[0][1].body)
     expect(body.tools).toBeUndefined()
     expect(body.contents[0].parts[0].text).toContain('não tens acesso à web')
+  })
+})
+
+describe('GeminiProvider — contagem de uso', () => {
+  it('regista pedidos e tokens de cada resposta, e o limite diário', async () => {
+    await db.cache.clear()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok({ ...reply('texto'), usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 30 } })))
+    await mk().research('p', { system: 's' })
+    await new Promise((r) => setTimeout(r, 30))
+    expect(await lerUso(diaPT())).toMatchObject({ pedidos: 1, pesquisas: 1, tokensEntrada: 120, tokensSaida: 30 })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { message: 'Quota exceeded: GenerateRequestsPerDayPerProjectPerModel' } }), { status: 429 })))
+    await expect(mk().research('p', { system: 's' })).rejects.toMatchObject({ kind: 'quota' })
+    await new Promise((r) => setTimeout(r, 30))
+    expect((await lerUso(diaPT())).esgotadoEm).toBeDefined()
+  })
+
+  it('o chat devolve as fontes citadas através de onSources', async () => {
+    const chunk = { candidates: [{ content: { parts: [{ text: 'Olá' }] }, groundingMetadata: { groundingChunks: [{ web: { uri: 'https://a.pt', title: 'a.pt' } }] } }], usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 1 } }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(`data: ${JSON.stringify(chunk)}\n\n`, { status: 200 })))
+    let fontes: unknown
+    let out = ''
+    for await (const t of mk().chat([{ role: 'user', content: 'x' }], { system: 's', useSearch: true, onSources: (f) => { fontes = f } })) out += t
+    expect(out).toBe('Olá')
+    expect(fontes).toEqual([{ title: 'a.pt', url: 'https://a.pt', site: 'a.pt' }])
   })
 })

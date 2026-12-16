@@ -133,7 +133,7 @@ export class AnthropicProvider implements LLMProvider {
     }
   }
 
-  async *chat(messages: ChatMsg[], opts: { system: string; useSearch: boolean; signal?: AbortSignal }) {
+  async *chat(messages: ChatMsg[], opts: { system: string; useSearch: boolean; signal?: AbortSignal; onSources?: (s: Source[]) => void }) {
     const res = await this.request({
       max_tokens: 4096,
       stream: true,
@@ -142,10 +142,18 @@ export class AnthropicProvider implements LLMProvider {
       ...(opts.useSearch ? { tools: [WEB_SEARCH_TOOL] } : {}),
     }, opts.signal)
     if (!res.body) throw new LLMError('network')
-    for await (const ev of parseSse(res.body)) {
-      const e = ev as { type?: string; delta?: { type?: string; text?: string }; error?: { type?: string } }
-      if (e.type === 'content_block_delta' && e.delta?.type === 'text_delta' && e.delta.text) yield e.delta.text
-      if (e.type === 'error') throw new LLMError(e.error?.type === 'overloaded_error' ? 'overloaded' : 'invalid')
+    const fontes = new Map<string, Source>()
+    const add = (url?: string, title?: string) => { if (url && !fontes.has(url)) fontes.set(url, { title: title ?? url, url, site: title ?? url }) }
+    try {
+      for await (const ev of parseSse(res.body)) {
+        const e = ev as { type?: string; delta?: { type?: string; text?: string; citation?: { url?: string; title?: string } }; error?: { type?: string }; content_block?: { type?: string; content?: { url?: string; title?: string }[] } }
+        if (e.type === 'content_block_delta' && e.delta?.type === 'text_delta' && e.delta.text) yield e.delta.text
+        if (e.type === 'content_block_delta' && e.delta?.type === 'citations_delta') add(e.delta.citation?.url, e.delta.citation?.title)
+        if (e.type === 'content_block_start' && e.content_block?.type === 'web_search_tool_result' && Array.isArray(e.content_block.content)) e.content_block.content.forEach((c) => add(c.url, c.title))
+        if (e.type === 'error') throw new LLMError(e.error?.type === 'overloaded_error' ? 'overloaded' : 'invalid')
+      }
+    } finally {
+      if (fontes.size) opts.onSources?.([...fontes.values()])
     }
   }
 }

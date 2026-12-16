@@ -92,8 +92,10 @@ export interface Settings {
   /** Usar pesquisa na web (Google Search). Desligar poupa quota mas perde fontes e dados recentes. */
   pesquisaWeb: boolean
   /** Chave e modelo guardados de cada fornecedor (o ativo está em apiKey/model). */
+  /** Limites de quota do Gemini definidos pelo utilizador (por omissão: valores de referência por modelo). */
+  quotaLimites?: { pedidosDia?: number; pesquisasDia?: number; pedidosMin?: number; tokensMin?: number }
   guardados?: Partial<Record<Provider, { apiKey: string; model: string }>>
 }
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }
-export interface ChatMessage { id?: number; tripId: string; role: 'user' | 'assistant'; content: string; createdAt: string; /** Índices das ações propostas já aplicadas. */ aplicadas?: number[] }
+export interface ChatMessage { id?: number; tripId: string; role: 'user' | 'assistant'; content: string; createdAt: string; /** Índices das ações propostas já aplicadas. */ aplicadas?: number[]; /** Fontes web em que o assistente se baseou. */ fontes?: Source[] }

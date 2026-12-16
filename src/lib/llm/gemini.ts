@@ -4,6 +4,7 @@ import { LLMError, errorFromStatus } from './errors'
 import { extractJson } from './jsonRepair'
 import type { ChatMsg, LLMProvider } from './provider'
 import { toGeminiSchema } from './schemaConvert'
+import { registarLimite, registarUso, type UsageMetadata } from '../usage'
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta'
 
@@ -25,6 +26,7 @@ interface GeminiResponse {
     finishReason?: string
   }[]
   promptFeedback?: { blockReason?: string }
+  usageMetadata?: UsageMetadata
 }
 
 export function extractText(r: GeminiResponse): string {
@@ -71,6 +73,7 @@ export class GeminiProvider implements LLMProvider {
           await sleep(delays[attempt])
           continue
         }
+        if (err.kind === 'quota') void registarLimite(err.message)
         throw err
       } catch (e) {
         if (e instanceof LLMError) throw e
@@ -101,6 +104,7 @@ export class GeminiProvider implements LLMProvider {
       opts.signal,
     )
     const json = (await res.json()) as GeminiResponse
+    void registarUso({ model: this.o.model, pesquisa: search, usage: json.usageMetadata })
     this.checkBlocked(json)
     const text = extractText(json)
     if (!text.trim()) throw new LLMError('invalid', 'resposta vazia')
@@ -133,6 +137,7 @@ export class GeminiProvider implements LLMProvider {
       res = await call({ responseMimeType: 'application/json' }, `\n\nESQUEMA JSON (obrigatório):\n${JSON.stringify(jsonSchema)}`)
     }
     const json = (await res.json()) as GeminiResponse
+    void registarUso({ model: this.o.model, pesquisa: false, usage: json.usageMetadata })
     this.checkBlocked(json)
     const out = extractText(json)
     try {
@@ -142,7 +147,7 @@ export class GeminiProvider implements LLMProvider {
     }
   }
 
-  async *chat(messages: ChatMsg[], opts: { system: string; useSearch: boolean; signal?: AbortSignal }) {
+  async *chat(messages: ChatMsg[], opts: { system: string; useSearch: boolean; signal?: AbortSignal; onSources?: (s: Source[]) => void }) {
     const res = await this.request(
       'streamGenerateContent?alt=sse',
       {
@@ -153,9 +158,19 @@ export class GeminiProvider implements LLMProvider {
       opts.signal,
     )
     if (!res.body) throw new LLMError('network')
-    for await (const chunk of parseSse(res.body)) {
-      const t = extractText(chunk as GeminiResponse)
-      if (t) yield t
+    let usage: UsageMetadata | undefined
+    const fontes = new Map<string, Source>()
+    try {
+      for await (const chunk of parseSse(res.body)) {
+        const c = chunk as GeminiResponse
+        if (c.usageMetadata) usage = c.usageMetadata
+        extractSources(c).forEach((f) => fontes.set(f.url, f))
+        const t = extractText(c)
+        if (t) yield t
+      }
+    } finally {
+      void registarUso({ model: this.o.model, pesquisa: opts.useSearch, usage })
+      if (fontes.size) opts.onSources?.([...fontes.values()])
     }
   }
 }

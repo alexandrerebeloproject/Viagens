@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Field } from '@/components/ui/Field'
 import SourceList from '@/components/SourceList'
+import { METEO, OSM } from '@/lib/origens'
 import Disclaimer from '@/components/Disclaimer'
 import { CompareRadar } from '@/components/Lazy'
 import { createTripObject, db, defaultProfile, saveTrip } from '@/lib/db'
@@ -222,7 +223,7 @@ export default function Compare() {
             <p className="text-xs text-slate-500">Cria uma viagem nova com a origem, mês, orçamento e perfil desta comparação.</p>
           </section>
 
-          <SourceList sources={r.sources} />
+          <SourceList sources={r.sources} extra={[METEO, OSM]} />
           <Disclaimer />
         </div>
       )}

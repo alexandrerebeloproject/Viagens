@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Home, Plane, CalendarSearch, Plus, Scale, Settings } from 'lucide-react'
+import { Home, Plane, CalendarSearch, Gauge, Plus, Scale, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const items = [
@@ -7,8 +7,11 @@ const items = [
   { to: '/nova', label: 'Nova viagem', icon: Plus },
   { to: '/comparar', label: 'Comparar destinos', icon: Scale },
   { to: '/melhor-semana', label: 'Melhor semana', icon: CalendarSearch },
+  { to: '/quota', label: 'Quota Gemini', icon: Gauge },
   { to: '/definicoes', label: 'Definições', icon: Settings },
 ]
+
+const CURTO: Record<string, string> = { '/': 'Viagens', '/nova': 'Nova', '/comparar': 'Comparar', '/melhor-semana': 'Semana', '/quota': 'Quota', '/definicoes': 'Ajustes' }
 
 const link = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -34,8 +37,8 @@ export default function Layout() {
         className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-slate-200 bg-white py-1 pb-[env(safe-area-inset-bottom)] md:hidden dark:border-slate-700 dark:bg-slate-900"
       >
         {items.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} className={({ isActive }) => cn('flex flex-col items-center px-3 py-1 text-xs', isActive ? 'text-sky-700 dark:text-sky-400' : 'text-slate-500')}>
-            <Icon size={20} />{label}
+          <NavLink key={to} to={to} end={end} className={({ isActive }) => cn('flex min-w-0 flex-1 flex-col items-center px-1 py-1 text-[11px]', isActive ? 'text-sky-700 dark:text-sky-400' : 'text-slate-500')}>
+            <Icon size={20} aria-hidden="true" /><span aria-label={label}>{CURTO[to] ?? label}</span>
           </NavLink>
         ))}
       </nav>
