@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download } from 'lucide-react'
+import { Upload } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CalendarDays, Lightbulb, Plane, Ticket, TrendingUp, Wallet } from 'lucide-react'
 import { Stat } from '@/components/ui/Stat'
@@ -110,10 +110,10 @@ export default function Dashboard({ trip }: { trip: Trip }) {
 
       <Section title="Exportar">
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('powerbi')}><Download size={16} />{aExportar === 'powerbi' ? 'A preparar…' : 'Excel para Power BI'}</Button>
-          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('zip')}><Download size={16} />{aExportar === 'zip' ? 'A preparar…' : 'ZIP de CSV'}</Button>
-          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('pdf')}><Download size={16} />{aExportar === 'pdf' ? 'A preparar…' : 'PDF completo'}</Button>
-          <Button variant="secondary" onClick={() => downloadText(buildIcs({ tripId: trip.id, titulo: trip.titulo, dataInicio: trip.dataInicio, itinerario: trip.modules.itinerary?.data as ItineraryData | undefined, reservas: trip.bookings }), `${safe(trip)}-calendario.ics`, 'text/calendar;charset=utf-8')}><Download size={16} />Calendário (.ics)</Button>
+          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('powerbi')}><Upload size={16} />{aExportar === 'powerbi' ? 'A preparar…' : 'Excel para Power BI'}</Button>
+          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('zip')}><Upload size={16} />{aExportar === 'zip' ? 'A preparar…' : 'ZIP de CSV'}</Button>
+          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('pdf')}><Upload size={16} />{aExportar === 'pdf' ? 'A preparar…' : 'PDF completo'}</Button>
+          <Button variant="secondary" onClick={() => downloadText(buildIcs({ tripId: trip.id, titulo: trip.titulo, dataInicio: trip.dataInicio, itinerario: trip.modules.itinerary?.data as ItineraryData | undefined, reservas: trip.bookings }), `${safe(trip)}-calendario.ics`, 'text/calendar;charset=utf-8')}><Upload size={16} />Calendário (.ics)</Button>
         </div>
         {erro && <p role="alert" className="text-sm text-red-600">{erro}</p>}
         <p className="text-xs text-slate-500">No Power BI: Obter dados → Excel → seleciona todas as tabelas. Instruções no README.</p>
