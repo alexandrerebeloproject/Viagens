@@ -1,0 +1,67 @@
+import { useState } from 'react'
+import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Pencil, Trash2 } from 'lucide-react'
+import { db, deleteTrip, saveTrip } from '@/lib/db'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import TripForm from '@/components/TripForm'
+import { formatDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
+
+const TABS = [
+  ['', 'Resumo'], ['planeador', 'Planeador'], ['itinerario', 'Itinerário'], ['hoteis', 'Hotéis'],
+  ['transportes', 'Transportes'], ['orcamento', 'Orçamento'], ['experiencias', 'Experiências'],
+  ['cerebro', 'Segundo cérebro'], ['dashboard', 'Dashboard'], ['concierge', 'Plano total'],
+] as const
+
+function Soon({ name }: { name: string }) {
+  return <Card><p>O módulo <strong>{name}</strong> será implementado nas próximas fases.</p></Card>
+}
+
+export default function TripLayout() {
+  const { id = '' } = useParams()
+  const nav = useNavigate()
+  const trip = useLiveQuery(() => db.trips.get(id), [id])
+  const [editing, setEditing] = useState(false)
+
+  if (trip === undefined) return <p className="text-sm">A carregar…</p>
+  if (!trip) return <p>Viagem não encontrada. <Link className="underline" to="/">Voltar</Link></p>
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold">{trip.titulo}</h1>
+          <p className="text-sm text-slate-500">{trip.origem} → {trip.destino} · {formatDate(trip.dataInicio)}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={() => setEditing((e) => !e)}><Pencil size={16} />{editing ? 'Fechar' : 'Editar'}</Button>
+          <Button variant="danger" onClick={async () => { if (confirm(`Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { await deleteTrip(trip.id); nav('/') } }}><Trash2 size={16} />Apagar</Button>
+        </div>
+      </div>
+
+      {editing && (
+        <Card>
+          <TripForm
+            submitLabel="Guardar alterações"
+            initial={{ titulo: trip.titulo, origem: trip.origem, destino: trip.destino, dataInicio: trip.dataInicio, dataFim: trip.dataFim, flexivel: trip.flexivel, orcamentoTotal: trip.orcamentoTotal, moeda: trip.moeda, perfil: trip.perfil }}
+            onSubmit={async (v) => { await saveTrip({ ...trip, ...v, titulo: v.titulo.trim() || `Viagem a ${v.destino}` }); setEditing(false) }}
+          />
+        </Card>
+      )}
+
+      <nav aria-label="Módulos da viagem" className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0">
+        {TABS.map(([path, label]) => (
+          <NavLink key={path} end={path === ''} to={`/viagem/${trip.id}/${path}`}
+            className={({ isActive }) => cn('whitespace-nowrap rounded-full px-3 py-1.5 text-sm', isActive ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-slate-800')}>{label}</NavLink>
+        ))}
+      </nav>
+
+      <Routes>
+        <Route index element={<Card><p>Resumo da viagem. Os módulos de planeamento chegam nas próximas fases.</p></Card>} />
+        {TABS.filter(([p]) => p).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
+      </Routes>
+    </div>
+  )
+}

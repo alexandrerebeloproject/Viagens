@@ -1,0 +1,90 @@
+export type ModuleKey =
+  | 'overview' | 'itinerary' | 'hotels' | 'transport' | 'budget'
+  | 'experiences' | 'brain' | 'dashboard' | 'concierge'
+
+export interface Source { title: string; url: string; site?: string }
+export interface Money { min: number; max: number; moeda: string; nota?: string }
+export interface Place { nome: string; morada?: string; lat?: number; lon?: number; bairro?: string; url?: string }
+
+export interface TravelerProfile {
+  tipo: 'solo' | 'casal' | 'familia' | 'amigos'
+  adultos: number
+  criancas: number
+  idadesCriancas: number[]
+  interesses: string[]
+  ritmo: 'calmo' | 'moderado' | 'intenso'
+  mobilidadeReduzida: boolean
+  dieta?: string
+  nacionalidade: string
+}
+
+export interface ModuleResult<T = unknown> {
+  data: T
+  sources: Source[]
+  generatedAt: string
+  model: string
+  inputsHash: string
+}
+
+export type BookingType =
+  | 'voo' | 'hotel' | 'comboio' | 'autocarro' | 'carro'
+  | 'atividade' | 'restaurante' | 'seguro' | 'outro'
+export type BookingState = 'por_reservar' | 'reservado' | 'pago' | 'cancelado'
+
+export interface Booking {
+  id: string
+  tipo: BookingType
+  descricao: string
+  data: string
+  hora?: string
+  referencia?: string
+  preco?: number
+  moeda?: string
+  link?: string
+  estado: BookingState
+  notas?: string
+}
+
+export type ChecklistCategory = 'documentos' | 'saude' | 'bagagem' | 'reservas' | 'dinheiro' | 'tecnologia' | 'outro'
+export interface ChecklistItem {
+  id: string
+  categoria: ChecklistCategory
+  texto: string
+  feito: boolean
+  prazo?: string
+}
+
+export interface Trip {
+  id: string
+  titulo: string
+  origem: string
+  destino: string
+  destinosExtra?: string[]
+  dataInicio?: string
+  dataFim?: string
+  flexivel: boolean
+  orcamentoTotal?: number
+  moeda: string
+  perfil: TravelerProfile
+  modules: Partial<Record<ModuleKey, ModuleResult>>
+  bookings: Booking[]
+  checklist: ChecklistItem[]
+  notes: string
+  createdAt: string
+  updatedAt: string
+}
+
+export type Provider = 'gemini' | 'anthropic'
+export interface Settings {
+  id: 'main'
+  provider: Provider
+  apiKey: string
+  model: string
+  moedaPreferida: string
+  idioma: 'pt-PT'
+  perfilPorOmissao: TravelerProfile
+  tema: 'sistema' | 'claro' | 'escuro'
+}
+
+export interface CacheEntry { key: string; value: unknown; expiresAt: number }
+export interface ChatMessage { id?: number; tripId: string; role: 'user' | 'assistant'; content: string; createdAt: string }
