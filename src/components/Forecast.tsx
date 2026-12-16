@@ -25,7 +25,7 @@ export default function Forecast({ trip }: { trip: Trip }) {
         <li key={d.data} className="rounded-lg border border-slate-200 p-2 dark:border-slate-700">
           <p className="font-medium">{formatDate(d.data)}</p>
           <p>{Math.round(d.tMin)}° / {Math.round(d.tMax)}°</p>
-          <p className={d.chuvaMm >= 2 ? 'text-sky-600' : 'text-slate-500'}>{d.chuvaMm >= 2 ? `Chuva ${d.chuvaMm.toFixed(0)} mm` : 'Sem chuva'}</p>
+          <p className={d.chuvaMm >= 2 ? 'text-sky-700 dark:text-sky-400' : 'text-slate-500'}>{d.chuvaMm >= 2 ? `Chuva ${d.chuvaMm.toFixed(0)} mm` : 'Sem chuva'}</p>
         </li>
       ))}
     </ul>

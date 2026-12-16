@@ -56,7 +56,7 @@ export default function Dashboard({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Dashboard da viagem</h2>
-      {!temDados && <Card><p className="text-sm">Ainda não há dados. Gera os módulos um a um, ou usa <Link className="text-sky-600 underline" to="../concierge">Plano total → Planear tudo</Link>.</p></Card>}
+      {!temDados && <Card><p className="text-sm">Ainda não há dados. Gera os módulos um a um, ou usa <Link className="text-sky-700 dark:text-sky-400 underline" to="../concierge">Plano total → Planear tudo</Link>.</p></Card>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi rotulo="Orçamento" valor={k.orcamento ? formatMoney(k.orcamento, k.moeda) : '—'} sub={k.orcamento ? undefined : 'Não definido'} />
@@ -76,7 +76,7 @@ export default function Dashboard({ trip }: { trip: Trip }) {
       {insights.length > 0 && (
         <Section title={`Insights (${insights.length})`}>
           <ul className="space-y-2">{insights.slice(0, 5).map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul>
-          {insights.length > 5 && <p className="text-xs"><Link className="text-sky-600 underline" to="../cerebro">Ver todos no Segundo cérebro</Link></p>}
+          {insights.length > 5 && <p className="text-xs"><Link className="text-sky-700 dark:text-sky-400 underline" to="../cerebro">Ver todos no Segundo cérebro</Link></p>}
         </Section>
       )}
 

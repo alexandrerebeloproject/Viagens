@@ -27,10 +27,6 @@ const TABS = [
   ['cerebro', 'Segundo cérebro'], ['dashboard', 'Dashboard'], ['concierge', 'Plano total'], ['plano', 'Plano de viagem'],
 ] as const
 
-function Soon({ name }: { name: string }) {
-  return <Card><p>O módulo <strong>{name}</strong> será implementado nas próximas fases.</p></Card>
-}
-
 export default function TripLayout() {
   const { id = '' } = useParams()
   const nav = useNavigate()
@@ -38,8 +34,8 @@ export default function TripLayout() {
   const [editing, setEditing] = useState(false)
   const rota = useLocation().pathname.split('/').filter(Boolean)[2] ?? ''
 
-  if (trip === undefined) return <p className="text-sm">A carregar…</p>
-  if (!trip) return <p>Viagem não encontrada. <Link className="underline" to="/">Voltar</Link></p>
+  if (trip === undefined) return <div role="status" aria-label="A carregar a viagem" className="space-y-3"><div className="h-8 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-slate-700" /><div className="h-4 w-1/3 animate-pulse rounded bg-slate-200 dark:bg-slate-700" /><div className="h-40 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-700" /></div>
+  if (!trip) return <p role="alert">Viagem não encontrada. <Link className="underline" to="/">Voltar às viagens</Link></p>
 
   return (
     <div className="space-y-4">
@@ -85,7 +81,6 @@ export default function TripLayout() {
         <Route path="concierge" element={<Concierge trip={trip} />} />
         <Route path="plano" element={<Plan trip={trip} />} />
         <Route path="cerebro" element={<Brain trip={trip} />} />
-        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias', 'orcamento', 'dashboard', 'concierge', 'plano', 'cerebro'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
       </Routes>
     </div>
   )

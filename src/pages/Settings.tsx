@@ -4,21 +4,21 @@ import { Card } from '@/components/ui/Card'
 import { Field } from '@/components/ui/Field'
 import { Button } from '@/components/ui/Button'
 import { listGeminiModels, testGeminiConnection } from '@/lib/gemini-ping'
+import { listAnthropicModels, testAnthropicConnection } from '@/lib/anthropic-ping'
+import { FORNECEDORES, trocarFornecedor } from '@/lib/providers'
 import type { Settings as S } from '@/lib/types'
-
-const SUGGESTED = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest']
 
 export default function Settings() {
   const { settings, update } = useSettings()
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null)
   const [testing, setTesting] = useState(false)
   const [show, setShow] = useState(false)
-  const [models, setModels] = useState<string[]>(SUGGESTED)
+  const [models, setModels] = useState<string[]>(FORNECEDORES[settings.provider].sugeridos)
   const [loadingModels, setLoadingModels] = useState(false)
 
   const loadModels = async () => {
     setLoadingModels(true)
-    const r = await listGeminiModels(settings.apiKey)
+    const r = await (settings.provider === 'anthropic' ? listAnthropicModels : listGeminiModels)(settings.apiKey)
     setLoadingModels(false)
     if (r.ok && r.models.length) setModels(r.models)
     setStatus({ ok: r.ok, message: r.message })
@@ -30,13 +30,16 @@ export default function Settings() {
       <Card className="space-y-4">
         <h2 className="font-semibold">Motor de IA</h2>
         <Field label="Fornecedor">
-          <select value={settings.provider} onChange={(e) => void update({ provider: e.target.value as S['provider'] })}>
-            <option value="gemini">Google Gemini (nível gratuito)</option>
+          <select value={settings.provider} onChange={(e) => {
+            const novo = e.target.value as S['provider']
+            void update(trocarFornecedor(settings, novo)); setModels(FORNECEDORES[novo].sugeridos); setStatus(null)
+          }}>
+            {Object.entries(FORNECEDORES).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}
           </select>
         </Field>
-        <Field label="Chave de API" hint="Fica guardada só neste dispositivo. Obtém uma gratuita em aistudio.google.com → Get API key.">
+        <Field label="Chave de API" hint={`Fica guardada só neste dispositivo e é enviada apenas ao fornecedor escolhido. Obtém uma em ${FORNECEDORES[settings.provider].chaveUrl}.`}>
           <div className="flex gap-2">
-            <input type={show ? 'text' : 'password'} autoComplete="off" spellCheck={false} value={settings.apiKey} onChange={(e) => void update({ apiKey: e.target.value })} placeholder="AIza…" />
+            <input type={show ? 'text' : 'password'} autoComplete="off" spellCheck={false} value={settings.apiKey} onChange={(e) => void update({ apiKey: e.target.value })} placeholder={settings.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} />
             <Button type="button" variant="secondary" onClick={() => setShow((s) => !s)}>{show ? 'Ocultar' : 'Mostrar'}</Button>
           </div>
         </Field>
@@ -49,10 +52,10 @@ export default function Settings() {
         </Field>
         <label className="flex items-start gap-2 text-sm font-normal">
           <input type="checkbox" className="mt-1" checked={settings.pesquisaWeb} onChange={(e) => void update({ pesquisaWeb: e.target.checked })} />
-          <span><strong>Pesquisa na web</strong> (Google Search). Dá fontes e dados recentes, mas tem uma quota gratuita própria, mais apertada. Se aparecer "limite atingido", desliga esta opção: a app usa só o conhecimento do modelo, sem fontes, e os preços podem estar desatualizados.</span>
+          <span><strong>Pesquisa na web</strong> ({settings.provider === 'anthropic' ? 'ferramenta web_search da Anthropic, com custo por pesquisa' : 'Google Search'}). Dá fontes e dados recentes, mas tem uma quota própria, mais apertada. Se aparecer "limite atingido", desliga esta opção: a app usa só o conhecimento do modelo, sem fontes, e os preços podem estar desatualizados.</span>
         </label>
         <div className="flex items-center gap-3">
-          <Button type="button" disabled={testing} onClick={async () => { setTesting(true); setStatus(await testGeminiConnection(settings.apiKey, settings.model)); setTesting(false) }}>
+          <Button type="button" disabled={testing} onClick={async () => { setTesting(true); setStatus(await (settings.provider === 'anthropic' ? testAnthropicConnection : testGeminiConnection)(settings.apiKey, settings.model)); setTesting(false) }}>
             {testing ? 'A testar…' : 'Testar ligação'}
           </Button>
           {status && <span role="status" className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>{status.message}</span>}

@@ -67,7 +67,7 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
             )}
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="font-medium"><span className="tabular-nums">{b.hora}</span> · <a href={monumentUrl(b.atividade, trip.destino, b.local.url)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{b.atividade}</a></p>
+                <p className="font-medium"><span className="tabular-nums">{b.hora}</span> · <a href={monumentUrl(b.atividade, trip.destino, b.local.url)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{b.atividade}</a></p>
                 <p className="text-xs text-slate-500">{b.local.nome}{b.local.bairro ? ` · ${b.local.bairro}` : ''} · {b.duracaoMin} min</p>
               </div>
               <div className="flex items-center gap-2 text-sm">
@@ -81,7 +81,7 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
                 <a href={b.linkReserva && /^https?:\/\//.test(b.linkReserva) ? b.linkReserva : getYourGuideUrl(`${b.atividade} ${trip.destino}`)} target="_blank" rel="noopener noreferrer"
                   className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900 underline">reservar antes ↗</a>
               )}
-              {i > 0 && <a className="text-sky-600 underline" target="_blank" rel="noopener noreferrer" href={mapsDirectionsUrl(dia.blocos[i - 1].local.nome || dia.blocos[i - 1].atividade, b.local.nome || b.atividade, b.deslocacaoAnterior.modo === 'a pé' ? 'walking' : 'transit')}>Como chegar</a>}
+              {i > 0 && <a className="text-sky-700 dark:text-sky-400 underline" target="_blank" rel="noopener noreferrer" href={mapsDirectionsUrl(dia.blocos[i - 1].local.nome || dia.blocos[i - 1].atividade, b.local.nome || b.atividade, b.deslocacaoAnterior.modo === 'a pé' ? 'walking' : 'transit')}>Como chegar</a>}
             </p>
           </li>
         ))}

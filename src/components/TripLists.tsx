@@ -34,7 +34,7 @@ export function BookingsManager({ trip }: { trip: Trip }) {
               onChange={(e) => void set(trip.bookings.map((x) => (x.id === b.id ? { ...x, estado: e.target.value as BookingState } : x)))}>
               {BOOKING_ESTADOS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
-            {b.link && <a href={b.link} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${b.descricao}`} className="text-sky-600"><ExternalLink size={14} /></a>}
+            {b.link && <a href={b.link} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${b.descricao}`} className="text-sky-700 dark:text-sky-400"><ExternalLink size={14} /></a>}
             <button aria-label={`Remover reserva ${b.descricao}`} onClick={() => void set(trip.bookings.filter((x) => x.id !== b.id))} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>
           </li>
         ))}
@@ -93,7 +93,7 @@ export function ContactsManager({ trip }: { trip: Trip }) {
       <ul className="space-y-1">
         {lista.map((c) => (
           <li key={c.id} className="flex items-center gap-2">
-            <span className="flex-1"><strong>{c.nome}</strong>{c.telefone && <> · <a className="text-sky-600 underline" href={`tel:${c.telefone.replace(/[^\d+]/g, '')}`}>{c.telefone}</a></>}{c.nota && <span className="text-slate-500"> · {c.nota}</span>}</span>
+            <span className="flex-1"><strong>{c.nome}</strong>{c.telefone && <> · <a className="text-sky-700 dark:text-sky-400 underline" href={`tel:${c.telefone.replace(/[^\d+]/g, '')}`}>{c.telefone}</a></>}{c.nota && <span className="text-slate-500"> · {c.nota}</span>}</span>
             <button aria-label={`Remover contacto ${c.nome}`} onClick={() => void set(lista.filter((x) => x.id !== c.id))} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>
           </li>))}
         {!lista.length && <li className="text-slate-500">Sem contactos. Gera o Plano total para receber sugestões ou adiciona os teus.</li>}

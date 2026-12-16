@@ -1,23 +1,52 @@
 # Viagens — consultor de viagens pessoal (gratuito)
 
-App web (PWA) para planear viagens. Os dados ficam **só no teu dispositivo** (IndexedDB).
-Plano completo de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado atual: Fase 8 concluída** (Planear tudo com Insights, Segundo cérebro com chat contextual e ações «Aplicar», Dashboard, Plano de viagem offline e exportações). A comparação de destinos (heatmap, radar, rankings do assistente e ponderados) já está em «Comparar destinos»; a Fase 9 é o polimento final.
+App web (PWA) para planear viagens para uma só pessoa: planeador completo, itinerário otimizado com mapa, hotéis, transportes, orçamento (com exportação para Excel e PDF), experiências, «segundo cérebro» com chat, dashboard (Excel pronto para Power BI), comparação de destinos e plano total em modo offline.
+
+**Não há servidor nem conta.** Tudo fica no teu dispositivo (IndexedDB) e a app corre no navegador. Plano de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado: Fases 1 a 9 concluídas.**
+
+## Como funciona
+1. Crias uma viagem (destino, datas, orçamento, perfil).
+2. Cada módulo pede ao modelo de IA que **pesquise na web** e depois **estruture** o resultado; a app valida os dados e faz **em código** todas as contas (somas, câmbios, distâncias, rankings).
+3. As ligações de reserva (Booking, Skyscanner, Trainline…) abrem diretamente com as tuas datas. **A app nunca faz scraping** nem reserva nada por ti.
+
+## Privacidade
+- Viagens, chats e definições ficam só no teu navegador. Para os guardares ou passares para outro dispositivo usa **Exportar/Importar** na página inicial.
+- A chave de API fica no navegador e é enviada **apenas ao fornecedor de IA escolhido** (Google ou Anthropic), nunca a outro sítio. Nunca a coloques no código nem no repositório.
+- Os pedidos de IA vão diretamente do navegador ao fornecedor. Para mapas, clima e câmbios são usados serviços abertos (OpenStreetMap/Nominatim/OSRM, Open-Meteo, RestCountries, Frankfurter), apenas com nomes de locais e coordenadas.
+- «Limpar dados do site» no navegador apaga as viagens e a chave: exporta antes.
+
+## Chave de API
+**Google Gemini (gratuito, recomendado)**
+1. Vai a <https://aistudio.google.com> → *Get API key* → *Create API key*.
+2. Na app, abre **Definições**, cola a chave, carrega em **Carregar modelos** e escolhe um (ex.: `gemini-flash-latest`; `gemini-flash-lite-latest` se a quota apertar) e depois **Testar ligação**.
+
+**Anthropic Claude (opcional, pago)**
+1. Cria uma chave em <https://console.anthropic.com> (requer crédito).
+2. Em **Definições → Fornecedor** escolhe *Anthropic Claude*, cola a chave e testa. A pesquisa na web usa a ferramenta `web_search` da Anthropic (tem custo por pesquisa; podes desligá-la). A app envia o cabeçalho `anthropic-dangerous-direct-browser-access` porque a chamada é feita do teu navegador com a tua própria chave.
+
+Cada fornecedor guarda a sua chave e modelo; podes alternar sem voltar a colar nada.
+
+Se aparecer «limite atingido»: espera um minuto, desliga a **Pesquisa na web** em Definições ou usa um modelo *lite*.
+
+## Limitações (lê isto)
+- Preços, horários e disponibilidade são **estimativas** obtidas de fontes públicas e podem estar desatualizados: confirma sempre nos sites oficiais antes de reservar.
+- Requisitos de documentação, vistos e saúde: confirma no [Portal das Comunidades / Conselhos aos Viajantes](https://portaldascomunidades.mne.gov.pt) do MNE e na embaixada do país.
+- O modelo pode errar. Cada resultado mostra as fontes e a data de geração; tudo é editável.
+- Sem rede: mapas sem fundo e sem previsão do tempo nem novas gerações (o resto funciona, ver «Usar sem internet»).
 
 ## Desenvolver
 ```bash
 npm install
 npm run dev      # http://localhost:5173/Viagens/
-npm test
+npm test         # testes unitários e de componentes (Vitest)
+npm run lint
 npm run build
+npm run e2e      # smoke test no navegador com IA e serviços simulados (precisa de build prévio e do Chromium do Playwright)
 ```
-
-## Chave do Gemini (gratuita)
-1. Vai a <https://aistudio.google.com> → *Get API key* → *Create API key*.
-2. Na app, abre **Definições**, cola a chave e carrega em **Testar ligação**.
-A chave é guardada apenas no navegador e enviada só à Google. Nunca a coloques no código.
+O smoke test (`e2e/smoke.mjs`) usa respostas simuladas em `src/test/fixtures/`, por isso não precisa de chave real.
 
 ## Deploy (GitHub Pages)
-Em *Settings → Pages* escolhe *Source: GitHub Actions*. O workflow `.github/workflows/deploy.yml` publica a cada push para `main`.
+Em *Settings → Pages* escolhe *Source: GitHub Actions*. O workflow `.github/workflows/deploy.yml` corre os testes, compila e publica a cada push para `main`. Depois de uma atualização, faz `Ctrl+Shift+R` (às vezes duas vezes) por causa da cache da PWA.
 
 ## Power BI
 

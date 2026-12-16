@@ -9,7 +9,7 @@ export default function SourceList({ sources }: { sources: Source[] }) {
       <ul className="mt-2 space-y-1">
         {sources.map((s) => (
           <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-600 underline">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-400 underline">
               {s.title}<ExternalLink size={12} />
             </a>
           </li>

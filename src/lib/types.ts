@@ -91,6 +91,8 @@ export interface Settings {
   tema: 'sistema' | 'claro' | 'escuro'
   /** Usar pesquisa na web (Google Search). Desligar poupa quota mas perde fontes e dados recentes. */
   pesquisaWeb: boolean
+  /** Chave e modelo guardados de cada fornecedor (o ativo está em apiKey/model). */
+  guardados?: Partial<Record<Provider, { apiKey: string; model: string }>>
 }
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }
