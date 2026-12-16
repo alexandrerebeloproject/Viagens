@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { confirmar } from '@/lib/dialogs'
 import { concluirRoteiro, novosDoRoteiro } from '@/lib/planoFinal'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CheckCheck, AlertTriangle, CheckCircle2, Circle, Rocket } from 'lucide-react'
@@ -34,7 +35,7 @@ export function GerarRoteiroButton({ pai, pausaMs }: { pai: Trip; pausaMs?: numb
   const faltam = filhas.reduce((n, f) => n + estadoDosModulos(f).filter((l) => l.estado !== 'gerado').length, 0) + (pai.modules.connections ? 0 : 1)
   return (
     <Button disabled={!apiKey.trim() || aCorrer || faltam === 0} title={!apiKey.trim() ? 'Falta a chave de API' : undefined}
-      onClick={() => { if (confirm(`Isto gera o que falta em todas as cidades e as ligações entre elas: até ${faltam} pedido(s) ao modelo, um de cada vez e com pausa (pode demorar vários minutos e gastar quota gratuita). Continuar?`)) void gerar(pai, { pauseMs: pausaMs }) }}>
+      onClick={async () => { if (await confirmar(`Isto gera o que falta em todas as cidades e as ligações entre elas: até ${faltam} pedido(s) ao modelo, um de cada vez e com pausa (pode demorar vários minutos e gastar quota gratuita). Continuar?`)) void gerar(pai, { pauseMs: pausaMs }) }}>
       <Rocket size={16} />{faltam === 0 ? 'Tudo gerado' : 'Gerar roteiro completo'}
     </Button>
   )

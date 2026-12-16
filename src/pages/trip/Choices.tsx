@@ -1,4 +1,5 @@
-import { CheckCheck, Trash2 } from 'lucide-react'
+import { CalendarDays, CheckCheck, CheckCircle2, Trash2, Users, Wallet } from 'lucide-react'
+import { Stat } from '@/components/ui/Stat'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { concluirPlano, escolhasNovas } from '@/lib/planoFinal'
@@ -16,8 +17,10 @@ import { cn } from '@/lib/utils'
 
 const guardar = (trip: Trip, fn: (l: Escolha[]) => Escolha[]) => patchTrip(trip.id, (t) => ({ escolhas: fn(t.escolhas ?? []) }))
 
+const ICONES_KPI = [Wallet, Users, CalendarDays, CheckCircle2]
 function Kpi({ rotulo, valor, sub }: { rotulo: string; valor: string; sub?: string }) {
-  return <Card><p className="text-xs text-slate-500">{rotulo}</p><p className="text-xl font-semibold">{valor}</p>{sub && <p className="text-xs text-slate-500">{sub}</p>}</Card>
+  const i = [...rotulo].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 4
+  return <Stat rotulo={rotulo} valor={valor} sub={sub} icone={ICONES_KPI[i]} indice={i} />
 }
 
 function Linha({ e, trip }: { e: Escolha; trip: Trip }) {

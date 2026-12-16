@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { confirmar } from '@/lib/dialogs'
 import { Link } from 'react-router-dom'
 import { Loader2, RefreshCw, Sparkles, X } from 'lucide-react'
 import { Button } from './ui/Button'
@@ -32,7 +33,7 @@ export default function ModuleRunner<T, U = T>({ trip, def, title, children }: P
   const stale = !!result && result.inputsHash !== hashInputs(trip)
 
   const run = async () => {
-    if (result && !confirm('Regenerar substitui o resultado atual (incluindo edições manuais). Continuar?')) return
+    if (result && !(await confirmar('Regenerar substitui o resultado atual (incluindo edições manuais). Continuar?'))) return
     await gerarModulo(trip, def)
   }
 

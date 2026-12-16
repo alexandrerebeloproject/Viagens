@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { confirmar } from '@/lib/dialogs'
 import { Loader2, Rocket, X } from 'lucide-react'
 import { Button } from './ui/Button'
 import { PASSOS } from '@/lib/orchestrator'
@@ -17,9 +18,9 @@ export function GerarTudoButton({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
   const faltam = emFaltaOuAntigos(trip)
   return (
     <Button disabled={!apiKey.trim() || aGerar} title={!apiKey.trim() ? 'Falta a chave de API' : faltam ? `Gera ${faltam} módulo(s) por fazer ou desatualizado(s)` : 'Está tudo gerado: volta a gerar tudo'}
-      onClick={() => {
+      onClick={async () => {
         const refazer = faltam === 0
-        if (refazer && !confirm('Está tudo gerado. Isto volta a gerar TODOS os módulos e substitui o que existe (incluindo edições manuais). Continuar?')) return
+        if (refazer && !(await confirmar('Está tudo gerado. Isto volta a gerar TODOS os módulos e substitui o que existe (incluindo edições manuais). Continuar?'))) return
         void gerarTudo(trip, { refazer, pauseMs: pausaMs })
       }}>
       <Rocket size={16} />{faltam === 0 ? 'Refazer tudo' : 'Gerar tudo'}
