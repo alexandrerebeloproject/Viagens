@@ -24,8 +24,8 @@ export const TransportSchema = z.object({
     operadores: list(),
     dicas: z.string().optional(),
   })),
-  passesTuristicos: z.array(z.object({ nome: z.string(), preco: MoneySchema, inclui: z.string(), compensaSe: z.string() })).default([]),
-  aeroportoCentro: z.array(z.object({ modo: z.string(), tempo: z.string(), preco: MoneySchema.optional() })).default([]),
+  passesTuristicos: z.array(z.object({ nome: z.string(), preco: MoneySchema, inclui: z.string(), compensaSe: z.string(), siteOficial: z.string().optional().describe('URL https da página oficial de compra deste bilhete/transfer, só se a encontraste na pesquisa; não inventes') })).default([]),
+  aeroportoCentro: z.array(z.object({ modo: z.string(), tempo: z.string(), preco: MoneySchema.optional(), siteOficial: z.string().optional().describe('URL https da página oficial de compra deste bilhete/transfer, só se a encontraste na pesquisa; não inventes') })).default([]),
   recomendacoes: z.array(z.object({
     situacao: z.string().describe('Ex.: do aeroporto ao hotel à noite, dia de chuva, família com bagagem, orçamento mínimo'),
     melhorOpcao: z.string(),

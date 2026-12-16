@@ -68,4 +68,10 @@ describe('deeplinks', () => {
     expect(l.length).toBe(4)
     expect(l.every((x) => decodeURIComponent(x.url).includes('MilanoCard Milão'))).toBe(true)
   })
+  it('ticketLinks põe o site oficial primeiro só se for https válido', () => {
+    expect(d.ticketLinks('X', 'Y', 'https://www.trenord.it/pt')[0].id).toBe('site-oficial')
+    expect(d.ticketLinks('X', 'Y', 'http://inseguro.com')[0].id).toBe('oficial')
+    expect(d.ticketLinks('X', 'Y', 'javascript:alert(1)')[0].id).toBe('oficial')
+    expect(d.ticketLinks('X', 'Y', 'lixo')[0].id).toBe('oficial')
+  })
 })

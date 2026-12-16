@@ -128,10 +128,21 @@ export function modeLinks(modo: string, ambito: 'chegada' | 'local', p: LinkPara
   }
 }
 
+/** Aceita apenas URLs https válidos (o valor vem do LLM). */
+export function safeHttpsUrl(u?: string): string | undefined {
+  if (!u) return undefined
+  try {
+    const x = new URL(u.trim())
+    return x.protocol === 'https:' && x.hostname.includes('.') ? x.toString() : undefined
+  } catch { return undefined }
+}
+
 /** Links para comprar um bilhete/passe/transfer concreto (ex.: «MilanoCard», «Malpensa Express»). */
-export function ticketLinks(nome: string, destino: string): DeepLink[] {
+export function ticketLinks(nome: string, destino: string, siteOficial?: string): DeepLink[] {
   const q = `${nome} ${destino}`
+  const oficial = safeHttpsUrl(siteOficial)
   return [
+    ...(oficial ? [{ id: 'site-oficial', label: 'Site oficial (confirmar)', url: oficial }] : []),
     { id: 'oficial', label: 'Comprar (site oficial)', url: google(`${q} comprar bilhete site oficial`) },
     { id: 'gyg', label: 'GetYourGuide', url: getYourGuideUrl(q) },
     { id: 'viator', label: 'Viator', url: viatorUrl(q) },
