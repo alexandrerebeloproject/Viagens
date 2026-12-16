@@ -29,6 +29,11 @@ export function bookingUrl(p: LinkParams): string {
   return `https://www.booking.com/searchresults.pt-pt.html?${q}`
 }
 
+/** Link direto para um hotel concreto no Booking, com as datas e hóspedes da viagem. */
+export function hotelUrl(nome: string, p: LinkParams): string {
+  return bookingUrl({ ...p, destino: `${nome}, ${p.destino}` })
+}
+
 export function googleHotelsUrl(p: LinkParams): string {
   const datas = p.checkin && p.checkout ? ` de ${p.checkin} a ${p.checkout}` : ''
   return `https://www.google.com/travel/search?q=${e(`hotéis em ${p.destino}${datas}`)}`
