@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { CacheEntry, ChatMessage, Settings, Trip, TravelerProfile } from './types'
+import type { CacheEntry, ChatMessage, ModuleKey, ModuleResult, Settings, Trip, TravelerProfile } from './types'
 
 export const defaultProfile: TravelerProfile = {
   tipo: 'casal',
@@ -74,6 +74,15 @@ export function createTripObject(
 export async function saveTrip(trip: Trip) {
   await db.trips.put({ ...trip, updatedAt: new Date().toISOString() })
 }
+/** Guarda o resultado de um módulo sem sobrescrever outras alterações à viagem. */
+export async function saveModule(tripId: string, key: ModuleKey, result: ModuleResult) {
+  await db.transaction('rw', db.trips, async () => {
+    const t = await db.trips.get(tripId)
+    if (!t) throw new Error('Viagem não encontrada.')
+    await db.trips.put({ ...t, modules: { ...t.modules, [key]: result }, updatedAt: new Date().toISOString() })
+  })
+}
+
 export async function deleteTrip(id: string) {
   await db.transaction('rw', db.trips, db.chats, async () => {
     await db.trips.delete(id)
