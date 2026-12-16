@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { concluirRoteiro, novosDoRoteiro } from '@/lib/planoFinal'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { AlertTriangle, CheckCircle2, Circle, Rocket } from 'lucide-react'
+import { CheckCheck, AlertTriangle, CheckCircle2, Circle, Rocket } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Section } from '@/components/Section'
@@ -45,6 +46,8 @@ export default function Roteiro({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
   const con = trip.modules.connections?.data as ConnectionsData | undefined
   const legs = pernas(trip)
   const erro = useGeneration((g) => g.roteiros[trip.id]?.erro)
+  const nav = useNavigate()
+  const novos = useLiveQuery(() => novosDoRoteiro(trip).then((l) => l.length), [trip, filhas])
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -95,6 +98,13 @@ export default function Roteiro({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
         </ul>
         <p className="mt-2 text-sm"><Link className={link} to={`/viagem/${trip.id}/ligacoes`}>Comparar avião e comboio em detalhe</Link></p>
       </Section>
+
+      <Card className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm">{trip.planoFinal
+          ? <>Já tens um <Link className={link} to={`/em-viagem/${trip.id}`}>plano final do roteiro</Link>. {novos ? `Há ${novos} item(ns) novo(s) por acrescentar (o que já lá está não é alterado).` : 'Está tudo acrescentado.'}</>
+          : 'Quando tiveres escolhido hotéis, atividades e ligações, conclui o plano: junta todas as cidades e as viagens entre elas na aba «Em viagem» (editável à mão, com os teus bilhetes e faturas).'}</p>
+        {(!trip.planoFinal || !!novos) && <Button onClick={async () => { await concluirRoteiro(trip.id); nav(`/em-viagem/${trip.id}`) }}><CheckCheck size={16} />{trip.planoFinal ? 'Acrescentar ao plano final' : 'Concluir plano do roteiro'}</Button>}
+      </Card>
 
       <Section title="Custo estimado do roteiro">
         <ul className="text-sm">

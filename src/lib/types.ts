@@ -144,6 +144,8 @@ export interface ItemPlano {
   id: string
   categoria: CategoriaEscolha
   titulo: string
+  /** Cidade (só em planos de roteiro com várias cidades). */
+  cidade?: string
   /** AAAA-MM-DD */
   data?: string
   /** HH:MM */
