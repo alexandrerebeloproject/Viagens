@@ -4,6 +4,7 @@ import { Loader2, RefreshCw, Sparkles, X } from 'lucide-react'
 import { Button } from './ui/Button'
 import { Card } from './ui/Card'
 import SourceList from './SourceList'
+import { ORIGENS_POR_MODULO } from '@/lib/origens'
 import { saveModule } from '@/lib/db'
 import { hashInputs } from '@/lib/llm/hash'
 import { LLMError } from '@/lib/llm/errors'
@@ -89,7 +90,7 @@ export default function ModuleRunner<T, U = T>({ trip, def, title, children }: P
         <>
           <p className="text-xs text-slate-500">Gerado em {formatDate(result.generatedAt)} com {result.model}</p>
           {children(result.data, result)}
-          <SourceList sources={result.sources} />
+          <SourceList sources={result.sources} extra={ORIGENS_POR_MODULO[def.key]} />
         </>
       )}
     </div>

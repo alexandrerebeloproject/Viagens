@@ -9,5 +9,5 @@ export interface LLMProvider {
   /** Passo 2: converte texto em JSON que respeita o esquema. Devolve JSON por validar. */
   structure(text: string, schema: ZodType, opts: { system: string; feedback?: string; signal?: AbortSignal }): Promise<unknown>
   /** Chat em streaming, opcionalmente com pesquisa na web. */
-  chat(messages: ChatMsg[], opts: { system: string; useSearch: boolean; signal?: AbortSignal }): AsyncIterable<string>
+  chat(messages: ChatMsg[], opts: { system: string; useSearch: boolean; signal?: AbortSignal; onSources?: (s: Source[]) => void }): AsyncIterable<string>
 }

@@ -14,7 +14,8 @@ import { LLMError } from '@/lib/llm/errors'
 import { brainDef } from '@/lib/modules/brain'
 import { hotelBaseCoords, recomputeDayTravel } from '@/lib/modules/itinerary'
 import type { ItineraryData } from '@/lib/schemas/itinerary'
-import type { ChatMessage, Trip } from '@/lib/types'
+import SourceList from '@/components/SourceList'
+import type { ChatMessage, Source, Trip } from '@/lib/types'
 import { useSettings } from '@/store/settingsStore'
 import { cn } from '@/lib/utils'
 
@@ -56,6 +57,7 @@ function Mensagem({ m, trip }: { m: ChatMessage; trip: Trip }) {
           </div>
         )
       })}
+      {m.role === 'assistant' && <SourceList compact sources={m.fontes ?? []} />}
       {erro && <p role="alert" className="text-xs text-red-600">{erro}</p>}
     </div>
   )
@@ -79,17 +81,18 @@ function Chat({ trip }: { trip: Trip }) {
     const historico = [...msgs, { role: 'user' as const, content: t }].slice(-HISTORICO_MAX).map((m) => ({ role: m.role, content: m.content }))
     abort.current = new AbortController()
     let acumulado = ''
+    let fontes: Source[] = []
     setParcial('')
     try {
       const provider = createProvider(settings)
-      for await (const parte of provider.chat(historico, { system: chatSystemPrompt((await db.trips.get(trip.id)) ?? trip), useSearch: settings.pesquisaWeb !== false, signal: abort.current.signal })) {
+      for await (const parte of provider.chat(historico, { system: chatSystemPrompt((await db.trips.get(trip.id)) ?? trip), useSearch: settings.pesquisaWeb !== false, signal: abort.current.signal, onSources: (f) => { fontes = f } })) {
         acumulado += parte
         setParcial(acumulado)
       }
     } catch (e) {
       if (!(e instanceof LLMError && e.kind === 'cancelled') && (e as Error).name !== 'AbortError') setErro((e as Error).message)
     } finally {
-      if (acumulado.trim()) await db.chats.add({ tripId: trip.id, role: 'assistant', content: acumulado, createdAt: agora() })
+      if (acumulado.trim()) await db.chats.add({ tripId: trip.id, role: 'assistant', content: acumulado, createdAt: agora(), ...(fontes.length ? { fontes } : {}) })
       setParcial(null)
     }
   }

@@ -20,6 +20,7 @@ export default function Forecast({ trip }: { trip: Trip }) {
   if (!dias) return <p className="text-sm text-slate-500">A carregar previsão…</p>
   if (!dias.length) return <p className="text-sm text-slate-500">Sem previsão para estas datas.</p>
   return (
+    <div className="space-y-1">
     <ul className="grid gap-2 text-sm sm:grid-cols-4">
       {dias.map((d) => (
         <li key={d.data} className="rounded-lg border border-slate-200 p-2 dark:border-slate-700">
@@ -29,5 +30,7 @@ export default function Forecast({ trip }: { trip: Trip }) {
         </li>
       ))}
     </ul>
+    <p className="text-xs text-slate-500">Fonte: <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (previsão meteorológica).</p>
+    </div>
   )
 }
