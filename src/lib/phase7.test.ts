@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { AcaoSchema, ACOES_RAPIDAS, chatSystemPrompt, descreverAcao, extrairAcoes, prepararAcao } from './chat'
 import { createTripObject, defaultProfile } from './db'
-import { detetarInsights, insightsDoLlm, todosInsights } from './insights'
+import { detetarInsights, insightsDoLlm, mesmaCoisa, todosInsights } from './insights'
+import { encontrarConflitos } from './itineraryView'
 import { hashInputs } from './llm/hash'
 import type { ModuleKey, Trip } from './types'
 import { budgetRoma, brainRoma, hotelsRoma, itineraryRoma, overviewRoma } from '@/test/fixtures/roma'
@@ -43,6 +44,37 @@ describe('insights por regras', () => {
     expect(detetarInsights(t, new Date('2026-01-01T12:00:00')).some((i) => i.id === 'regra:reservas_pendentes')).toBe(false)
   })
   it('sem módulos não há insights', () => expect(detetarInsights(base)).toEqual([]))
+})
+
+describe('menos ruído nos insights', () => {
+  it('atrasos de poucos minutos não são conflito; atrasos médios são «media» e grandes «alta»', () => {
+    const bloco = (hora: string, dur: number, desl: number) => ({ ...itineraryRoma.dias[0].blocos[0], hora, duracaoMin: dur, deslocacaoAnterior: { modo: 'a pé', minutos: desl } })
+    const dia = (b2: ReturnType<typeof bloco>) => ({ ...itineraryRoma.dias[0], blocos: [bloco('10:00', 150, 0), b2] })
+    expect(encontrarConflitos(dia(bloco('12:30', 60, 3)))).toEqual([]) // chega 12:33: 3 min de atraso
+    expect(encontrarConflitos(dia(bloco('12:30', 60, 5)))).toEqual([]) // 5 min (limite)
+    const c = encontrarConflitos(dia(bloco('12:30', 60, 10)))
+    expect(c).toHaveLength(1)
+    expect(c[0].atrasoMin).toBe(10)
+    expect(c[0].mensagem).toContain('10 min depois')
+    const sev = (desl: number) => detetarInsights(mod(base, 'itinerary', { ...itineraryRoma, dias: [dia(bloco('12:30', 60, desl))] })).find((i) => i.id.startsWith('regra:conflito'))?.severidade
+    expect(sev(10)).toBe('media')
+    expect(sev(40)).toBe('alta')
+  })
+  it('mesma atração com nomes diferentes conta uma vez e uma reserva cobre as variantes', () => {
+    expect(mesmaCoisa('A Última Ceia (Santa Maria delle Grazie)', 'A Última Ceia (Leonardo da Vinci / Santa Maria delle Grazie)')).toBe(true)
+    expect(mesmaCoisa('Coliseu — bilhete com hora', 'Coliseu')).toBe(true)
+    expect(mesmaCoisa('Museus do Vaticano', 'Basílica de São Pedro')).toBe(false)
+    expect(mesmaCoisa('Hotel Roma', 'Hotel Milão')).toBe(false)
+    expect(mesmaCoisa('', 'x')).toBe(false)
+    const ov2 = { ...overviewRoma, atracoesImperdiveis: [
+      { nome: 'A Última Ceia (Santa Maria delle Grazie)', tempoVisita: '45 min', reservarAntecipado: true },
+      { nome: 'A Última Ceia (Leonardo da Vinci / Santa Maria delle Grazie)', tempoVisita: '45 min', reservarAntecipado: true },
+    ] }
+    const t = mod(base, 'overview', ov2)
+    expect(detetarInsights(t).filter((i) => i.id.startsWith('regra:reservar:'))).toHaveLength(1)
+    const comReserva = { ...t, bookings: [{ id: 'b', tipo: 'atividade' as const, descricao: 'Última Ceia 10h', data: '2026-05-01', estado: 'reservado' as const }] }
+    expect(detetarInsights(comReserva).filter((i) => i.id.startsWith('regra:reservar:'))).toHaveLength(0)
+  })
 })
 
 describe('insights: junção, filtro por página e ignorados', () => {

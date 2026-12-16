@@ -20,11 +20,21 @@ export interface Insight {
   pagina: Pagina
 }
 
+const PARASITAS = new Set(['the', 'del', 'della', 'delle', 'dei', 'dos', 'das', 'para', 'com', 'visita', 'bilhete', 'bilhetes', 'reserva', 'aula', 'tour', 'hora', 'marcada'])
+const tokens = (s: string) => new Set(norm(s).split(' ').filter((w) => w.length > 2 && !PARASITAS.has(w)))
+/** Duas descrições falam da mesma coisa? (≥ 60 % das palavras da mais curta em comum, e pelo menos 2 quando possível). */
+export function mesmaCoisa(a: string, b: string): boolean {
+  const ta = tokens(a), tb = tokens(b)
+  const menor = Math.min(ta.size, tb.size)
+  if (!menor) return false
+  const comum = [...ta].filter((w) => tb.has(w)).length
+  return comum >= Math.min(2, menor) && comum / menor >= 0.6
+}
+
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
 /** Há uma reserva (não cancelada) cuja descrição menciona a atividade (ou vice-versa)? */
 const temReserva = (trip: Trip, nome: string) => {
-  const n = norm(nome)
-  return !!n && trip.bookings.some((b) => b.estado !== 'cancelado' && (norm(b.descricao).includes(n) || n.includes(norm(b.descricao))))
+  return trip.bookings.some((b) => b.estado !== 'cancelado' && mesmaCoisa(b.descricao, nome))
 }
 
 /** Deteções determinísticas (não gastam quota): dias cheios, conflitos, orçamento, reservas e documentos. */
@@ -36,7 +46,7 @@ export function detetarInsights(trip: Trip, agora = new Date()): Insight[] {
 
   for (const d of it?.dias ?? []) {
     if (diaSobrecarregado(d)) out.push({ id: `regra:sobrecarga:${d.numero}`, origem: 'regra', tipo: 'conflito', severidade: 'media', pagina: 'itinerario', titulo: `Dia ${d.numero} com muitas deslocações`, texto: `Passas ${deslocacaoTotalMin(d)} min em deslocações (limite recomendado: ${MAX_DESLOCACAO_DIA_MIN} min).`, acaoSugerida: 'Agrupa as atividades por zona ou passa algumas para outro dia.' })
-    for (const c of encontrarConflitos(d)) out.push({ id: `regra:conflito:${d.numero}:${c.mensagem}`, origem: 'regra', tipo: 'conflito', severidade: 'alta', pagina: 'itinerario', titulo: `Conflito no dia ${d.numero}`, texto: c.mensagem, acaoSugerida: 'Ajusta a hora ou remove uma das atividades.' })
+    for (const c of encontrarConflitos(d)) out.push({ id: `regra:conflito:${d.numero}:${c.mensagem}`, origem: 'regra', tipo: 'conflito', severidade: c.atrasoMin !== undefined && c.atrasoMin <= 15 ? 'media' : 'alta', pagina: 'itinerario', titulo: `Conflito no dia ${d.numero}`, texto: c.mensagem, acaoSugerida: 'Ajusta a hora ou remove uma das atividades.' })
   }
 
   if (budget && trip.orcamentoTotal) {
@@ -53,9 +63,10 @@ export function detetarInsights(trip: Trip, agora = new Date()): Insight[] {
     }
   }
 
-  const porReservar = new Set<string>()
-  for (const d of it?.dias ?? []) for (const b of d.blocos) if (b.reservaNecessaria && !temReserva(trip, b.atividade)) porReservar.add(b.atividade)
-  for (const a of ov?.atracoesImperdiveis ?? []) if (a.reservarAntecipado && !temReserva(trip, a.nome)) porReservar.add(a.nome)
+  const porReservar: string[] = []
+  const juntar = (nome: string) => { if (!temReserva(trip, nome) && !porReservar.some((x) => mesmaCoisa(x, nome))) porReservar.push(nome) }
+  for (const d of it?.dias ?? []) for (const b of d.blocos) if (b.reservaNecessaria) juntar(b.atividade)
+  for (const a of ov?.atracoesImperdiveis ?? []) if (a.reservarAntecipado) juntar(a.nome)
   for (const nome of porReservar) out.push({ id: `regra:reservar:${norm(nome)}`, origem: 'regra', tipo: 'decisao', severidade: 'media', pagina: 'concierge', titulo: `Reservar: ${nome}`, texto: 'Precisa de reserva antecipada e ainda não há nenhuma registada no Dashboard.', acaoSugerida: 'Regista a reserva no Dashboard quando a fizeres.' })
 
   const dias = daysUntil(trip.dataInicio, agora)
