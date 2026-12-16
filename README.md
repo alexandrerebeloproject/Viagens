@@ -1,7 +1,7 @@
 # Viagens — consultor de viagens pessoal (gratuito)
 
 App web (PWA) para planear viagens. Os dados ficam **só no teu dispositivo** (IndexedDB).
-Plano completo de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado atual: Fase 7 concluída** (Planear tudo com Insights, Segundo cérebro com chat contextual e ações «Aplicar», Dashboard, Plano de viagem offline e exportações). A comparação de destinos chega na Fase 8.
+Plano completo de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado atual: Fase 8 concluída** (Planear tudo com Insights, Segundo cérebro com chat contextual e ações «Aplicar», Dashboard, Plano de viagem offline e exportações). A comparação de destinos (heatmap, radar, rankings do assistente e ponderados) já está em «Comparar destinos»; a Fase 9 é o polimento final.
 
 ## Desenvolver
 ```bash
