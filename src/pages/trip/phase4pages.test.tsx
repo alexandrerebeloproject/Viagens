@@ -88,12 +88,14 @@ describe('Itinerário', () => {
     expect(screen.getByTestId('map')).toHaveAttribute('data-route', 'true')
   })
 
-  it('dia com deslocação excessiva e horários em conflito mostra alertas', async () => {
+  it('dia com deslocação excessiva e horários em conflito ficam recolhidos num bloco por dia', async () => {
     wrap(<Itinerary trip={trip} />)
     expect(screen.getByRole('tab', { name: 'Dia 2 ⚠' })).toBeInTheDocument()
-    expect(screen.getByText(/1 dia\(s\) com deslocação excessiva/)).toBeInTheDocument()
+    expect(screen.queryByText(/dia\(s\) com deslocação excessiva/)).toBeNull()
     await userEvent.click(screen.getByRole('tab', { name: 'Dia 2 ⚠' }))
-    const alertas = screen.getAllByRole('alert').map((a) => a.textContent).join(' ')
+    const bloco = screen.getByText(/Conflitos deste dia/).closest('details')!
+    expect(bloco).not.toHaveAttribute('open')
+    const alertas = bloco.textContent ?? ''
     expect(alertas).toMatch(/muita deslocação \(95 min/)
     expect(alertas).toMatch(/Museus do Vaticano.*termina às 11:30/)
   })
