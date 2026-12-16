@@ -40,14 +40,14 @@ export default function Home() {
         <Card className="text-center"><p className="mb-3">Ainda não tens viagens.</p><Link to="/nova"><Button>Planear a primeira viagem</Button></Link></Card>
       )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {trips?.map((t) => {
+        {trips?.filter((t) => !t.filhaDe).map((t) => {
           const until = daysUntil(t.dataInicio)
           const dias = daysBetween(t.dataInicio, t.dataFim)
           return (
             <Link key={t.id} to={`/viagem/${t.id}`}>
               <Card className="h-full hover:border-sky-500">
                 <h2 className="font-semibold">{t.titulo}</h2>
-                <p className="text-sm text-slate-500">{t.origem} → {t.destino}</p>
+                <p className="text-sm text-slate-500">{t.etapas?.length ? `Roteiro · ${t.etapas.length} cidades · ` : ''}{t.origem} → {t.destino}</p>
                 <p className="mt-2 text-sm">{formatDate(t.dataInicio)}{t.dataFim ? ` – ${formatDate(t.dataFim)}` : ''}{dias ? ` · ${dias} dias` : ''}</p>
                 {until !== undefined && until >= 0 && <p className="text-xs text-sky-700 dark:text-sky-400">Faltam {until} dia(s)</p>}
               </Card>

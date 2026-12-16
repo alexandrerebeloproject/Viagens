@@ -34,6 +34,14 @@ export default function GenerationBar({ trip }: { trip: Trip }) {
   const modulos = useGeneration((g) => g.modulos)
   const cancelarPlano = useGeneration((g) => g.cancelarPlano)
   const cancelarModulo = useGeneration((g) => g.cancelarModulo)
+  const roteiro = useGeneration((g) => g.roteiros[trip.id])
+  const cancelarRoteiro = useGeneration((g) => g.cancelarRoteiro)
+  if (roteiro?.running) return (
+    <div role="status" aria-label="Geração em curso" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">
+      <span className="flex items-center gap-2"><Loader2 className="animate-spin" size={16} />A gerar o roteiro: {roteiro.msg || 'a iniciar…'}</span>
+      <Button variant="secondary" onClick={() => cancelarRoteiro(trip.id)}><X size={16} />Cancelar</Button>
+    </div>
+  )
   if (!aGerar.length && !plano.running) return null
   const feitos = plano.prog ? PASSOS.filter((p) => ['feito', 'ja_existia'].includes(plano.prog?.[p.key]?.estado ?? '')).length : 0
   const msg = plano.running

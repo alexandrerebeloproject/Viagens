@@ -3,11 +3,13 @@ import { db, saveModule } from '@/lib/db'
 import { createProvider } from '@/lib/llm'
 import { LLMError } from '@/lib/llm/errors'
 import { runModule, type ModuleDef } from '@/lib/llm/runModule'
+import { connectionsDef } from '@/lib/modules/connections'
 import { PASSOS, planearTudo, type Progresso } from '@/lib/orchestrator'
 import type { ModuleKey, Trip } from '@/lib/types'
 import { useSettings } from './settingsStore'
 
 export interface TarefaModulo { running: boolean; progress: string; error: Error | null }
+export interface TarefaRoteiro { running: boolean; msg: string; erro: string; cidade?: string }
 export interface TarefaPlano { running: boolean; prog: Progresso | null; msg: string; erro: string }
 
 interface GenState {
@@ -15,6 +17,10 @@ interface GenState {
   modulos: Record<string, TarefaModulo>
   /** «Gerar tudo» por viagem. */
   planos: Record<string, TarefaPlano>
+  /** «Gerar roteiro»: todas as cidades e as ligações entre elas. */
+  roteiros: Record<string, TarefaRoteiro>
+  gerarRoteiro: (pai: Trip, opts?: { pauseMs?: number }) => Promise<void>
+  cancelarRoteiro: (paiId: string) => void
   gerarModulo: <T, U>(trip: Trip, def: ModuleDef<T, U>) => Promise<void>
   cancelarModulo: (tripId: string, key: ModuleKey) => void
   gerarTudo: (trip: Trip, opts?: { refazer?: boolean; pauseMs?: number }) => Promise<void>
@@ -33,7 +39,37 @@ export const useGeneration = create<GenState>()((set, get) => {
     set((s) => ({ planos: { ...s.planos, [id]: { ...(s.planos[id] ?? planoVazio), ...p } } }))
 
   return {
-    modulos: {}, planos: {},
+    modulos: {}, planos: {}, roteiros: {},
+
+    async gerarRoteiro(pai, opts = {}) {
+      const id = pai.id
+      if (get().roteiros[id]?.running) return
+      const setR = (p: Partial<TarefaRoteiro>) => set((s) => ({ roteiros: { ...s.roteiros, [id]: { ...(s.roteiros[id] ?? { running: false, msg: '', erro: '' }), ...p } } }))
+      const stop = { v: false }
+      aborts.set(`roteiro:${id}`, { abort: () => { stop.v = true; for (const e of pai.etapas ?? []) get().cancelarPlano(e.tripId); get().cancelarModulo(id, 'connections') } } as AbortController)
+      setR({ running: true, msg: '', erro: '' })
+      try {
+        const etapas = pai.etapas ?? []
+        for (const [i, e] of etapas.entries()) {
+          if (stop.v) break
+          setR({ msg: `${e.cidade} (${i + 1}/${etapas.length})`, cidade: e.cidade })
+          const filha = await db.trips.get(e.tripId)
+          if (filha) await get().gerarTudo(filha, { pauseMs: opts.pauseMs })
+          if (!stop.v && i < etapas.length - 1) await new Promise((r) => setTimeout(r, opts.pauseMs ?? 1500))
+        }
+        if (!stop.v) {
+          setR({ msg: 'Ligações entre cidades (avião vs comboio)', cidade: undefined })
+          const atual = (await db.trips.get(id)) ?? pai
+          await get().gerarModulo(atual, connectionsDef)
+        }
+      } catch (e) {
+        setR({ erro: (e as Error).message })
+      } finally {
+        aborts.delete(`roteiro:${id}`)
+        setR({ running: false, msg: '' })
+      }
+    },
+    cancelarRoteiro: (paiId) => aborts.get(`roteiro:${paiId}`)?.abort(),
 
     async gerarModulo(trip, def) {
       const k = chaveTarefa(trip.id, def.key)

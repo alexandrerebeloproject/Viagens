@@ -84,3 +84,10 @@ Nestas duas abas há um bloco «Preferências de pesquisa» (perto do centro his
 ## Em viagem (plano final + ficheiros)
 
 Em «Minhas escolhas», o botão **Concluir plano** copia as escolhas para a aba **Em viagem** (barra lateral). Aí o plano só se edita à mão (nome, data, hora, local, nº de reserva, preço, notas, «reservado», adicionar/remover itens): nunca é gerado nem substituído pela IA. Voltar a clicar só **acrescenta** escolhas novas e não mexe no que já lá está. Cada item e o plano em geral aceitam ficheiros (PDF, imagens…: bilhetes, faturas), guardados **apenas neste browser** (IndexedDB) e disponíveis sem internet. Nota: o backup JSON das Definições não inclui os ficheiros.
+
+## Roteiro com várias cidades
+
+Em «Nova viagem» → **Várias cidades (roteiro)**: indicas a origem, as datas, e para cada cidade o intervalo de dias (ex.: Milão 1–3, Veneza 3–5, Como 5–9; o dia em que sais de uma pode ser o dia em que chegas à seguinte) e se voltas à origem. Cada cidade passa a ter o seu plano completo (hotéis, transportes, atrações, itinerário, orçamento, «Minhas escolhas», «Em viagem»), com origem e datas encadeadas automaticamente. A barra «Roteiro» permite saltar entre a visão geral, a comparação de ligações e cada cidade.
+- **Avião vs comboio**: para cada deslocação (incluindo a ida e o regresso) compara tempo porta a porta, preço por pessoa, prós e contras, indica a mais barata, a mais rápida e a recomendada, e quanto se poupa; com links para Skyscanner, Google Flights, Trainline, Omio e Rome2Rio.
+- **Gerar roteiro completo**: gera o que falta em todas as cidades (uma de cada vez) e depois as ligações. São cerca de 8 pedidos por cidade + 1, por isso pode esgotar a quota gratuita diária; podes gerar por cidade.
+- O orçamento do roteiro soma o orçamento de cada cidade e as ligações recomendadas (pode contar algum transporte de chegada duas vezes).
