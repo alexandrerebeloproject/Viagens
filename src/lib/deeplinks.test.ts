@@ -43,7 +43,12 @@ describe('deeplinks', () => {
   it('atividades e restaurantes escapam o texto', () => {
     expect(d.activityLinks('tour & vinho').map((l) => l.id)).toEqual(['gyg', 'civitatis', 'viator'])
     expect(d.getYourGuideUrl('a b&c')).toBe('https://www.getyourguide.pt/s/?q=a%20b%26c')
-    expect(d.restaurantLinks('sushi').length).toBe(2)
+    expect(d.restaurantLinks('sushi').length).toBe(3)
+  })
+  it('TripAdvisor: pesquisa por nome em atrações, restaurantes e hotéis', () => {
+    expect(d.tripAdvisorUrl('Duomo & Terraços Milão')).toBe('https://www.tripadvisor.pt/Search?q=Duomo%20%26%20Terra%C3%A7os%20Mil%C3%A3o')
+    expect(d.restaurantLinks('Da Enzo Roma').map((l) => l.id)).toEqual(['thefork', 'tripadvisor', 'maps'])
+    expect(d.hotelLinks(p).map((l) => l.id)).toContain('tripadvisor')
   })
   it('conjuntos de links têm URLs https válidos', () => {
     for (const l of [...d.hotelLinks(p), ...d.flightLinks(p), ...d.groundTransportLinks(p)]) {

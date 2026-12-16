@@ -67,6 +67,7 @@ export function mapsDirectionsUrl(origin: string, destination: string, mode: 'tr
 export const getYourGuideUrl = (q: string) => `https://www.getyourguide.pt/s/?q=${e(q)}`
 export const civitatisUrl = (q: string) => `https://www.civitatis.com/pt/busca/?q=${e(q)}`
 export const viatorUrl = (q: string) => `https://www.viator.com/searchResults/all?text=${e(q)}`
+export const tripAdvisorUrl = (q: string) => `https://www.tripadvisor.pt/Search?q=${e(q)}`
 export const theForkUrl = (q: string) => `https://www.thefork.pt/search?queryText=${e(q)}`
 
 export function hotelLinks(p: LinkParams): DeepLink[] {
@@ -74,6 +75,7 @@ export function hotelLinks(p: LinkParams): DeepLink[] {
     { id: 'booking', label: 'Booking.com', url: bookingUrl(p) },
     { id: 'trivago', label: 'Trivago', url: siteSearch('trivago.pt', `hotéis ${p.destino}`) },
     { id: 'google-hotels', label: 'Google Hotéis', url: googleHotelsUrl(p) },
+    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}`) },
   ]
 }
 
@@ -106,6 +108,7 @@ export function activityLinks(query: string): DeepLink[] {
 export function restaurantLinks(query: string): DeepLink[] {
   return [
     { id: 'thefork', label: 'TheFork', url: theForkUrl(query) },
+    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(query) },
     { id: 'maps', label: 'Google Maps', url: mapsSearchUrl(query) },
   ]
 }

@@ -6,7 +6,7 @@ import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
-import { bookingUrl, googleHotelsUrl, mapsSearchUrl, tripLinkParams } from '@/lib/deeplinks'
+import { bookingUrl, googleHotelsUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams } from '@/lib/deeplinks'
 import { filterByMaxPrice, findHotel, sortHotels, type HotelSort } from '@/lib/hotelsView'
 import { hotelsDef } from '@/lib/modules/hotels'
 import type { Hotel, HotelsData } from '@/lib/schemas/hotels'
@@ -44,6 +44,7 @@ function HotelCard({ h, trip }: { h: Hotel; trip: Trip }) {
         <DeepLinkButtons links={[
           { id: 'b', label: 'Booking.com', url: bookingUrl(lp) },
           { id: 'g', label: 'Google Hotéis', url: googleHotelsUrl(lp) },
+          { id: 't', label: 'TripAdvisor', url: tripAdvisorUrl(`${h.nome} ${trip.destino}`) },
           { id: 'm', label: 'Mapa', url: mapsSearchUrl(`${h.nome}, ${trip.destino}`) },
         ]} />
       </div>
