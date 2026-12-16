@@ -41,6 +41,8 @@ export default function Summary({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
         <GerarTudoButton trip={trip} pausaMs={pausaMs} />
       </div>
 
+      {trip.planoFinal && <Card><p className="text-sm">Plano final concluído: <Link className={link} to={`/em-viagem/${trip.id}`}>abrir bilhetes e reservas (Em viagem)</Link></p></Card>}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Facto rotulo="Destino" valor={trip.destino} sub={`desde ${trip.origem}`} />
         <Facto rotulo="Datas" valor={trip.dataInicio ? formatDate(trip.dataInicio) : 'Por definir'} sub={`${dias} dia(s) · ${pessoas} pessoa(s)${trip.flexivel ? ' · datas flexíveis' : ''}`} />
