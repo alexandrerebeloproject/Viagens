@@ -37,7 +37,7 @@ export default function Landing() {
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-slate-950 text-white">
-      <img src={fundo} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover brightness-[1.35] contrast-[1.05] saturate-[1.1]" style={{ animation: 'ken 40s ease-in-out infinite alternate' }} />
+      <img src={fundo} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover brightness-[0.85] contrast-[1.05] saturate-[1.05]" style={{ animation: 'ken 40s ease-in-out infinite alternate' }} />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/30 via-transparent to-transparent" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/30" />
 

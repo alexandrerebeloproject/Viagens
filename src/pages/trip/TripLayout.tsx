@@ -100,7 +100,7 @@ export default function TripLayout() {
         </Card>
       )}
 
-      <nav aria-label="Módulos da viagem" className="glass sticky top-2 z-20 -mx-1 flex gap-1 overflow-x-auto rounded-full p-1.5 shadow-lg shadow-slate-900/5 [scrollbar-width:none]">
+      <nav aria-label="Módulos da viagem" className="glass sticky top-2 z-20 -mx-1 flex flex-wrap gap-1 rounded-3xl p-1.5 shadow-lg shadow-slate-900/5">
         {tabs.map(([path, label]) => {
           const Icone = ICONE_ABA[path] ?? Compass
           return (
