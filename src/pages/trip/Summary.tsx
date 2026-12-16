@@ -61,12 +61,12 @@ export default function Summary({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
               <li key={l.key} className="flex items-center gap-2">
                 {ativo ? <Loader2 size={16} className="animate-spin text-sky-700" /> : l.estado === 'gerado' ? <CheckCircle2 size={16} className="text-green-600" /> : l.estado === 'desatualizado' ? <AlertTriangle size={16} className="text-amber-600" /> : <Circle size={16} className="text-slate-400" />}
                 <Link className={link} to={`/viagem/${trip.id}/${l.rota}`}>{l.label}</Link>
-                <span className="text-slate-500">· {ativo ? 'A gerar…' : TXT[l.estado]}{l.geradoEm && !ativo ? ` (${formatDate(l.geradoEm)})` : ''}</span>
+                <span className="text-slate-500 dark:text-slate-300">· {ativo ? 'A gerar…' : TXT[l.estado]}{l.geradoEm && !ativo ? ` (${formatDate(l.geradoEm)})` : ''}</span>
               </li>
             )
           })}
         </ul>
-        <p className="mt-2 text-xs text-slate-500">«Gerar tudo» faz um módulo de cada vez, com pausa, para respeitar a quota gratuita. Também podes gerar cada aba individualmente.</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-300">«Gerar tudo» faz um módulo de cada vez, com pausa, para respeitar a quota gratuita. Também podes gerar cada aba individualmente.</p>
       </Section>
 
       <Section title="Dinheiro">
