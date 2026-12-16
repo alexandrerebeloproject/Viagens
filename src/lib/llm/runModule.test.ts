@@ -70,6 +70,16 @@ describe('runModule', () => {
     expect(buildDependencyContext(big, ['hotels']).length).toBeLessThan(25000)
   })
 
+  it('cada módulo tem a sua parte do contexto e os extras calculados são omitidos', () => {
+    const m = (data: unknown) => ({ data, sources: [], generatedAt: '', model: '', inputsHash: '' })
+    const t = { ...trip, modules: { overview: m({ a: 'x'.repeat(40000), extras: { clima: [1, 2, 3] } }), hotels: m({ h: 'HOTEL_OK' }) } }
+    const ctx = buildDependencyContext(t, ['overview', 'hotels', 'transport'], 1000)
+    expect(ctx).toContain('HOTEL_OK') // não foi empurrado para fora pelo módulo grande
+    expect(ctx).toContain('truncado')
+    expect(ctx).not.toContain('clima')
+    expect(ctx).not.toContain('### transport') // módulo por gerar não aparece
+  })
+
   it('hashInputs muda com o destino e é estável', () => {
     expect(hashInputs(trip)).toBe(hashInputs({ ...trip }))
     expect(hashInputs(trip)).not.toBe(hashInputs({ ...trip, destino: 'Paris' }))

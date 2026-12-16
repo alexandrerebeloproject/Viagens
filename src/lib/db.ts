@@ -84,6 +84,16 @@ export async function saveModule(tripId: string, key: ModuleKey, result: ModuleR
   })
 }
 
+/** Atualiza só os dados de um módulo já gerado (edições manuais), mantendo fontes e metadados. */
+export async function updateModuleData<T>(tripId: string, key: ModuleKey, updater: (data: T) => T) {
+  await db.transaction('rw', db.trips, async () => {
+    const t = await db.trips.get(tripId)
+    const m = t?.modules[key]
+    if (!t || !m) throw new Error('Módulo não encontrado.')
+    await db.trips.put({ ...t, modules: { ...t.modules, [key]: { ...m, data: updater(m.data as T) } }, updatedAt: new Date().toISOString() })
+  })
+}
+
 export async function deleteTrip(id: string) {
   await db.transaction('rw', db.trips, db.chats, async () => {
     await db.trips.delete(id)

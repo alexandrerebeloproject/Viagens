@@ -13,3 +13,8 @@ export function haversineKm(a: LatLon, b: LatLon): number {
 export function estimateWalkMinutes(km: number): number {
   return Math.round((km * 1.25 * 60) / 5)
 }
+
+/** Transportes públicos: espera média de 8 min + trajeto (x1.3) a 18 km/h. */
+export function estimateTransitMinutes(km: number): number {
+  return Math.round(8 + ((km * 1.3) / 18) * 60)
+}
