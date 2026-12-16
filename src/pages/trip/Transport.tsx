@@ -75,12 +75,12 @@ function Content({ d, trip }: { d: TransportData; trip: Trip }) {
 
       {d.aeroportoCentro.length > 0 && (
         <Section title="Do aeroporto ao centro">
-          <ul className="space-y-3 text-sm">{d.aeroportoCentro.map((a) => <li key={a.modo}>{a.modo} · {a.tempo}{a.preco && <> · <PriceTag money={a.preco} /></>}<div className="mt-1"><DeepLinkButtons links={ticketLinks(a.modo, trip.destino)} /></div></li>)}</ul>
+          <ul className="space-y-3 text-sm">{d.aeroportoCentro.map((a) => <li key={a.modo}>{a.modo} · {a.tempo}{a.preco && <> · <PriceTag money={a.preco} /></>}<div className="mt-1"><DeepLinkButtons links={ticketLinks(a.modo, trip.destino, a.siteOficial)} /></div></li>)}</ul>
         </Section>
       )}
       {d.passesTuristicos.length > 0 && (
         <Section title="Passes e bilhetes combinados">
-          <ul className="space-y-2 text-sm">{d.passesTuristicos.map((p) => <li key={p.nome}><strong>{p.nome}</strong> · <PriceTag money={p.preco} /><br />{p.inclui}<br /><span className="text-slate-500">Compensa se: {p.compensaSe}</span><div className="mt-1"><DeepLinkButtons links={ticketLinks(p.nome, trip.destino)} /></div></li>)}</ul>
+          <ul className="space-y-2 text-sm">{d.passesTuristicos.map((p) => <li key={p.nome}><strong>{p.nome}</strong> · <PriceTag money={p.preco} /><br />{p.inclui}<br /><span className="text-slate-500">Compensa se: {p.compensaSe}</span><div className="mt-1"><DeepLinkButtons links={ticketLinks(p.nome, trip.destino, p.siteOficial)} /></div></li>)}</ul>
         </Section>
       )}
 
