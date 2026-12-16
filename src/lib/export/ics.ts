@@ -1,4 +1,5 @@
 import type { ItineraryData } from '../schemas/itinerary'
+import type { Booking } from '../types'
 import { dataDoDia, parseHora } from '../itineraryView'
 
 /** Escapa texto segundo a RFC 5545. */
@@ -30,13 +31,13 @@ const ymdhms = (iso: string, mins: number) => {
   return `${iso.replace(/-/g, '')}T${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`
 }
 
-export interface IcsInput { tripId: string; titulo: string; dataInicio: string; itinerario: ItineraryData; agora?: Date }
+export interface IcsInput { tripId: string; titulo: string; dataInicio?: string; itinerario?: ItineraryData; reservas?: Booking[]; agora?: Date }
 
 /** Gera um .ics com um evento por bloco (hora local do destino, "flutuante"). */
-export function buildIcs({ tripId, titulo, dataInicio, itinerario, agora = new Date() }: IcsInput): string {
+export function buildIcs({ tripId, titulo, dataInicio, itinerario, reservas = [], agora = new Date() }: IcsInput): string {
   const stamp = agora.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Viagens//Planeador//PT', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${escapeIcs(titulo)}`]
-  for (const dia of itinerario.dias) {
+  for (const dia of itinerario?.dias ?? []) {
     const data = dataDoDia(dataInicio, dia.numero)
     if (!data) continue
     dia.blocos.forEach((b, i) => {
@@ -63,6 +64,22 @@ export function buildIcs({ tripId, titulo, dataInicio, itinerario, agora = new D
         'END:VEVENT',
       )
     })
+  }
+  for (const r of reservas) {
+    if (r.estado === 'cancelado' || !/^\d{4}-\d{2}-\d{2}$/.test(r.data)) continue
+    const ini = r.hora ? parseHora(r.hora) : undefined
+    const desc = [`Estado: ${r.estado.replace('_', ' ')}`, r.referencia && `Referência: ${r.referencia}`, r.preco != null && `Preço: ${r.preco} ${r.moeda ?? ''}`.trim(), r.link, r.notas].filter(Boolean).join('\n')
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${tripId}-r${r.id}@viagens`,
+      `DTSTAMP:${stamp}`,
+      ...(ini === undefined
+        ? [`DTSTART;VALUE=DATE:${r.data.replace(/-/g, '')}`]
+        : [`DTSTART:${ymdhms(r.data, ini)}`, `DTEND:${ymdhms(r.data, Math.min(ini + 60, 24 * 60 - 1))}`]),
+      `SUMMARY:${escapeIcs(`[${r.tipo}] ${r.descricao}`)}`,
+      `DESCRIPTION:${escapeIcs(desc)}`,
+      'END:VEVENT',
+    )
   }
   lines.push('END:VCALENDAR')
   return lines.map(foldLine).join('\r\n') + '\r\n'
