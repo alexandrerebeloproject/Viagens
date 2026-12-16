@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from './ui/Button'
 import { Field } from './ui/Field'
 import type { TravelerProfile, Trip } from '@/lib/types'
@@ -12,8 +12,12 @@ export type TripFormValues = Pick<
 const INTERESSES = ['Cultura', 'Gastronomia', 'Natureza', 'Aventura', 'História', 'Vida noturna', 'Compras', 'Bem-estar', 'Praia']
 
 export default function TripForm({
-  initial, submitLabel, onSubmit,
-}: { initial: TripFormValues; submitLabel: string; onSubmit: (v: TripFormValues) => void | Promise<void> }) {
+  initial, submitLabel, onSubmit, multi,
+}: {
+  initial: TripFormValues; submitLabel: string; onSubmit: (v: TripFormValues) => void | Promise<void>
+  /** Roteiro com várias cidades: troca o campo «Destino» por `node` e valida com `validar`. */
+  multi?: { node: ReactNode; validar: (v: TripFormValues) => string }
+}) {
   const [v, setV] = useState<TripFormValues>(initial)
   const [error, setError] = useState('')
   const set = <K extends keyof TripFormValues>(k: K, val: TripFormValues[K]) => setV((s) => ({ ...s, [k]: val }))
@@ -21,8 +25,13 @@ export default function TripForm({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!v.destino.trim()) return setError('Indica o destino.')
+    if (!multi && !v.destino.trim()) return setError('Indica o destino.')
     if (!v.origem.trim()) return setError('Indica a origem.')
+    if (multi) {
+      if (!v.dataInicio || !v.dataFim) return setError('Indica as datas de início e de fim: os dias de cada cidade contam a partir delas.')
+      const m = multi.validar(v)
+      if (m) return setError(m)
+    }
     if (v.dataInicio && v.dataFim && v.dataFim < v.dataInicio) return setError('A data de fim é anterior à de início.')
     setError('')
     await onSubmit({ ...v, destino: v.destino.trim(), origem: v.origem.trim() })
@@ -32,7 +41,7 @@ export default function TripForm({
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Destino *"><input value={v.destino} onChange={(e) => set('destino', e.target.value)} placeholder="Roma, Itália" /></Field>
+        {!multi && <Field label="Destino *"><input value={v.destino} onChange={(e) => set('destino', e.target.value)} placeholder="Roma, Itália" /></Field>}
         <Field label="Origem *"><input value={v.origem} onChange={(e) => set('origem', e.target.value)} placeholder="Lisboa" /></Field>
         <Field label="Título (opcional)"><input value={v.titulo} onChange={(e) => set('titulo', e.target.value)} /></Field>
         <Field label="Orçamento total (opcional)">
@@ -46,6 +55,7 @@ export default function TripForm({
         <Field label="Data de início"><input type="date" value={v.dataInicio ?? ''} onChange={(e) => set('dataInicio', e.target.value || undefined)} /></Field>
         <Field label="Data de fim" hint={dias ? `${dias} dia(s)` : undefined}><input type="date" value={v.dataFim ?? ''} min={v.dataInicio} onChange={(e) => set('dataFim', e.target.value || undefined)} /></Field>
       </div>
+      {multi?.node}
       <label className="flex items-center gap-2"><input type="checkbox" checked={v.flexivel} onChange={(e) => set('flexivel', e.target.checked)} /> Datas flexíveis</label>
 
       <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">

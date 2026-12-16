@@ -1,6 +1,6 @@
 export type ModuleKey =
   | 'overview' | 'itinerary' | 'hotels' | 'transport' | 'budget'
-  | 'experiences' | 'brain' | 'dashboard' | 'concierge'
+  | 'experiences' | 'brain' | 'dashboard' | 'concierge' | 'connections'
 
 export interface Source { title: string; url: string; site?: string }
 export interface Money { min: number; max: number; moeda: string; nota?: string }
@@ -76,6 +76,12 @@ export interface Trip {
   escolhas?: Escolha[]
   /** Preferências de pesquisa (ex.: perto do centro histórico) que restringem o Planeador e os Hotéis. */
   preferenciasBusca?: Partial<Record<'planeador' | 'hoteis', { escolhas: string[]; nota?: string }>>
+  /** Roteiro com várias cidades: cada etapa é uma viagem-filha (com todos os módulos). */
+  etapas?: Etapa[]
+  /** Roteiro: volta à origem no fim. */
+  regresso?: boolean
+  /** Id do roteiro a que esta viagem (uma cidade) pertence. */
+  filhaDe?: string
   /** Plano final (cópia das escolhas, só editável à mão; nunca é gerado nem substituído pela IA). */
   planoFinal?: PlanoFinal
   /** Ids de insights que o utilizador ignorou. */
@@ -157,3 +163,6 @@ export interface PlanoFinal { concluidoEm: string; atualizadoEm: string; itens: 
 
 /** Ficheiro do utilizador (bilhete, fatura…), guardado só neste browser. `itemId` vazio = geral. */
 export interface Ficheiro { id: string; tripId: string; itemId?: string; nome: string; tipo: string; tamanho: number; blob: Blob; criadoEm: string }
+
+/** Uma cidade do roteiro. Dias do roteiro, começando em 1; o dia em que acaba uma etapa pode ser o dia em que começa a seguinte (dia de viagem). */
+export interface Etapa { id: string; cidade: string; diaInicio: number; diaFim: number; tripId: string }
