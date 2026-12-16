@@ -76,3 +76,7 @@ O plano de viagem, o dashboard e os módulos já gerados ficam guardados no disp
 - **Gerar tudo**: botão no cabeçalho da viagem e no Resumo. Gera por ordem (Planeador → … → Insights), um módulo de cada vez e com pausa, só o que falta ou está desatualizado. A geração individual em cada aba continua igual.
 - **«A gerar» persistente**: as gerações correm num estado global (`src/store/generationStore.ts`), por isso a mensagem de progresso, o botão Cancelar e o ícone na aba mantêm-se ao mudar de aba e voltar; há ainda uma faixa visível em todas as abas.
 - **Resumo**: dados da viagem, estado de cada módulo (gerado / desatualizado / por gerar), dinheiro (orçamento, escolhas, reservas), essencial do destino, avisos e previsão do tempo.
+
+## Preferências de pesquisa (Planeador e Hotéis)
+
+Nestas duas abas há um bloco «Preferências de pesquisa» (perto do centro histórico, do aeroporto, da estação de comboio… ou texto livre). Entram no pedido como condição obrigatória, para a app descartar opções que não as cumprem. Aplicam-se na próxima geração; alterá-las marca o módulo como «desatualizado».

@@ -5,6 +5,7 @@ export function hashInputs(trip: Trip): string {
   const relevant = [
     trip.origem, trip.destino, trip.destinosExtra ?? [], trip.dataInicio ?? '', trip.dataFim ?? '',
     trip.flexivel, trip.orcamentoTotal ?? null, trip.moeda, trip.perfil,
+    ...(trip.preferenciasBusca ? [trip.preferenciasBusca] : []),
   ]
   const s = JSON.stringify(relevant)
   let h = 0x811c9dc5

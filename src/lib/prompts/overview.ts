@@ -1,4 +1,5 @@
 import type { Trip } from '../types'
+import { blocoPreferencias } from '../preferencias'
 
 export function overviewPrompt(trip: Trip): string {
   const doc = trip.perfil.nacionalidade === 'PT'
@@ -15,5 +16,5 @@ export function overviewPrompt(trip: Trip): string {
 - Custos médios locais (refeição barata e média, café, água, transporte público, táxi, cerveja…).
 - Dicas de segurança, dicas culturais (gorjetas, vestuário, horários, frases úteis) e erros mais frequentes dos turistas.
 - Um resumo de itinerário por dias, otimizado por proximidade geográfica, adequado à duração recomendada.
-Sinaliza armadilhas para turistas e alternativas mais económicas.`
+Sinaliza armadilhas para turistas e alternativas mais económicas.${blocoPreferencias(trip, 'planeador')}`
 }
