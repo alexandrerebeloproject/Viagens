@@ -91,3 +91,5 @@ Em «Nova viagem» → **Várias cidades (roteiro)**: indicas a origem, as datas
 - **Avião vs comboio**: para cada deslocação (incluindo a ida e o regresso) compara tempo porta a porta, preço por pessoa, prós e contras, indica a mais barata, a mais rápida e a recomendada, e quanto se poupa; com links para Skyscanner, Google Flights, Trainline, Omio e Rome2Rio.
 - **Gerar roteiro completo**: gera o que falta em todas as cidades (uma de cada vez) e depois as ligações. São cerca de 8 pedidos por cidade + 1, por isso pode esgotar a quota gratuita diária; podes gerar por cidade.
 - O orçamento do roteiro soma o orçamento de cada cidade e as ligações recomendadas (pode contar algum transporte de chegada duas vezes).
+
+Na visão geral do roteiro, **Concluir plano do roteiro** junta num só plano da aba «Em viagem» as escolhas de todas as cidades e as ligações recomendadas entre elas (cada item mostra a sua cidade). Funciona como o plano de uma cidade: só se edita à mão, aceita ficheiros, e voltar a clicar só acrescenta o que é novo.

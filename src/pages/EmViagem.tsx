@@ -9,7 +9,7 @@ import { Field } from '@/components/ui/Field'
 import { db } from '@/lib/db'
 import { CATEGORIA_ESCOLHA } from '@/lib/escolhas'
 import { formatDate, formatMoney } from '@/lib/format'
-import { agruparPorDia, editarPlano, escolhasNovas, novoItem } from '@/lib/planoFinal'
+import { agruparPorDia, editarPlano, escolhasNovas, novoItem, novosDoRoteiro } from '@/lib/planoFinal'
 import type { ItemPlano, Trip } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -47,7 +47,7 @@ function Linha({ trip, i }: { trip: Trip; i: ItemPlano }) {
             <div className="text-sm">
               <p className="font-medium">{i.hora && <span className="mr-2 font-mono">{i.hora}</span>}
                 {i.link?.startsWith('https://') ? <a href={i.link} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{i.titulo}</a> : i.titulo}
-                <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-normal dark:bg-slate-700">{CATEGORIA_ESCOLHA[i.categoria]}</span></p>
+                <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-normal dark:bg-slate-700">{CATEGORIA_ESCOLHA[i.categoria]}</span>{i.cidade && <span className="ml-1 rounded bg-violet-100 px-1.5 py-0.5 text-xs font-normal text-violet-900">{i.cidade}</span>}</p>
               {i.local && <p className="text-slate-500">{i.local}</p>}
               {i.referencia && <p>Reserva: <strong className="font-mono">{i.referencia}</strong></p>}
               {i.notas && <p className="text-slate-500">{i.notas}</p>}
@@ -70,7 +70,8 @@ export function PlanoFinalView({ trip }: { trip: Trip }) {
   const p = trip.planoFinal!
   const [novo, setNovo] = useState(false)
   const grupos = agruparPorDia(p.itens)
-  const novas = escolhasNovas(trip).length
+  const novasRot = useLiveQuery(() => (trip.etapas ? novosDoRoteiro(trip).then((l) => l.length) : 0), [trip])
+  const novas = trip.etapas ? (novasRot ?? 0) : escolhasNovas(trip).length
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -79,7 +80,7 @@ export function PlanoFinalView({ trip }: { trip: Trip }) {
           <p className="text-sm text-slate-500">{trip.origem} → {trip.destino}{trip.dataInicio ? ` · ${formatDate(trip.dataInicio)}` : ''}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</p>
           <p className="text-xs text-slate-500">Plano concluído em {formatDate(p.concluidoEm)}. Só se edita à mão: nada aqui é gerado nem substituído pela IA.</p>
         </div>
-        <Link className="text-sm underline" to={`/viagem/${trip.id}/escolhas`}>Ver «Minhas escolhas»{novas > 0 ? ` (${novas} nova(s) por acrescentar)` : ''}</Link>
+        <Link className="text-sm underline" to={trip.etapas ? `/viagem/${trip.id}` : `/viagem/${trip.id}/escolhas`}>{trip.etapas ? 'Ver o roteiro' : 'Ver «Minhas escolhas»'}{novas > 0 ? ` (${novas} novo(s) por acrescentar)` : ''}</Link>
       </div>
 
       <Card className="space-y-2">
@@ -117,7 +118,8 @@ export default function EmViagem() {
     if (!t?.planoFinal) return <p role="alert">Esta viagem ainda não tem plano final. <Link className="underline" to="/em-viagem">Voltar</Link></p>
     return <PlanoFinalView trip={t} />
   }
-  const com = trips.filter((t) => t.planoFinal)
+  const paisComPlano = new Set(trips.filter((t) => t.etapas && t.planoFinal).map((t) => t.id))
+  const com = trips.filter((t) => t.planoFinal && !(t.filhaDe && paisComPlano.has(t.filhaDe)))
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Em viagem</h1>

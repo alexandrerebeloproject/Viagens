@@ -72,3 +72,23 @@ describe('TripLayout com roteiro', () => {
     expect(screen.queryByRole('button', { name: /Apagar/ })).not.toBeInTheDocument()
   })
 })
+
+describe('plano final do roteiro', () => {
+  it('junta ligações e escolhas das cidades; repetir só acrescenta o novo', async () => {
+    const { concluirRoteiro } = await import('@/lib/planoFinal')
+    const pai = await guardarRoteiro({ titulo: 'It', origem: 'Lisboa', dataInicio: '2026-06-01', dataFim: '2026-06-05', flexivel: false, moeda: 'EUR', perfil: defaultProfile, regresso: true }, [{ id: 'a', cidade: 'Milão', diaInicio: 1, diaFim: 3 }, { id: 'b', cidade: 'Veneza', diaInicio: 3, diaFim: 5 }])
+    const [m, v] = pai.etapas!
+    const esc = (id: string, nome: string, dia: number) => ({ id, categoria: 'atividade' as const, nome, origem: 'manual' as const, preco: 10, moeda: 'EUR', unidade: 'grupo' as const, quantidade: 1, dia, reservado: false, criadaEm: 'x' })
+    await db.trips.update(m.tripId, { escolhas: [esc('1', 'Duomo', 2)] })
+    await db.trips.update(v.tripId, { escolhas: [esc('2', 'São Marcos', 2)] })
+    await concluirRoteiro(pai.id)
+    let g = (await db.trips.get(pai.id))!
+    expect(g.planoFinal!.itens.map((i) => `${i.data} ${i.cidade}: ${i.titulo}`)).toEqual([
+      '2026-06-01 Lisboa → Milão: Lisboa → Milão', '2026-06-03 Milão → Veneza: Milão → Veneza', '2026-06-05 Veneza → Lisboa: Veneza → Lisboa',
+      '2026-06-02 Milão: Duomo', '2026-06-04 Veneza: São Marcos'])
+    await db.trips.update(m.tripId, { escolhas: [esc('1', 'Duomo', 2), esc('3', 'Scala', 2)] })
+    await concluirRoteiro(pai.id); await concluirRoteiro(pai.id)
+    g = (await db.trips.get(pai.id))!
+    expect(g.planoFinal!.itens).toHaveLength(6)
+  })
+})
