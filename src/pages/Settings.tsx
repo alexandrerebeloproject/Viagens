@@ -3,16 +3,26 @@ import { useSettings } from '@/store/settingsStore'
 import { Card } from '@/components/ui/Card'
 import { Field } from '@/components/ui/Field'
 import { Button } from '@/components/ui/Button'
-import { testGeminiConnection } from '@/lib/gemini-ping'
+import { listGeminiModels, testGeminiConnection } from '@/lib/gemini-ping'
 import type { Settings as S } from '@/lib/types'
 
-const MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro']
+const SUGGESTED = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest']
 
 export default function Settings() {
   const { settings, update } = useSettings()
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null)
   const [testing, setTesting] = useState(false)
   const [show, setShow] = useState(false)
+  const [models, setModels] = useState<string[]>(SUGGESTED)
+  const [loadingModels, setLoadingModels] = useState(false)
+
+  const loadModels = async () => {
+    setLoadingModels(true)
+    const r = await listGeminiModels(settings.apiKey)
+    setLoadingModels(false)
+    if (r.ok && r.models.length) setModels(r.models)
+    setStatus({ ok: r.ok, message: r.message })
+  }
 
   return (
     <div className="max-w-xl space-y-4">
@@ -30,9 +40,12 @@ export default function Settings() {
             <Button type="button" variant="secondary" onClick={() => setShow((s) => !s)}>{show ? 'Ocultar' : 'Mostrar'}</Button>
           </div>
         </Field>
-        <Field label="Modelo" hint="Flash: mais rápido e com mais quota. Pro: maior qualidade.">
-          <input list="models" value={settings.model} onChange={(e) => void update({ model: e.target.value })} />
-          <datalist id="models">{MODELS.map((m) => <option key={m} value={m} />)}</datalist>
+        <Field label="Modelo" hint="Carrega a lista para ver os modelos que a tua chave pode usar. '-latest' aponta sempre para a versão atual.">
+          <div className="flex gap-2">
+            <input list="models" value={settings.model} onChange={(e) => void update({ model: e.target.value })} />
+            <Button type="button" variant="secondary" disabled={loadingModels} onClick={() => void loadModels()}>{loadingModels ? 'A carregar…' : 'Carregar modelos'}</Button>
+          </div>
+          <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
         </Field>
         <div className="flex items-center gap-3">
           <Button type="button" disabled={testing} onClick={async () => { setTesting(true); setStatus(await testGeminiConnection(settings.apiKey, settings.model)); setTesting(false) }}>
