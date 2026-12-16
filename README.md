@@ -2,12 +2,15 @@
 
 App web (PWA) para planear viagens para uma só pessoa: planeador completo, itinerário otimizado com mapa, hotéis, transportes, orçamento (com exportação para Excel e PDF), experiências, «segundo cérebro» com chat, dashboard (Excel pronto para Power BI), comparação de destinos e plano total em modo offline.
 
-**Não há servidor nem conta.** Tudo fica no teu dispositivo (IndexedDB) e a app corre no navegador. Plano de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado: Fases 1 a 9 concluídas.**
+**Não há servidor nem conta.** Tudo fica no teu dispositivo (IndexedDB) e a app corre no navegador. Plano de desenvolvimento em [`PLANO.md`](PLANO.md). **Estado: Fases 1 a 10 concluídas** (a 10.ª é «Melhor semana»).
 
 ## Como funciona
 1. Crias uma viagem (destino, datas, orçamento, perfil).
 2. Cada módulo pede ao modelo de IA que **pesquise na web** e depois **estruture** o resultado; a app valida os dados e faz **em código** todas as contas (somas, câmbios, distâncias, rankings).
 3. As ligações de reserva (Booking, Skyscanner, Trainline…) abrem diretamente com as tuas datas. **A app nunca faz scraping** nem reserva nada por ti.
+
+## Melhor semana
+Em «Melhor semana» indicas o período em que podes viajar (ex.: 4 semanas), a duração (ex.: 7 dias) e o destino. A app compara as datas de partida possíveis (no máximo 14, para poupar quota) e mostra as 3 mais baratas, com o custo total estimado (voos, hotel e restantes), o que pesa em cada data e ligações diretas (Skyscanner, Google Flights, Booking) com essas datas para confirmares os preços reais. **São estimativas** feitas pelo modelo com pesquisa na web (épocas, feriados, eventos), não preços em tempo real; as somas e o ranking são calculados pela app.
 
 ## Privacidade
 - Viagens, chats e definições ficam só no teu navegador. Para os guardares ou passares para outro dispositivo usa **Exportar/Importar** na página inicial.
