@@ -70,12 +70,17 @@ export const viatorUrl = (q: string) => `https://www.viator.com/searchResults/al
 export const tripAdvisorUrl = (q: string) => `https://www.tripadvisor.pt/Search?q=${e(q)}`
 export const theForkUrl = (q: string) => `https://www.thefork.pt/search?queryText=${e(q)}`
 
+/** YYYY-MM-DD → DD/MM/AAAA, para pesquisas em texto. */
+const pt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
+const quando = (p: LinkParams, comVolta = true) =>
+  p.checkin ? ` ${pt(p.checkin)}${comVolta && p.checkout ? ` a ${pt(p.checkout)}` : ''}` : ''
+
 export function hotelLinks(p: LinkParams): DeepLink[] {
   return [
     { id: 'booking', label: 'Booking.com', url: bookingUrl(p) },
-    { id: 'trivago', label: 'Trivago', url: siteSearch('trivago.pt', `hotéis ${p.destino}`) },
+    { id: 'trivago', label: 'Trivago', url: siteSearch('trivago.pt', `hotéis ${p.destino}${quando(p)}`) },
     { id: 'google-hotels', label: 'Google Hotéis', url: googleHotelsUrl(p) },
-    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}`) },
+    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}${quando(p)}`) },
   ]
 }
 
@@ -90,10 +95,10 @@ export function groundTransportLinks(p: LinkParams): DeepLink[] {
   const rota = `${p.origem ?? ''} ${p.destino}`.trim()
   return [
     { id: 'rome2rio', label: 'Rome2Rio', url: rome2rioUrl(p) },
-    { id: 'trainline', label: 'Trainline', url: siteSearch('thetrainline.com', `comboio ${rota}`) },
-    { id: 'omio', label: 'Omio', url: siteSearch('omio.pt', rota) },
-    { id: 'flixbus', label: 'FlixBus', url: siteSearch('flixbus.pt', rota) },
-    { id: 'aluguer', label: 'Aluguer de carro', url: google(`aluguer de carro ${p.destino}`) },
+    { id: 'trainline', label: 'Trainline', url: siteSearch('thetrainline.com', `comboio ${rota}${quando(p, false)}`) },
+    { id: 'omio', label: 'Omio', url: siteSearch('omio.pt', `${rota}${quando(p, false)}`) },
+    { id: 'flixbus', label: 'FlixBus', url: siteSearch('flixbus.pt', `${rota}${quando(p, false)}`) },
+    { id: 'aluguer', label: 'Aluguer de carro', url: google(`aluguer de carro ${p.destino}${p.checkin ? ` levantar ${pt(p.checkin)}` : ''}${p.checkout ? ` devolver ${pt(p.checkout)}` : ''}`) },
   ]
 }
 
