@@ -6,6 +6,9 @@ import { db, deleteTrip, saveTrip } from '@/lib/db'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import TripForm from '@/components/TripForm'
+import Overview from './Overview'
+import Hotels from './Hotels'
+import Transport from './Transport'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -60,7 +63,10 @@ export default function TripLayout() {
 
       <Routes>
         <Route index element={<Card><p>Resumo da viagem. Os módulos de planeamento chegam nas próximas fases.</p></Card>} />
-        {TABS.filter(([p]) => p).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
+        <Route path="planeador" element={<Overview trip={trip} />} />
+        <Route path="hoteis" element={<Hotels trip={trip} />} />
+        <Route path="transportes" element={<Transport trip={trip} />} />
+        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
       </Routes>
     </div>
   )

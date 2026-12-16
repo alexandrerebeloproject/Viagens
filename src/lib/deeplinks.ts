@@ -109,3 +109,14 @@ export function restaurantLinks(query: string): DeepLink[] {
     { id: 'maps', label: 'Google Maps', url: mapsSearchUrl(query) },
   ]
 }
+
+/** Constrói os parâmetros dos links a partir de uma viagem (e dos IATA sugeridos pelo LLM). */
+export function tripLinkParams(
+  trip: { origem: string; destino: string; dataInicio?: string; dataFim?: string; perfil: { adultos: number; criancas: number } },
+  iata: { iataOrigem?: string; iataDestino?: string } = {},
+): LinkParams {
+  return {
+    destino: trip.destino, origem: trip.origem, checkin: trip.dataInicio, checkout: trip.dataFim,
+    adultos: trip.perfil.adultos, criancas: trip.perfil.criancas, ...iata,
+  }
+}
