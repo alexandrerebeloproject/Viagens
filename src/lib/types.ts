@@ -74,6 +74,8 @@ export interface Trip {
   contactos?: Contact[]
   /** Opções que o utilizador confirmou (a base do orçamento realista). */
   escolhas?: Escolha[]
+  /** Preferências de pesquisa (ex.: perto do centro histórico) que restringem o Planeador e os Hotéis. */
+  preferenciasBusca?: Partial<Record<'planeador' | 'hoteis', { escolhas: string[]; nota?: string }>>
   /** Ids de insights que o utilizador ignorou. */
   insightsDispensados?: string[]
   notes: string

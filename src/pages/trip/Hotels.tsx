@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import PreferenciasBusca from '@/components/PreferenciasBusca'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
 import ChooseBox from '@/components/ChooseBox'
@@ -121,8 +122,11 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
 
 export default function Hotels({ trip }: { trip: Trip }) {
   return (
+    <div className="space-y-4">
+      <PreferenciasBusca trip={trip} pagina="hoteis" />
     <ModuleRunner trip={trip} def={hotelsDef} title="Melhores hotéis">
       {(d) => <Content d={d} trip={trip} />}
     </ModuleRunner>
+    </div>
   )
 }

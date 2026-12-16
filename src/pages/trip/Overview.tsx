@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import PreferenciasBusca from '@/components/PreferenciasBusca'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
 import ChooseBox from '@/components/ChooseBox'
@@ -18,6 +19,8 @@ function markers(d: OverviewData): MapMarker[] {
 
 export default function Overview({ trip }: { trip: Trip }) {
   return (
+    <div className="space-y-4">
+      <PreferenciasBusca trip={trip} pagina="planeador" />
     <ModuleRunner trip={trip} def={overviewDef} title="Planeador completo">
       {(d) => {
         const lp = tripLinkParams(trip, { iataOrigem: d.iataOrigem, iataDestino: d.iataDestino })
@@ -137,5 +140,6 @@ export default function Overview({ trip }: { trip: Trip }) {
         )
       }}
     </ModuleRunner>
+    </div>
   )
 }
