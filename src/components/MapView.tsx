@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
+import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
@@ -10,6 +10,8 @@ export interface MapMarker {
   label: string
   kind: 'hotel' | 'atracao' | 'restaurante' | 'outro'
   detail?: string
+  /** Se definido, mostra um pino numerado (ex.: ordem das paragens do dia). */
+  number?: number
 }
 
 export const KIND_STYLE: Record<MapMarker['kind'], { color: string; label: string }> = {
@@ -31,7 +33,15 @@ function FitBounds({ markers }: { markers: MapMarker[] }) {
   return null
 }
 
-export default function MapView({ markers, height = 380 }: { markers: MapMarker[]; height?: number }) {
+const numIcon = (n: number, color: string) =>
+  L.divIcon({
+    className: '',
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+    html: `<div style="width:26px;height:26px;border-radius:50%;background:${color};color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font:600 13px system-ui">${n}</div>`,
+  })
+
+export default function MapView({ markers, height = 380, route = false }: { markers: MapMarker[]; height?: number; route?: boolean }) {
   if (!markers.length) {
     return <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-600">Sem localizações para mostrar no mapa.</p>
   }
@@ -42,7 +52,14 @@ export default function MapView({ markers, height = 380 }: { markers: MapMarker[
         <MapContainer center={[markers[0].lat, markers[0].lon]} zoom={13} scrollWheelZoom={false} zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} style={{ height: '100%', width: '100%' }}>
           <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <FitBounds markers={markers} />
-          {markers.map((m) => (
+          {route && markers.length > 1 && (
+            <Polyline positions={markers.map((m) => [m.lat, m.lon] as [number, number])} pathOptions={{ color: '#0ea5e9', weight: 4, opacity: 0.8, dashArray: '6 6' }} />
+          )}
+          {markers.map((m) => m.number != null ? (
+            <Marker key={m.id} position={[m.lat, m.lon]} icon={numIcon(m.number, KIND_STYLE[m.kind].color)}>
+              <Popup><strong>{m.number}. {m.label}</strong>{m.detail && <><br />{m.detail}</>}</Popup>
+            </Marker>
+          ) : (
             <CircleMarker key={m.id} center={[m.lat, m.lon]} radius={9} pathOptions={{ color: '#fff', weight: 2, fillColor: KIND_STYLE[m.kind].color, fillOpacity: 0.95 }}>
               <Popup><strong>{m.label}</strong>{m.detail && <><br />{m.detail}</>}</Popup>
             </CircleMarker>

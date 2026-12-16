@@ -51,3 +51,50 @@ export const transportRoma: TransportData = {
   aeroportoCentro: [{ modo: 'Leonardo Express', tempo: '32 min', preco: eur(14, 14) }],
   recomendacoes: [{ situacao: 'Do aeroporto ao hotel de noite', melhorOpcao: 'Táxi tarifa fixa', porque: 'Os comboios param cedo.' }],
 }
+
+import type { ExperiencesData } from '@/lib/schemas/experiences'
+import type { ItineraryData } from '@/lib/schemas/itinerary'
+
+const place = (nome: string, extra: object = {}) => ({ nome, bairro: 'Centro', ...extra })
+
+export const experiencesRoma: ExperiencesData = {
+  experiencias: [
+    { nome: 'Passeio ao pôr do sol em Gianicolo', categoria: 'natureza', descricao: 'Vista panorâmica gratuita.', preco: eur(0, 0), duracao: '1h30', local: place('Gianicolo'), ondeReservar: 'sem reserva', pontuacaoExperiencia: 8, poucoConhecida: true },
+    { nome: 'Jantar privado com chef', categoria: 'gastronomia', descricao: 'Experiência exclusiva.', preco: eur(180, 220), duracao: '3 horas', local: place('Trastevere'), ondeReservar: 'GetYourGuide', pontuacaoExperiencia: 9, poucoConhecida: false },
+    { nome: 'Aula de massa fresca', categoria: 'gastronomia', descricao: 'Aprende a fazer fettuccine.', preco: eur(45, 60), duracao: '2h', local: place('Monti'), ondeReservar: 'Civitatis', pontuacaoExperiencia: 8, poucoConhecida: false },
+    { nome: 'Catacumbas de São Calisto', categoria: 'historia', descricao: 'Visita guiada.', preco: eur(10, 12), duracao: '45 min', local: place('Via Appia'), ondeReservar: 'site oficial', pontuacaoExperiencia: 7, poucoConhecida: false },
+  ],
+  melhorRelacaoPrecoExperiencia: [{ nome: 'Passeio ao pôr do sol em Gianicolo', motivo: 'Grátis e memorável.' }],
+}
+
+const bloco = (hora: string, atividade: string, min: number, desl: number, extra: object = {}) => ({
+  hora, atividade, local: place(atividade), duracaoMin: min,
+  deslocacaoAnterior: { modo: 'a pé', minutos: desl }, reservaNecessaria: false, ...extra,
+})
+
+export const itineraryRoma: ItineraryData = {
+  hotelBase: { nome: 'Hotel Família', motivo: 'Central em Monti' },
+  resumo: 'Roma em 2 dias.',
+  dias: [
+    {
+      numero: 1, tema: 'Roma antiga', zona: 'Monti / Fórum',
+      blocos: [
+        bloco('09:00', 'Coliseu', 150, 10, { custo: eur(16, 18), reservaNecessaria: true, dicaFila: 'Entra pelo acesso do Fórum.' }),
+        bloco('12:00', 'Almoço em Monti', 60, 5),
+        bloco('14:00', 'Fórum Romano', 120, 10),
+      ],
+      restaurantes: { almoco: [{ nome: 'Trattoria Monti', tipo: 'Romana', precoMedio: eur(20, 30) }], jantar: [{ nome: 'Da Enzo al 29' }] },
+      fotografia: [{ local: 'Coliseu', melhorHora: '07:30', dica: 'Luz suave e sem multidões.' }],
+      custoDia: eur(60, 90), planoChuva: ['Museus Capitolinos'],
+    },
+    {
+      numero: 2, tema: 'Vaticano', zona: 'Vaticano',
+      blocos: [
+        bloco('08:30', 'Museus do Vaticano', 180, 40, { reservaNecessaria: true }),
+        bloco('11:00', 'Basílica de São Pedro', 90, 30), // conflito: o anterior termina às 11:30
+        bloco('14:00', 'Castel Sant\'Angelo', 90, 25),
+      ],
+      restaurantes: { almoco: [], jantar: [] }, fotografia: [], custoDia: eur(70, 100), planoChuva: [],
+    },
+  ],
+}

@@ -9,6 +9,8 @@ import TripForm from '@/components/TripForm'
 import Overview from './Overview'
 import Hotels from './Hotels'
 import Transport from './Transport'
+import Itinerary from './Itinerary'
+import Experiences from './Experiences'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -66,7 +68,9 @@ export default function TripLayout() {
         <Route path="planeador" element={<Overview trip={trip} />} />
         <Route path="hoteis" element={<Hotels trip={trip} />} />
         <Route path="transportes" element={<Transport trip={trip} />} />
-        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
+        <Route path="itinerario" element={<Itinerary trip={trip} />} />
+        <Route path="experiencias" element={<Experiences trip={trip} />} />
+        {TABS.filter(([p]) => p && !['planeador', 'hoteis', 'transportes', 'itinerario', 'experiencias'].includes(p)).map(([p, l]) => <Route key={p} path={p} element={<Soon name={l} />} />)}
       </Routes>
     </div>
   )

@@ -23,14 +23,18 @@ export interface RunOptions {
 
 const MAX_CONTEXT_CHARS = 24000
 
-export function buildDependencyContext(trip: Trip, keys: ModuleKey[] = []): string {
-  const parts: string[] = []
-  for (const k of keys) {
-    const m = trip.modules[k]
-    if (m) parts.push(`### ${k}\n${JSON.stringify(m.data)}`)
-  }
-  const joined = parts.join('\n\n')
-  return joined.length > MAX_CONTEXT_CHARS ? joined.slice(0, MAX_CONTEXT_CHARS) + '\n…(truncado)' : joined
+/** Contexto dos módulos já gerados. Cada módulo tem a sua parte do orçamento de caracteres
+ *  (para que nenhum fique de fora) e os dados calculados pela app (`extras`) são omitidos. */
+export function buildDependencyContext(trip: Trip, keys: ModuleKey[] = [], maxChars = MAX_CONTEXT_CHARS): string {
+  const presentes = keys.filter((k) => trip.modules[k])
+  if (!presentes.length) return ''
+  const porModulo = Math.floor(maxChars / presentes.length)
+  return presentes.map((k) => {
+    const data = trip.modules[k]!.data
+    const json = JSON.stringify(data, (key, v) => (key === 'extras' ? undefined : v))
+    const corpo = json.length > porModulo ? json.slice(0, porModulo) + '…(truncado)' : json
+    return `### ${k}\n${corpo}`
+  }).join('\n\n')
 }
 
 function formatIssues(err: { issues: { path: PropertyKey[]; message: string }[] }): string {
