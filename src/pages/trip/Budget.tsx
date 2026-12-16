@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { resumoEscolhas } from '@/lib/escolhas'
-import { Download } from 'lucide-react'
+import { Upload } from 'lucide-react'
 import ModuleRunner from '@/components/ModuleRunner'
 import Disclaimer from '@/components/Disclaimer'
 import { Section, Bullets } from '@/components/Section'
@@ -121,9 +121,9 @@ function Content({ d, trip }: { d: BudgetData; trip: Trip }) {
 
       <Section title="Exportar">
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('excel')}><Download size={16} />{aExportar === 'excel' ? 'A preparar…' : 'Excel (.xlsx)'}</Button>
-          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('pdf')}><Download size={16} />{aExportar === 'pdf' ? 'A preparar…' : 'PDF'}</Button>
-          <Button variant="secondary" onClick={() => downloadText(buildBudgetCsv(trip, d), `${safeName(trip)}-orcamento.csv`, 'text/csv;charset=utf-8')}><Download size={16} />CSV</Button>
+          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('excel')}><Upload size={16} />{aExportar === 'excel' ? 'A preparar…' : 'Excel (.xlsx)'}</Button>
+          <Button variant="secondary" disabled={!!aExportar} onClick={() => void exportar('pdf')}><Upload size={16} />{aExportar === 'pdf' ? 'A preparar…' : 'PDF'}</Button>
+          <Button variant="secondary" onClick={() => downloadText(buildBudgetCsv(trip, d), `${safeName(trip)}-orcamento.csv`, 'text/csv;charset=utf-8')}><Upload size={16} />CSV</Button>
         </div>
         {erro && <p role="alert" className="text-sm text-red-600">{erro}</p>}
       </Section>
