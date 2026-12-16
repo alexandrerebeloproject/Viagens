@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Brain from './Brain'
+import { ConflictBell } from '@/components/InsightsPanel'
 import { createTripObject, db, defaultProfile, saveTrip } from '@/lib/db'
 import { hashInputs } from '@/lib/llm/hash'
 import type { ModuleKey, Trip } from '@/lib/types'
@@ -32,7 +33,7 @@ describe('Segundo cérebro', () => {
     const Live = LIVE(t); render(<Live />)
     expect(screen.getByText('Bilhete de 72 h compensa')).toBeInTheDocument()
     expect(screen.getByText('Giardino degli Aranci')).toBeInTheDocument()
-    expect(screen.getByText(/Conflito no dia 2/)).toBeInTheDocument()
+    expect(screen.queryByText(/Conflito no dia 2/)).toBeNull() // conflitos ficam escondidos no sino
     await userEvent.setup().click(screen.getByLabelText('Ignorar «Bilhete de 72 h compensa»'))
     await waitFor(() => expect(screen.queryByText('Bilhete de 72 h compensa')).toBeNull())
     expect((await db.trips.get(t.id))!.insightsDispensados).toEqual(['llm:poupanca:Bilhete de 72 h compensa'])
@@ -115,5 +116,18 @@ describe('Segundo cérebro', () => {
     render(<MemoryRouter><Brain trip={cheia()} /></MemoryRouter>)
     expect(screen.getByLabelText('Mensagem')).toBeDisabled()
     expect(screen.getAllByText(/Falta a chave/).length).toBeGreaterThan(0)
+  })
+})
+
+describe('Sino de conflitos', () => {
+  it('mostra a contagem, esconde os conflitos até abrir e liga à página de resolução', async () => {
+    const t = cheia(); await saveTrip(t)
+    render(<MemoryRouter><ConflictBell trip={t} /></MemoryRouter>)
+    const sino = screen.getByRole('button', { name: /Conflitos: \d+/ })
+    expect(screen.queryByText(/Conflito no dia 2/)).toBeNull()
+    await userEvent.setup().click(sino)
+    expect(screen.getByText(/Conflito no dia 2/)).toBeInTheDocument()
+    const links = screen.getAllByRole('link', { name: /Resolver/ })
+    expect(links[0]).toHaveAttribute('href', expect.stringMatching(new RegExp(`/viagem/${t.id}/itinerario\\?dia=2`)))
   })
 })

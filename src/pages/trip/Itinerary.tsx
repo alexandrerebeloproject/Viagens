@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, CalendarPlus, Trash2 } from 'lucide-react'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag, { formatMoneyRange } from '@/components/PriceTag'
@@ -114,7 +115,11 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
 }
 
 function Content({ d, trip }: { d: ItineraryData; trip: Trip }) {
-  const [sel, setSel] = useState(d.dias[0]?.numero ?? 1)
+  const [params] = useSearchParams()
+  const diaPedido = Number(params.get('dia'))
+  const [sel, setSel] = useState(d.dias.some((x) => x.numero === diaPedido) ? diaPedido : d.dias[0]?.numero ?? 1)
+  const [diaAnterior, setDiaAnterior] = useState(diaPedido)
+  if (diaPedido !== diaAnterior) { setDiaAnterior(diaPedido); if (d.dias.some((x) => x.numero === diaPedido)) setSel(diaPedido) }
   const dia = d.dias.find((x) => x.numero === sel) ?? d.dias[0]
   const total = custoTotalDias(d)
   const moeda = d.dias[0]?.custoDia.moeda ?? trip.moeda

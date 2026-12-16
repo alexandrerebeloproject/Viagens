@@ -18,6 +18,8 @@ export interface Insight {
   texto: string
   acaoSugerida?: string
   pagina: Pagina
+  /** Dia do itinerário a que se refere (para abrir diretamente o dia certo). */
+  dia?: number
 }
 
 const PARASITAS = new Set(['the', 'del', 'della', 'delle', 'dei', 'dos', 'das', 'para', 'com', 'visita', 'bilhete', 'bilhetes', 'reserva', 'aula', 'tour', 'hora', 'marcada'])
@@ -45,8 +47,8 @@ export function detetarInsights(trip: Trip, agora = new Date()): Insight[] {
   const ov = trip.modules.overview?.data as OverviewData | undefined
 
   for (const d of it?.dias ?? []) {
-    if (diaSobrecarregado(d)) out.push({ id: `regra:sobrecarga:${d.numero}`, origem: 'regra', tipo: 'conflito', severidade: 'media', pagina: 'itinerario', titulo: `Dia ${d.numero} com muitas deslocações`, texto: `Passas ${deslocacaoTotalMin(d)} min em deslocações (limite recomendado: ${MAX_DESLOCACAO_DIA_MIN} min).`, acaoSugerida: 'Agrupa as atividades por zona ou passa algumas para outro dia.' })
-    for (const c of encontrarConflitos(d)) out.push({ id: `regra:conflito:${d.numero}:${c.mensagem}`, origem: 'regra', tipo: 'conflito', severidade: c.atrasoMin !== undefined && c.atrasoMin <= 15 ? 'media' : 'alta', pagina: 'itinerario', titulo: `Conflito no dia ${d.numero}`, texto: c.mensagem, acaoSugerida: 'Ajusta a hora ou remove uma das atividades.' })
+    if (diaSobrecarregado(d)) out.push({ id: `regra:sobrecarga:${d.numero}`, origem: 'regra', tipo: 'conflito', severidade: 'media', pagina: 'itinerario', dia: d.numero, titulo: `Dia ${d.numero} com muitas deslocações`, texto: `Passas ${deslocacaoTotalMin(d)} min em deslocações (limite recomendado: ${MAX_DESLOCACAO_DIA_MIN} min).`, acaoSugerida: 'Agrupa as atividades por zona ou passa algumas para outro dia.' })
+    for (const c of encontrarConflitos(d)) out.push({ id: `regra:conflito:${d.numero}:${c.mensagem}`, origem: 'regra', tipo: 'conflito', severidade: c.atrasoMin !== undefined && c.atrasoMin <= 15 ? 'media' : 'alta', pagina: 'itinerario', dia: d.numero, titulo: `Conflito no dia ${d.numero}`, texto: c.mensagem, acaoSugerida: 'Ajusta a hora ou remove uma das atividades.' })
   }
 
   if (budget && trip.orcamentoTotal) {
@@ -100,3 +102,16 @@ export function todosInsights(trip: Trip, opts: { pagina?: Pagina; agora?: Date;
 export const PAGINA_POR_ROTA: Record<string, Pagina> = {
   planeador: 'planeador', itinerario: 'itinerario', hoteis: 'hoteis', transportes: 'transportes', orcamento: 'orcamento', experiencias: 'experiencias', concierge: 'concierge',
 }
+
+const ROTA_POR_PAGINA: Record<Pagina, string> = {
+  planeador: 'planeador', itinerario: 'itinerario', hoteis: 'hoteis', transportes: 'transportes', orcamento: 'orcamento',
+  experiencias: 'experiencias', concierge: 'concierge', geral: 'dashboard',
+}
+
+/** Caminho (relativo à viagem) da página onde o insight se resolve; abre o dia certo no itinerário. */
+export function caminhoDeResolucao(i: Pick<Insight, 'pagina' | 'dia'>): string {
+  const base = ROTA_POR_PAGINA[i.pagina]
+  return i.pagina === 'itinerario' && i.dia ? `${base}?dia=${i.dia}` : base
+}
+
+export const eConflito = (i: Insight) => i.tipo === 'conflito'
