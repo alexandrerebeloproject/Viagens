@@ -70,12 +70,17 @@ export const viatorUrl = (q: string) => `https://www.viator.com/searchResults/al
 export const tripAdvisorUrl = (q: string) => `https://www.tripadvisor.pt/Search?q=${e(q)}`
 export const theForkUrl = (q: string) => `https://www.thefork.pt/search?queryText=${e(q)}`
 
+/** YYYY-MM-DD → DD/MM/AAAA, para pesquisas em texto. */
+const pt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
+const quando = (p: LinkParams, comVolta = true) =>
+  p.checkin ? ` ${pt(p.checkin)}${comVolta && p.checkout ? ` a ${pt(p.checkout)}` : ''}` : ''
+
 export function hotelLinks(p: LinkParams): DeepLink[] {
   return [
     { id: 'booking', label: 'Booking.com', url: bookingUrl(p) },
-    { id: 'trivago', label: 'Trivago', url: siteSearch('trivago.pt', `hotéis ${p.destino}`) },
+    { id: 'trivago', label: 'Trivago', url: siteSearch('trivago.pt', `hotéis ${p.destino}${quando(p)}`) },
     { id: 'google-hotels', label: 'Google Hotéis', url: googleHotelsUrl(p) },
-    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}`) },
+    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}${quando(p)}`) },
   ]
 }
 
@@ -90,11 +95,37 @@ export function groundTransportLinks(p: LinkParams): DeepLink[] {
   const rota = `${p.origem ?? ''} ${p.destino}`.trim()
   return [
     { id: 'rome2rio', label: 'Rome2Rio', url: rome2rioUrl(p) },
-    { id: 'trainline', label: 'Trainline', url: siteSearch('thetrainline.com', `comboio ${rota}`) },
-    { id: 'omio', label: 'Omio', url: siteSearch('omio.pt', rota) },
-    { id: 'flixbus', label: 'FlixBus', url: siteSearch('flixbus.pt', rota) },
-    { id: 'aluguer', label: 'Aluguer de carro', url: google(`aluguer de carro ${p.destino}`) },
+    { id: 'trainline', label: 'Trainline', url: siteSearch('thetrainline.com', `comboio ${rota}${quando(p, false)}`) },
+    { id: 'omio', label: 'Omio', url: siteSearch('omio.pt', `${rota}${quando(p, false)}`) },
+    { id: 'flixbus', label: 'FlixBus', url: siteSearch('flixbus.pt', `${rota}${quando(p, false)}`) },
+    { id: 'aluguer', label: 'Aluguer de carro', url: google(`aluguer de carro ${p.destino}${p.checkin ? ` levantar ${pt(p.checkin)}` : ''}${p.checkout ? ` devolver ${pt(p.checkout)}` : ''}`) },
   ]
+}
+
+/** Links de reserva/consulta para um modo de transporte concreto. */
+export function modeLinks(modo: string, ambito: 'chegada' | 'local', p: LinkParams): DeepLink[] {
+  const rota = `${p.origem ?? ''} ${p.destino}`.trim()
+  const chegada = ambito === 'chegada'
+  const L = (id: string, label: string, url: string): DeepLink => ({ id, label, url })
+  const transitMaps = L('maps', 'Google Maps (transportes)', mapsDirectionsUrl(chegada ? (p.origem ?? p.destino) : p.destino, p.destino, 'transit'))
+  switch (modo) {
+    case 'aviao': return flightLinks(p)
+    case 'comboio': return chegada
+      ? [L('trainline', 'Trainline', siteSearch('thetrainline.com', `comboio ${rota}${quando(p, false)}`)), L('omio', 'Omio', siteSearch('omio.pt', `${rota}${quando(p, false)}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
+      : [transitMaps, L('trenitalia', 'Bilhetes de comboio', google(`bilhetes comboio regional ${p.destino}`))]
+    case 'autocarro': return chegada
+      ? [L('flixbus', 'FlixBus', siteSearch('flixbus.pt', `${rota}${quando(p, false)}`)), L('omio', 'Omio', siteSearch('omio.pt', `autocarro ${rota}${quando(p, false)}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
+      : [transitMaps, L('bilhetes', 'Bilhetes de autocarro', google(`bilhetes autocarro transportes públicos ${p.destino}`))]
+    case 'metro': return [transitMaps, L('bilhetes', 'Bilhetes e passes de metro', google(`bilhetes metro ${p.destino} preços`))]
+    case 'taxi': return [L('taxi', 'Táxis oficiais', google(`táxi oficial ${p.destino} app reservar`)), L('freenow', 'FREE NOW', siteSearch('free-now.com', p.destino))]
+    case 'uber': return [L('uber', 'Uber', 'https://m.uber.com/'), L('bolt', 'Bolt', siteSearch('bolt.eu', p.destino))]
+    case 'aluguer_carro': return [
+      L('rentalcars', 'Rentalcars', siteSearch('rentalcars.com', `${p.destino}${p.checkin ? ` ${pt(p.checkin)}` : ''}${p.checkout ? ` a ${pt(p.checkout)}` : ''}`)),
+      L('aluguer', 'Comparar preços', google(`aluguer de carro ${p.destino}${p.checkin ? ` levantar ${pt(p.checkin)}` : ''}${p.checkout ? ` devolver ${pt(p.checkout)}` : ''}`)),
+    ]
+    case 'caminhada': return [L('maps', 'Google Maps', mapsSearchUrl(`${p.destino} centro histórico`))]
+    default: return []
+  }
 }
 
 export function activityLinks(query: string): DeepLink[] {
