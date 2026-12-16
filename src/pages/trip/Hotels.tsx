@@ -6,7 +6,7 @@ import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
-import { bookingUrl, googleHotelsUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams } from '@/lib/deeplinks'
+import { bookingUrl, googleHotelsUrl, hotelUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams } from '@/lib/deeplinks'
 import { filterByMaxPrice, findHotel, sortHotels, type HotelSort } from '@/lib/hotelsView'
 import { hotelsDef } from '@/lib/modules/hotels'
 import type { Hotel, HotelsData } from '@/lib/schemas/hotels'
@@ -23,7 +23,7 @@ function HotelCard({ h, trip }: { h: Hotel; trip: Trip }) {
     <li className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="font-semibold">{h.nome} <span className="text-sm font-normal" aria-label={`${h.categoria} estrelas`}>{h.categoria > 0 ? '★'.repeat(h.categoria) : ''}</span></h4>
+          <h4 className="font-semibold"><a href={bookingUrl(lp)} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{h.nome}</a> <span className="text-sm font-normal" aria-label={`${h.categoria} estrelas`}>{h.categoria > 0 ? '★'.repeat(h.categoria) : ''}</span></h4>
           <p className="text-sm text-slate-500">{h.localizacao.bairro ?? h.localizacao.morada ?? '—'}</p>
         </div>
         <div className="text-right text-sm">
@@ -89,7 +89,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
         <ol role="tabpanel" className="list-decimal space-y-1 pl-5 text-sm">
           {d.rankings[rank].map((r) => {
             const h = findHotel(d.hoteis, r.nome)
-            return <li key={r.nome}><strong>{r.nome}</strong>{h && <> — <PriceTag money={h.precoMedioNoite} /></>}<br /><span className="text-slate-500">{r.motivo}</span></li>
+            return <li key={r.nome}><strong><a href={hotelUrl(r.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{r.nome}</a></strong>{h && <> — <PriceTag money={h.precoMedioNoite} /></>}<br /><span className="text-slate-500">{r.motivo}</span></li>
           })}
           {!d.rankings[rank].length && <p className="text-slate-500">Sem ranking disponível.</p>}
         </ol>

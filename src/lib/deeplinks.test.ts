@@ -74,4 +74,9 @@ describe('deeplinks', () => {
     expect(d.ticketLinks('X', 'Y', 'javascript:alert(1)')[0].id).toBe('oficial')
     expect(d.ticketLinks('X', 'Y', 'lixo')[0].id).toBe('oficial')
   })
+  it('hotelUrl aponta ao hotel com datas', () => {
+    const u = decodeURIComponent(d.hotelUrl('Hotel Scala', { destino: 'Milão', checkin: '2026-05-01', checkout: '2026-05-05' }))
+    expect(u).toContain('ss=Hotel+Scala,+Milão')
+    expect(u).toContain('checkin=2026-05-01')
+  })
 })
