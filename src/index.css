@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body { @apply bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100; }
+  input, select, textarea { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800; }
+  input[type='checkbox'] { @apply w-auto; }
+  label { @apply block text-sm font-medium; }
+}

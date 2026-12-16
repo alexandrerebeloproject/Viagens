@@ -1,0 +1,107 @@
+import Dexie, { type EntityTable } from 'dexie'
+import type { CacheEntry, ChatMessage, Settings, Trip, TravelerProfile } from './types'
+
+export const defaultProfile: TravelerProfile = {
+  tipo: 'casal',
+  adultos: 2,
+  criancas: 0,
+  idadesCriancas: [],
+  interesses: [],
+  ritmo: 'moderado',
+  mobilidadeReduzida: false,
+  nacionalidade: 'PT',
+}
+
+export const defaultSettings: Settings = {
+  id: 'main',
+  provider: 'gemini',
+  apiKey: '',
+  model: 'gemini-2.5-flash',
+  moedaPreferida: 'EUR',
+  idioma: 'pt-PT',
+  perfilPorOmissao: defaultProfile,
+  tema: 'sistema',
+}
+
+class ViagensDB extends Dexie {
+  trips!: EntityTable<Trip, 'id'>
+  settings!: EntityTable<Settings, 'id'>
+  cache!: EntityTable<CacheEntry, 'key'>
+  chats!: EntityTable<ChatMessage, 'id'>
+
+  constructor(name = 'viagens') {
+    super(name)
+    this.version(1).stores({
+      trips: 'id, destino, dataInicio, updatedAt',
+      settings: 'id',
+      cache: 'key, expiresAt',
+      chats: '++id, tripId, createdAt',
+    })
+  }
+}
+
+export const db = new ViagensDB()
+
+export const newId = () => crypto.randomUUID()
+
+export async function getSettings(): Promise<Settings> {
+  const s = await db.settings.get('main')
+  return { ...defaultSettings, ...s }
+}
+export async function saveSettings(s: Settings) {
+  await db.settings.put(s)
+}
+
+export function createTripObject(
+  input: Pick<Trip, 'origem' | 'destino' | 'perfil'> & Partial<Trip>,
+): Trip {
+  const now = new Date().toISOString()
+  return {
+    id: newId(),
+    flexivel: false,
+    moeda: 'EUR',
+    modules: {},
+    bookings: [],
+    checklist: [],
+    notes: '',
+    createdAt: now,
+    updatedAt: now,
+    ...input,
+    titulo: input.titulo?.trim() || `Viagem a ${input.destino}`,
+  }
+}
+
+export async function saveTrip(trip: Trip) {
+  await db.trips.put({ ...trip, updatedAt: new Date().toISOString() })
+}
+export async function deleteTrip(id: string) {
+  await db.transaction('rw', db.trips, db.chats, async () => {
+    await db.trips.delete(id)
+    await db.chats.where('tripId').equals(id).delete()
+  })
+}
+
+// ---- Exportar / importar (backup manual) ----
+export interface BackupFile { app: 'viagens'; version: 1; exportedAt: string; trips: Trip[] }
+
+export function exportTrips(trips: Trip[]): string {
+  const f: BackupFile = { app: 'viagens', version: 1, exportedAt: new Date().toISOString(), trips }
+  return JSON.stringify(f, null, 2)
+}
+
+/** Importa viagens de JSON. Viagens com id existente são substituídas. Devolve nº importado. */
+export async function importTrips(json: string): Promise<number> {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    throw new Error('Ficheiro inválido: não é JSON.')
+  }
+  const f = parsed as Partial<BackupFile>
+  if (f?.app !== 'viagens' || !Array.isArray(f.trips)) {
+    throw new Error('Ficheiro inválido: não é uma cópia de segurança da app Viagens.')
+  }
+  const valid = f.trips.filter((t): t is Trip => !!t && typeof t.id === 'string' && typeof t.destino === 'string')
+  await db.trips.bulkPut(valid)
+  return valid.length
+}

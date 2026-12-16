@@ -1,0 +1,44 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import path from 'node:path'
+
+// Base '/Viagens/' para GitHub Pages (override com VITE_BASE).
+const base = process.env.VITE_BASE ?? '/Viagens/'
+
+export default defineConfig({
+  base,
+  resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icon.svg'],
+      manifest: {
+        name: 'Viagens — Consultor de Viagens Pessoal',
+        short_name: 'Viagens',
+        description: 'Planeador de viagens pessoal: itinerários, hotéis, transportes e orçamento.',
+        lang: 'pt-PT',
+        start_url: base,
+        scope: base,
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0ea5e9',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallback: 'index.html' },
+    }),
+  ],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+  },
+})

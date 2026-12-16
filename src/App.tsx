@@ -1,0 +1,26 @@
+import { useEffect } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import Settings from './pages/Settings'
+import NewTrip from './pages/NewTrip'
+import TripLayout from './pages/trip/TripLayout'
+import { applyTheme, useSettings } from './store/settingsStore'
+
+export default function App() {
+  const { load, settings, loaded } = useSettings()
+  useEffect(() => { void load() }, [load])
+  useEffect(() => { applyTheme(settings.tema) }, [settings.tema])
+  if (!loaded) return <p className="p-6 text-sm">A carregar…</p>
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="nova" element={<NewTrip />} />
+        <Route path="definicoes" element={<Settings />} />
+        <Route path="viagem/:id/*" element={<TripLayout />} />
+        <Route path="*" element={<p>Página não encontrada.</p>} />
+      </Route>
+    </Routes>
+  )
+}
