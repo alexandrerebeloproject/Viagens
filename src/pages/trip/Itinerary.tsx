@@ -8,7 +8,7 @@ import { Bullets, Section } from '@/components/Section'
 import { Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
 import { Button } from '@/components/ui/Button'
-import { getYourGuideUrl, mapsDirectionsUrl, restaurantLinks } from '@/lib/deeplinks'
+import { getYourGuideUrl, mapsDirectionsUrl, monumentUrl, restaurantLinks } from '@/lib/deeplinks'
 import { updateModuleData } from '@/lib/db'
 import { buildIcs } from '@/lib/export/ics'
 import { downloadText } from '@/lib/download'
@@ -67,7 +67,7 @@ function DayView({ dia, trip }: { dia: Dia; trip: Trip }) {
             )}
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <p className="font-medium"><span className="tabular-nums">{b.hora}</span> · {b.atividade}</p>
+                <p className="font-medium"><span className="tabular-nums">{b.hora}</span> · <a href={monumentUrl(b.atividade, trip.destino, b.local.url)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{b.atividade}</a></p>
                 <p className="text-xs text-slate-500">{b.local.nome}{b.local.bairro ? ` · ${b.local.bairro}` : ''} · {b.duracaoMin} min</p>
               </div>
               <div className="flex items-center gap-2 text-sm">

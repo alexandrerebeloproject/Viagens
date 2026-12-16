@@ -79,4 +79,9 @@ describe('deeplinks', () => {
     expect(u).toContain('ss=Hotel+Scala,+Milão')
     expect(u).toContain('checkin=2026-05-01')
   })
+  it('monumentUrl usa o site oficial https ou cai para pesquisa', () => {
+    expect(d.monumentUrl('Duomo', 'Milão', 'https://www.duomomilano.it/pt/')).toBe('https://www.duomomilano.it/pt/')
+    expect(d.monumentUrl('Duomo', 'Milão', 'javascript:x')).toContain('google.com/search')
+    expect(decodeURIComponent(d.monumentUrl('Duomo', 'Milão'))).toContain('Duomo Milão site oficial')
+  })
 })

@@ -6,7 +6,7 @@ import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { ClimateChart, Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
-import { activityLinks, civitatisUrl, flightLinks, getYourGuideUrl, groundTransportLinks, hotelLinks, mapsSearchUrl, restaurantLinks, tripAdvisorUrl, tripLinkParams, viatorUrl } from '@/lib/deeplinks'
+import { activityLinks, monumentUrl, civitatisUrl, flightLinks, getYourGuideUrl, groundTransportLinks, hotelLinks, mapsSearchUrl, restaurantLinks, tripAdvisorUrl, tripLinkParams, viatorUrl } from '@/lib/deeplinks'
 import { overviewDef } from '@/lib/modules/overview'
 import type { OverviewData } from '@/lib/schemas/overview'
 import type { Trip } from '@/lib/types'
@@ -73,7 +73,7 @@ export default function Overview({ trip }: { trip: Trip }) {
                   const link = 'text-sky-600 underline'
                   return (
                     <li key={a.nome} className="text-sm">
-                      <p><strong>{a.nome}</strong> · {a.tempoVisita}{a.preco && <> · <PriceTag money={a.preco} /></>}
+                      <p><strong><a href={monumentUrl(a.nome, trip.destino, a.siteOficial)} target="_blank" rel="noopener noreferrer" title="Abrir a página oficial" className="underline decoration-dotted underline-offset-2 hover:text-sky-600">{a.nome}</a></strong> · {a.tempoVisita}{a.preco && <> · <PriceTag money={a.preco} /></>}
                         {a.reservarAntecipado && (
                           <a href={getYourGuideUrl(q)} target="_blank" rel="noopener noreferrer"
                             title="Abrir pesquisa de bilhetes no GetYourGuide"
