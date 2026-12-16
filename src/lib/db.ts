@@ -20,7 +20,7 @@ export const defaultSettings: Settings = {
   moedaPreferida: 'EUR',
   idioma: 'pt-PT',
   perfilPorOmissao: defaultProfile,
-  tema: 'sistema',
+  tema: 'escuro',
   pesquisaWeb: true,
 }
 

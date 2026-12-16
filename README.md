@@ -97,3 +97,9 @@ Na visão geral do roteiro, **Concluir plano do roteiro** junta num só plano da
 ## Novo visual
 
 Redesenho só visual (a lógica e as funcionalidades são as mesmas): paleta oceano + areia + pôr do sol, letra Fraunces (títulos) e Plus Jakarta Sans (texto), instaladas na própria app (funciona offline); capas com a foto do destino (Wikipédia, sem chave; se não houver ligação ou foto, mostra uma paisagem ilustrada); animações suaves (desligam-se com «reduzir movimento» do sistema); janelas de confirmação/aviso da própria app em vez das do browser; sons curtos e suaves ao toque, gerados no momento (botão «Sons» na barra lateral para desligar). Pedido de rede novo: `pt.wikipedia.org`/`en.wikipedia.org` (só o nome da cidade) e `upload.wikimedia.org` para as fotos.
+
+## Landing, fundo e mapa da rota
+
+- **Página inicial** (`#/`): foto de paisagem em ecrã inteiro, título grande, resumo dos teus números e barra de pesquisa (origem, destino, datas, viajantes) que abre «Nova viagem» já preenchida. A lista de viagens passou para `#/viagens`.
+- **Fundo da app**: paisagem fotográfica no topo que se dissolve no azul-noite (muda por dia; sem ligação mostra uma paisagem noturna ilustrada). O tema escuro é agora o padrão.
+- **«As minhas viagens»**: mapa escuro com um fio dourado animado da origem ao destino da viagem escolhida (num roteiro, passa por todas as cidades). O mapa é desenhado pela própria app (contornos de `world-atlas`, sem mosaicos); as coordenadas vêm do Nominatim e ficam em cache.

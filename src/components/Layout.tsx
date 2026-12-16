@@ -2,11 +2,12 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Home, Plane, Ticket, CalendarSearch, Gauge, Plus, Scale, Settings, Volume2, VolumeX } from 'lucide-react'
 import DialogHost from './DialogHost'
+import FundoApp from './FundoApp'
 import { iniciarSomDeToque, useSom } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 
 const items = [
-  { to: '/', label: 'Viagens', icon: Home, end: true },
+  { to: '/viagens', label: 'Viagens', icon: Home, end: true },
   { to: '/em-viagem', label: 'Em viagem', icon: Ticket },
   { to: '/nova', label: 'Nova viagem', icon: Plus },
   { to: '/comparar', label: 'Comparar destinos', icon: Scale },
@@ -15,7 +16,7 @@ const items = [
   { to: '/definicoes', label: 'Definições', icon: Settings },
 ]
 
-const CURTO: Record<string, string> = { '/': 'Viagens', '/em-viagem': 'Viagem', '/nova': 'Nova', '/comparar': 'Comparar', '/melhor-semana': 'Semana', '/quota': 'Quota', '/definicoes': 'Ajustes' }
+const CURTO: Record<string, string> = { '/viagens': 'Viagens', '/em-viagem': 'Viagem', '/nova': 'Nova', '/comparar': 'Comparar', '/melhor-semana': 'Semana', '/quota': 'Quota', '/definicoes': 'Ajustes' }
 
 const link = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -29,12 +30,13 @@ export default function Layout() {
   useEffect(() => iniciarSomDeToque(), [])
   return (
     <div className="min-h-screen md:flex">
+      <FundoApp />
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:shadow dark:focus:bg-slate-800">Saltar para o conteúdo</a>
       <aside className="glass sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-y-0 border-l-0 p-5 md:flex">
-        <div className="mb-8 flex items-center gap-3">
+        <NavLink to="/" aria-label="Página inicial" className="mb-8 flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sun-soft to-sun text-white shadow-lg shadow-orange-500/30"><Plane size={22} className="-rotate-12" /></span>
           <span className="font-display text-2xl font-semibold tracking-tight">Viagens</span>
-        </div>
+        </NavLink>
         <nav className="space-y-1" aria-label="Principal">
           {items.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={link}><Icon size={18} className="transition group-hover:scale-110" />{label}</NavLink>
