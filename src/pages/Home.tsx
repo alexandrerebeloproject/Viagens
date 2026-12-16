@@ -44,8 +44,8 @@ export default function Home() {
             <h1 className="anim-up text-4xl leading-tight sm:text-6xl" style={{ '--d': '.08s' } as React.CSSProperties}>As minhas viagens</h1>
             <div className="anim-up flex flex-wrap gap-2 pt-1" style={{ '--d': '.2s' } as React.CSSProperties}>
               <Link to="/nova"><Button className="!from-sun-soft !to-sun !shadow-orange-600/30"><Plus size={16} />Nova viagem</Button></Link>
-              <Button variant="secondary" className="!border-white/30 !bg-white/10 !text-white" onClick={() => fileRef.current?.click()}><Upload size={16} />Importar</Button>
-              <Button variant="secondary" className="!border-white/30 !bg-white/10 !text-white" disabled={!trips?.length} onClick={() => downloadText(exportTrips(trips ?? []), 'viagens-backup.json', 'application/json')}><Download size={16} />Exportar</Button>
+              <Button variant="secondary" className="!border-white/30 !bg-white/10 !text-white" onClick={() => fileRef.current?.click()}><Download size={16} />Importar</Button>
+              <Button variant="secondary" className="!border-white/30 !bg-white/10 !text-white" disabled={!trips?.length} onClick={() => downloadText(exportTrips(trips ?? []), 'viagens-backup.json', 'application/json')}><Upload size={16} />Exportar</Button>
             </div>
           </div>
           {sel && (
