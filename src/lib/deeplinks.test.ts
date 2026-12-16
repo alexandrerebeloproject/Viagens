@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import * as d from './deeplinks'
+
+const p = { destino: 'São Paulo, Brasil', origem: 'Lisboa', checkin: '2026-05-01', checkout: '2026-05-05', adultos: 2, criancas: 1, iataOrigem: 'LIS', iataDestino: 'GRU' }
+
+describe('deeplinks', () => {
+  it('Booking codifica acentos e leva datas e pessoas', () => {
+    const u = new URL(d.bookingUrl(p))
+    expect(u.hostname).toBe('www.booking.com')
+    expect(u.searchParams.get('ss')).toBe('São Paulo, Brasil')
+    expect(u.searchParams.get('checkin')).toBe('2026-05-01')
+    expect(u.searchParams.get('checkout')).toBe('2026-05-05')
+    expect(u.searchParams.get('group_adults')).toBe('2')
+    expect(u.searchParams.get('group_children')).toBe('1')
+  })
+  it('Booking sem datas não inclui checkin/checkout', () => {
+    const u = new URL(d.bookingUrl({ destino: 'Roma' }))
+    expect(u.searchParams.has('checkin')).toBe(false)
+    expect(u.searchParams.get('group_adults')).toBe('2')
+  })
+  it('Skyscanner usa IATA em minúsculas e datas AAMMDD', () => {
+    expect(d.skyscannerUrl(p)).toBe('https://www.skyscanner.pt/transporte/voos/lis/gru/260501/260505/?adultsv2=2&childrenv2=')
+    expect(d.toSkyscannerDate('2026-12-09')).toBe('261209')
+  })
+  it('Skyscanner sem IATA cai para a página inicial', () => {
+    expect(d.skyscannerUrl({ destino: 'Roma' })).toBe('https://www.skyscanner.pt/')
+  })
+  it('Skyscanner só ida omite data de regresso', () => {
+    expect(d.skyscannerUrl({ ...p, checkout: undefined, criancas: 0 })).toBe('https://www.skyscanner.pt/transporte/voos/lis/gru/260501/?adultsv2=2')
+  })
+  it('Google Flights e Rome2Rio', () => {
+    expect(decodeURIComponent(d.googleFlightsUrl(p))).toContain('Voos de Lisboa para São Paulo, Brasil em 2026-05-01 regresso 2026-05-05')
+    expect(d.rome2rioUrl(p)).toBe('https://www.rome2rio.com/map/Lisboa/S%C3%A3o%20Paulo%2C%20Brasil')
+    expect(d.rome2rioUrl({ destino: 'Roma' })).toBe('https://www.rome2rio.com/')
+  })
+  it('Maps (pesquisa e direções)', () => {
+    expect(d.mapsSearchUrl('Torre Eiffel & arredores')).toContain('query=Torre%20Eiffel%20%26%20arredores')
+    const u = new URL(d.mapsDirectionsUrl('A b', 'C/d'))
+    expect(u.searchParams.get('origin')).toBe('A b')
+    expect(u.searchParams.get('destination')).toBe('C/d')
+    expect(u.searchParams.get('travelmode')).toBe('transit')
+  })
+  it('atividades e restaurantes escapam o texto', () => {
+    expect(d.activityLinks('tour & vinho').map((l) => l.id)).toEqual(['gyg', 'civitatis', 'viator'])
+    expect(d.getYourGuideUrl('a b&c')).toBe('https://www.getyourguide.pt/s/?q=a%20b%26c')
+    expect(d.restaurantLinks('sushi').length).toBe(2)
+  })
+  it('conjuntos de links têm URLs https válidos', () => {
+    for (const l of [...d.hotelLinks(p), ...d.flightLinks(p), ...d.groundTransportLinks(p)]) {
+      expect(new URL(l.url).protocol).toBe('https:')
+    }
+  })
+})

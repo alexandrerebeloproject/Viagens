@@ -1,0 +1,123 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
+import { GeminiProvider, extractSources, extractText, parseSse } from './gemini'
+import { LLMError } from './errors'
+
+const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 })
+const mk = (retryDelaysMs: number[] = [0, 0]) => new GeminiProvider({ apiKey: 'k', model: 'm', retryDelaysMs })
+const reply = (text: string, chunks: { uri: string; title: string }[] = []) => ({
+  candidates: [{ content: { parts: [{ text }] }, groundingMetadata: { groundingChunks: chunks.map((web) => ({ web })) } }],
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('Gemini helpers', () => {
+  it('junta texto ignorando "thoughts" e deduplica fontes', () => {
+    const r = { candidates: [{ content: { parts: [{ text: 'a' }, { text: 'x', thought: true }, { text: 'b' }] },
+      groundingMetadata: { groundingChunks: [{ web: { uri: 'u1', title: 't1' } }, { web: { uri: 'u1', title: 't1' } }, { web: { uri: 'u2' } }] } }] }
+    expect(extractText(r)).toBe('ab')
+    expect(extractSources(r)).toEqual([{ title: 't1', url: 'u1', site: 't1' }, { title: 'u2', url: 'u2', site: 'u2' }])
+  })
+})
+
+describe('GeminiProvider', () => {
+  it('research envia googleSearch e chave no cabeçalho e devolve fontes', async () => {
+    const f = vi.fn().mockResolvedValue(ok(reply('texto', [{ uri: 'https://a', title: 'Booking' }])))
+    vi.stubGlobal('fetch', f)
+    const r = await mk().research('prompt', { system: 'sys' })
+    expect(r).toEqual({ text: 'texto', sources: [{ title: 'Booking', url: 'https://a', site: 'Booking' }] })
+    const [url, init] = f.mock.calls[0]
+    expect(url).toContain('/models/m:generateContent')
+    expect(init.headers['x-goog-api-key']).toBe('k')
+    expect(url).not.toContain('key=')
+    const body = JSON.parse(init.body)
+    expect(body.tools).toEqual([{ googleSearch: {} }])
+    expect(body.systemInstruction.parts[0].text).toBe('sys')
+  })
+
+  it('structure usa responseSchema e repara JSON', async () => {
+    const f = vi.fn().mockResolvedValue(ok(reply('```json\n{"a":1,}\n```')))
+    vi.stubGlobal('fetch', f)
+    const r = await mk().structure('t', z.object({ a: z.number() }), { system: 's' })
+    expect(r).toEqual({ a: 1 })
+    const body = JSON.parse(f.mock.calls[0][1].body)
+    expect(body.generationConfig.responseMimeType).toBe('application/json')
+    expect(body.generationConfig.responseSchema.type).toBe('object')
+    expect(body.tools).toBeUndefined()
+  })
+
+  it('structure devolve erro "invalid" com texto bruto se ilegível', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(reply('lixo'))))
+    await expect(mk().structure('t', z.object({}), { system: 's' })).rejects.toMatchObject({ kind: 'invalid', rawText: 'lixo' })
+  })
+
+  it.each([[401, 'auth'], [403, 'auth'], [404, 'model'], [429, 'quota']])('HTTP %i → %s', async (status, kind) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status })))
+    await expect(mk().research('p', { system: 's' })).rejects.toMatchObject({ kind })
+  })
+
+  it('400 com "API key not valid" → auth', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('API key not valid', { status: 400 })))
+    await expect(mk().research('p', { system: 's' })).rejects.toMatchObject({ kind: 'auth' })
+  })
+
+  it('repete em 503 e acaba por ter sucesso', async () => {
+    const f = vi.fn()
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValueOnce(ok(reply('ok')))
+    vi.stubGlobal('fetch', f)
+    expect((await mk().research('p', { system: 's' })).text).toBe('ok')
+    expect(f).toHaveBeenCalledTimes(3)
+  })
+
+  it('desiste após as tentativas em 503', async () => {
+    const f = vi.fn().mockResolvedValue(new Response('', { status: 503 }))
+    vi.stubGlobal('fetch', f)
+    await expect(mk().research('p', { system: 's' })).rejects.toMatchObject({ kind: 'overloaded' })
+    expect(f).toHaveBeenCalledTimes(3)
+  })
+
+  it('erro de rede e bloqueio de segurança', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    await expect(mk().research('p', { system: 's' })).rejects.toMatchObject({ kind: 'network' })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok({ promptFeedback: { blockReason: 'SAFETY' } })))
+    await expect(mk().research('p', { system: 's' })).rejects.toBeInstanceOf(LLMError)
+  })
+
+  it('cancelamento pelo utilizador', async () => {
+    vi.stubGlobal('fetch', (_u: string, init: RequestInit) => new Promise((_r, rej) => init.signal!.addEventListener('abort', () => rej(new Error('abort')))))
+    const ctrl = new AbortController()
+    const p = mk().research('p', { system: 's', signal: ctrl.signal })
+    ctrl.abort()
+    await expect(p).rejects.toMatchObject({ kind: 'cancelled' })
+  })
+
+  it('timeout interno', async () => {
+    vi.stubGlobal('fetch', (_u: string, init: RequestInit) => new Promise((_r, rej) => init.signal!.addEventListener('abort', () => rej(new Error('abort')))))
+    const p = new GeminiProvider({ apiKey: 'k', model: 'm', timeoutMs: 10 })
+    await expect(p.research('p', { system: 's' })).rejects.toMatchObject({ kind: 'timeout' })
+  })
+
+  it('chat em streaming junta os pedaços', async () => {
+    const sse = `data: ${JSON.stringify(reply('Olá '))}\r\n\r\ndata: ${JSON.stringify(reply('mundo'))}\n\n`
+    const enc = new TextEncoder().encode(sse)
+    const stream = new ReadableStream({ start(c) { c.enqueue(enc.slice(0, 20)); c.enqueue(enc.slice(20)); c.close() } })
+    const f = vi.fn().mockResolvedValue(new Response(stream, { status: 200 }))
+    vi.stubGlobal('fetch', f)
+    let out = ''
+    for await (const t of mk().chat([{ role: 'user', content: 'oi' }, { role: 'assistant', content: 'x' }], { system: 's', useSearch: true })) out += t
+    expect(out).toBe('Olá mundo')
+    const body = JSON.parse(f.mock.calls[0][1].body)
+    expect(body.contents.map((c: { role: string }) => c.role)).toEqual(['user', 'model'])
+    expect(body.tools).toEqual([{ googleSearch: {} }])
+    expect(f.mock.calls[0][0]).toContain('streamGenerateContent?alt=sse')
+  })
+
+  it('parseSse ignora [DONE] e fragmentos inválidos', async () => {
+    const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('data: {x\n\ndata: [DONE]\n\ndata: {"a":1}\n\n')); c.close() } })
+    const out: unknown[] = []
+    for await (const e of parseSse(stream)) out.push(e)
+    expect(out).toEqual([{ a: 1 }])
+  })
+})
