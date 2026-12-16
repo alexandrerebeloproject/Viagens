@@ -16,7 +16,7 @@ export const defaultSettings: Settings = {
   id: 'main',
   provider: 'gemini',
   apiKey: '',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-flash-latest',
   moedaPreferida: 'EUR',
   idioma: 'pt-PT',
   perfilPorOmissao: defaultProfile,
