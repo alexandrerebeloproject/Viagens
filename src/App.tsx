@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import Compare from './pages/Compare'
+import BestWeek from './pages/BestWeek'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
@@ -19,6 +20,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="nova" element={<NewTrip />} />
         <Route path="comparar" element={<Compare />} />
+        <Route path="melhor-semana" element={<BestWeek />} />
         <Route path="definicoes" element={<Settings />} />
         <Route path="viagem/:id/*" element={<TripLayout />} />
         <Route path="*" element={<p>Página não encontrada.</p>} />
