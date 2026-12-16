@@ -47,6 +47,10 @@ export default function Settings() {
           </div>
           <datalist id="models">{models.map((m) => <option key={m} value={m} />)}</datalist>
         </Field>
+        <label className="flex items-start gap-2 text-sm font-normal">
+          <input type="checkbox" className="mt-1" checked={settings.pesquisaWeb} onChange={(e) => void update({ pesquisaWeb: e.target.checked })} />
+          <span><strong>Pesquisa na web</strong> (Google Search). Dá fontes e dados recentes, mas tem uma quota gratuita própria, mais apertada. Se aparecer "limite atingido", desliga esta opção: a app usa só o conhecimento do modelo, sem fontes, e os preços podem estar desatualizados.</span>
+        </label>
         <div className="flex items-center gap-3">
           <Button type="button" disabled={testing} onClick={async () => { setTesting(true); setStatus(await testGeminiConnection(settings.apiKey, settings.model)); setTesting(false) }}>
             {testing ? 'A testar…' : 'Testar ligação'}

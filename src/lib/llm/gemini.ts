@@ -11,6 +11,8 @@ export interface GeminiOptions {
   apiKey: string
   model: string
   timeoutMs?: number
+  /** Pesquisa na web (Google Search grounding). Por omissão ligada. */
+  useSearch?: boolean
   /** Esperas entre tentativas em erros 5xx (ms). */
   retryDelaysMs?: number[]
 }
@@ -87,12 +89,14 @@ export class GeminiProvider implements LLMProvider {
   }
 
   async research(prompt: string, opts: { system: string; signal?: AbortSignal }) {
+    const search = this.o.useSearch !== false
+    const aviso = search ? '' : 'NOTA: não tens acesso à web neste pedido. Responde com o teu conhecimento, indica claramente que preços e horários podem estar desatualizados e não inventes dados que não conheças.\n\n'
     const res = await this.request(
       'generateContent',
       {
         systemInstruction: { parts: [{ text: opts.system }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        tools: [{ googleSearch: {} }],
+        contents: [{ role: 'user', parts: [{ text: aviso + prompt }] }],
+        ...(search ? { tools: [{ googleSearch: {} }] } : {}),
       },
       opts.signal,
     )

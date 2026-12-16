@@ -3,7 +3,7 @@ export type LLMErrorKind =
 
 const MESSAGES: Record<LLMErrorKind, string> = {
   auth: 'Chave de API inválida ou sem permissões. Verifica-a em Definições.',
-  quota: 'Limite gratuito atingido. Tenta mais tarde ou muda para um modelo "flash-lite" em Definições.',
+  quota: 'Limite gratuito do Google atingido. Espera 1 minuto e tenta de novo (o limite diário repõe-se de madrugada). Se persistir, desliga a pesquisa web em Definições ou experimenta outro modelo.',
   model: 'Modelo não encontrado. Em Definições, carrega a lista de modelos e escolhe um.',
   overloaded: 'O serviço da Google está sobrecarregado. Tenta de novo dentro de instantes ou muda de modelo.',
   network: 'Sem ligação ao Google. Verifica a rede ou se uma extensão está a bloquear o pedido.',
@@ -25,9 +25,21 @@ export class LLMError extends Error {
   }
 }
 
+/** Extrai o motivo legível de um erro JSON da API Google (ex.: qual a quota esgotada). */
+export function googleErrorDetail(body: string): string | undefined {
+  try {
+    const j = JSON.parse(body) as { error?: { message?: string; details?: { retryDelay?: string }[] } }
+    const msg = j.error?.message?.split('\n')[0]?.slice(0, 220)
+    const retry = j.error?.details?.find((d) => d.retryDelay)?.retryDelay
+    return [msg, retry ? `repetir em ${retry}` : ''].filter(Boolean).join(' — ') || undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function errorFromStatus(status: number, body = ''): LLMError {
   const lower = body.toLowerCase()
-  if (status === 429) return new LLMError('quota')
+  if (status === 429) return new LLMError('quota', googleErrorDetail(body))
   if (status === 404) return new LLMError('model')
   if (status === 401 || status === 403) return new LLMError('auth')
   if (status === 400 && (lower.includes('api key') || lower.includes('api_key'))) return new LLMError('auth')

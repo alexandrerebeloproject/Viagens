@@ -140,3 +140,23 @@ describe('structure: plano B para esquemas complexos', () => {
     expect(f).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('quota e pesquisa web', () => {
+  it('429 inclui o motivo devolvido pelo Google', async () => {
+    const body = JSON.stringify({ error: { message: 'Quota exceeded for metric: generate_content_free_tier_requests, limit: 0\nMais texto', details: [{ retryDelay: '39s' }] } })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status: 429 })))
+    const e = (await mk().research('p', { system: 's' }).catch((x: unknown) => x)) as LLMError
+    expect(e.kind).toBe('quota')
+    expect(e.message).toContain('generate_content_free_tier_requests, limit: 0')
+    expect(e.message).toContain('repetir em 39s')
+    expect(e.message).not.toContain('Mais texto')
+  })
+  it('com pesquisa desligada não envia a ferramenta googleSearch', async () => {
+    const f = vi.fn().mockResolvedValue(ok(reply('texto')))
+    vi.stubGlobal('fetch', f)
+    await new GeminiProvider({ apiKey: 'k', model: 'm', useSearch: false }).research('prompt', { system: 's' })
+    const body = JSON.parse(f.mock.calls[0][1].body)
+    expect(body.tools).toBeUndefined()
+    expect(body.contents[0].parts[0].text).toContain('não tens acesso à web')
+  })
+})
