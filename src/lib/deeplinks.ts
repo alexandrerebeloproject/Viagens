@@ -102,6 +102,32 @@ export function groundTransportLinks(p: LinkParams): DeepLink[] {
   ]
 }
 
+/** Links de reserva/consulta para um modo de transporte concreto. */
+export function modeLinks(modo: string, ambito: 'chegada' | 'local', p: LinkParams): DeepLink[] {
+  const rota = `${p.origem ?? ''} ${p.destino}`.trim()
+  const chegada = ambito === 'chegada'
+  const L = (id: string, label: string, url: string): DeepLink => ({ id, label, url })
+  const transitMaps = L('maps', 'Google Maps (transportes)', mapsDirectionsUrl(chegada ? (p.origem ?? p.destino) : p.destino, p.destino, 'transit'))
+  switch (modo) {
+    case 'aviao': return flightLinks(p)
+    case 'comboio': return chegada
+      ? [L('trainline', 'Trainline', siteSearch('thetrainline.com', `comboio ${rota}${quando(p, false)}`)), L('omio', 'Omio', siteSearch('omio.pt', `${rota}${quando(p, false)}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
+      : [transitMaps, L('trenitalia', 'Bilhetes de comboio', google(`bilhetes comboio regional ${p.destino}`))]
+    case 'autocarro': return chegada
+      ? [L('flixbus', 'FlixBus', siteSearch('flixbus.pt', `${rota}${quando(p, false)}`)), L('omio', 'Omio', siteSearch('omio.pt', `autocarro ${rota}${quando(p, false)}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
+      : [transitMaps, L('bilhetes', 'Bilhetes de autocarro', google(`bilhetes autocarro transportes públicos ${p.destino}`))]
+    case 'metro': return [transitMaps, L('bilhetes', 'Bilhetes e passes de metro', google(`bilhetes metro ${p.destino} preços`))]
+    case 'taxi': return [L('taxi', 'Táxis oficiais', google(`táxi oficial ${p.destino} app reservar`)), L('freenow', 'FREE NOW', siteSearch('free-now.com', p.destino))]
+    case 'uber': return [L('uber', 'Uber', 'https://m.uber.com/'), L('bolt', 'Bolt', siteSearch('bolt.eu', p.destino))]
+    case 'aluguer_carro': return [
+      L('rentalcars', 'Rentalcars', siteSearch('rentalcars.com', `${p.destino}${p.checkin ? ` ${pt(p.checkin)}` : ''}${p.checkout ? ` a ${pt(p.checkout)}` : ''}`)),
+      L('aluguer', 'Comparar preços', google(`aluguer de carro ${p.destino}${p.checkin ? ` levantar ${pt(p.checkin)}` : ''}${p.checkout ? ` devolver ${pt(p.checkout)}` : ''}`)),
+    ]
+    case 'caminhada': return [L('maps', 'Google Maps', mapsSearchUrl(`${p.destino} centro histórico`))]
+    default: return []
+  }
+}
+
 export function activityLinks(query: string): DeepLink[] {
   return [
     { id: 'gyg', label: 'GetYourGuide', url: getYourGuideUrl(query) },

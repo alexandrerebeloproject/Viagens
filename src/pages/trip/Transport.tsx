@@ -4,7 +4,7 @@ import PriceTag from '@/components/PriceTag'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
-import { flightLinks, groundTransportLinks, tripLinkParams } from '@/lib/deeplinks'
+import { flightLinks, groundTransportLinks, modeLinks, tripLinkParams } from '@/lib/deeplinks'
 import { transportDef } from '@/lib/modules/transport'
 import type { TransportData } from '@/lib/schemas/transport'
 import { MODO_LABEL, filterOpcoes, scoreGlobal } from '@/lib/transportView'
@@ -62,6 +62,7 @@ function Content({ d, trip }: { d: TransportData; trip: Trip }) {
             <p className="text-sm text-green-700">+ {o.vantagens.join('; ') || '—'}</p>
             <p className="text-sm text-red-700">− {o.desvantagens.join('; ') || '—'}</p>
             {o.dicas && <p className="text-sm text-slate-500">{o.dicas}</p>}
+            <div className="mt-2"><DeepLinkButtons links={modeLinks(o.modo, o.ambito, lp)} /></div>
           </Section>
         ))}
       </div>

@@ -55,4 +55,12 @@ describe('deeplinks', () => {
       expect(new URL(l.url).protocol).toBe('https:')
     }
   })
+  it('modeLinks devolve links para cada modo', () => {
+    const p = { destino: 'Milão', origem: 'Porto', checkin: '2026-05-01', checkout: '2026-05-05' }
+    for (const m of ['aviao', 'comboio', 'autocarro', 'metro', 'taxi', 'uber', 'aluguer_carro', 'caminhada']) {
+      expect(d.modeLinks(m, 'chegada', p).length).toBeGreaterThan(0)
+      expect(d.modeLinks(m, 'local', p).length).toBeGreaterThan(0)
+    }
+    expect(d.modeLinks('comboio', 'chegada', p)[0].url).toContain('01%2F05%2F2026')
+  })
 })
