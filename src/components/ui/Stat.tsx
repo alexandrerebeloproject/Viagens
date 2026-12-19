@@ -15,7 +15,7 @@ export function Stat({ rotulo, valor, sub, alerta, icone: Icone, tom, indice = 0
       {Icone && <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md', t)}><Icone size={20} /></span>}
       <div className="min-w-0">
         <p className="text-xs font-medium text-slate-500">{rotulo}</p>
-        <p className={cn('text-xl font-semibold leading-tight', alerta && 'text-red-600')}>{valor}</p>
+        <p className={cn('break-words text-lg font-semibold leading-tight sm:text-xl', alerta && 'text-red-600')}>{valor}</p>
         {sub && <p className="text-xs text-slate-500">{sub}</p>}
       </div>
     </div>

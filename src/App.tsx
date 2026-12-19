@@ -1,16 +1,17 @@
-import { useEffect } from 'react'
-import Compare from './pages/Compare'
-import BestWeek from './pages/BestWeek'
-import Quota from './pages/Quota'
+import { lazy, useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import EmViagem from './pages/EmViagem'
 import Layout from './components/Layout'
-import Home from './pages/Home'
 import Landing from './pages/Landing'
-import Settings from './pages/Settings'
-import NewTrip from './pages/NewTrip'
-import TripLayout from './pages/trip/TripLayout'
 import { applyTheme, useSettings } from './store/settingsStore'
+
+const Compare = lazy(() => import('./pages/Compare'))
+const BestWeek = lazy(() => import('./pages/BestWeek'))
+const Quota = lazy(() => import('./pages/Quota'))
+const EmViagem = lazy(() => import('./pages/EmViagem'))
+const Home = lazy(() => import('./pages/Home'))
+const Settings = lazy(() => import('./pages/Settings'))
+const NewTrip = lazy(() => import('./pages/NewTrip'))
+const TripLayout = lazy(() => import('./pages/trip/TripLayout'))
 
 export default function App() {
   const { load, settings, loaded } = useSettings()

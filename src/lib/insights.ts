@@ -2,7 +2,8 @@ import { mesmaCoisa, norm } from './nomes'
 import { reservadaPorEscolha } from './escolhas'
 import { total } from './budget'
 import { documentosUrgentes } from './dashboard'
-import { daysUntil } from './format'
+import { daysUntil, formatDate } from './format'
+import { eVoo } from './export/ics'
 import { MAX_DESLOCACAO_DIA_MIN, deslocacaoTotalMin, diaSobrecarregado, encontrarConflitos } from './itineraryView'
 import type { BrainData, Pagina, TipoInsight } from './schemas/brain'
 import type { BudgetData } from './schemas/budget'
@@ -64,6 +65,13 @@ export function detetarInsights(trip: Trip, agora = new Date()): Insight[] {
   const dias = daysUntil(trip.dataInicio, agora)
   const pendentes = trip.bookings.filter((b) => b.estado === 'por_reservar')
   if (pendentes.length && dias != null && dias >= 0 && dias < 14) out.push({ id: 'regra:reservas_pendentes', origem: 'regra', tipo: 'decisao', severidade: 'alta', pagina: 'geral', titulo: `${pendentes.length} reserva(s) por fazer a ${dias} dia(s) da partida`, texto: pendentes.map((p) => p.descricao).join('; '), acaoSugerida: 'Reserva já ou procura alternativas sem reserva.' })
+
+  for (const i of trip.planoFinal?.itens ?? []) {
+    const c = i.cancelarAte ? daysUntil(i.cancelarAte, agora) : undefined
+    if (c != null && c >= 0 && c <= 7) out.push({ id: `regra:cancelar:${i.id}:${i.cancelarAte}`, origem: 'regra', tipo: 'decisao', severidade: c <= 2 ? 'alta' : 'media', pagina: 'geral', titulo: `Cancelamento grátis acaba ${c === 0 ? 'hoje' : `em ${c} dia(s)`}: ${i.titulo}`, texto: `Último dia para cancelar sem custos: ${formatDate(i.cancelarAte!)}.`, acaoSugerida: 'Confirma se manténs esta reserva antes do prazo.' })
+    const v = i.data && eVoo(i.titulo, i.categoria) ? daysUntil(i.data, agora) : undefined
+    if (v != null && v >= 0 && v <= 2) out.push({ id: `regra:checkin:${i.id}:${i.data}`, origem: 'regra', tipo: 'decisao', severidade: 'media', pagina: 'geral', titulo: `Check-in online: ${i.titulo}`, texto: `O voo é ${v === 0 ? 'hoje' : `daqui a ${v} dia(s)`}. O check-in online costuma abrir 24 a 48 h antes.`, acaoSugerida: 'Faz o check-in no site da companhia e guarda o cartão de embarque em «Em viagem».' })
+  }
 
   for (const d of documentosUrgentes(trip, 30, agora)) out.push({ id: `regra:documento:${d.id}`, origem: 'regra', tipo: 'decisao', severidade: 'alta', pagina: 'concierge', titulo: `Documento por tratar: ${d.texto}`, texto: `Prazo: ${d.prazo}.`, acaoSugerida: 'Trata disto quanto antes e marca como feito na checklist.' })
   return out

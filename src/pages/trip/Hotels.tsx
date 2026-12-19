@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowDown, ArrowUp, CalendarSearch, Heart, X } from 'lucide-react'
 import PreferenciasBusca from '@/components/PreferenciasBusca'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
@@ -9,45 +11,134 @@ import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
-import { bookingUrl, googleHotelsUrl, hotelUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams } from '@/lib/deeplinks'
-import { filterByMaxPrice, findHotel, sortHotels, type HotelSort } from '@/lib/hotelsView'
+import { patchTrip } from '@/lib/db'
+import { bookingUrl, expediaUrl, googleHotelsUrl, hotelsComUrl, hotelUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams, trivagoUrl } from '@/lib/deeplinks'
+import { noitesDa, quartosDa } from '@/lib/escolhas'
+import { formatMoney } from '@/lib/format'
+import {
+  alternarGuardado, bairroDe, estaGuardado, filtrarHoteis, findHotel, juntarHistorico, nota10, precoDeTrip, precoVisto, rotuloNota,
+  sortHotels, tendencia, tipoDe, totalEstadia, type HotelFiltros, type HotelSort,
+} from '@/lib/hotelsView'
+import { midMoney } from '@/lib/money'
 import { hotelsDef } from '@/lib/modules/hotels'
+import { norm } from '@/lib/nomes'
 import type { Hotel, HotelsData } from '@/lib/schemas/hotels'
 import type { OverviewData } from '@/lib/schemas/overview'
 import type { Trip } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-const SORTS: [HotelSort, string][] = [['preco', 'Preço'], ['avaliacao', 'Avaliação'], ['qualidadePreco', 'Qualidade/preço'], ['categoria', 'Categoria']]
+const SORTS: [HotelSort, string][] = [['preco', 'Preço'], ['avaliacao', 'Avaliação'], ['qualidadePreco', 'Qualidade/preço'], ['categoria', 'Categoria'], ['distancia', 'Mais perto das atrações']]
 const RANKINGS = [['avaliacoes', 'Avaliações'], ['melhorPreco', 'Melhor preço'], ['familias', 'Famílias'], ['casais', 'Casais']] as const
+const MAX_COMPARAR = 4
 
-function HotelCard({ h, trip }: { h: Hotel; trip: Trip }) {
-  const lp = { ...tripLinkParams(trip), destino: `${h.nome}, ${trip.destino}` }
+export const idHotel = (nome: string) => `hotel-${norm(nome).replace(/ /g, '-')}`
+const vazio = (l: string[]) => !l.length || l.every((x) => /não disponível/i.test(x))
+
+function NotaBadge({ h }: { h: Hotel }) {
+  if (!h.avaliacao) return null
+  const n = nota10(h)
   return (
-    <li className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+    <span className="inline-flex items-center gap-1.5 text-sm" title={`Fonte: ${h.avaliacao.fonte}`}>
+      <span className="rounded-md rounded-bl-none bg-sky-800 px-1.5 py-0.5 text-xs font-bold text-white">{n.toFixed(1).replace('.', ',')}</span>
+      <span className="font-medium">{rotuloNota(n)}</span>
+      {h.avaliacao.numAvaliacoes ? <span className="text-xs text-slate-500 dark:text-slate-400">· {h.avaliacao.numAvaliacoes.toLocaleString('pt-PT')} avaliações</span> : null}
+    </span>
+  )
+}
+
+function PrecoVistoInput({ trip, nome }: { trip: Trip; nome: string }) {
+  const atual = precoVisto(trip, nome)
+  const [v, setV] = useState(atual != null ? String(atual) : '')
+  const guardar = (txt: string) => {
+    const n = Number(txt.replace(',', '.'))
+    void patchTrip(trip.id, (t) => {
+      const mapa = { ...(t.precosVistos ?? {}) }
+      if (!txt.trim() || !Number.isFinite(n) || n <= 0) delete mapa[nome]
+      else mapa[nome] = { valor: n, em: new Date().toISOString() }
+      return { precosVistos: mapa }
+    })
+  }
+  return (
+    <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+      Vi o preço real
+      <input type="number" min={0} inputMode="decimal" value={v} placeholder={`€/noite`} aria-label={`Preço real por noite de ${nome}`}
+        className="!w-24 !px-2 !py-1 !text-xs" onChange={(e) => setV(e.target.value)} onBlur={(e) => guardar(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
+    </label>
+  )
+}
+
+function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar }: {
+  h: Hotel; trip: Trip; ativo: boolean; onHover: (id?: string) => void; comparar: boolean; onComparar: () => void; podeComparar: boolean
+}) {
+  const lp = { ...tripLinkParams(trip), destino: `${h.nome}, ${trip.destino}` }
+  const noites = noitesDa(trip), quartos = quartosDa(trip)
+  const visto = precoVisto(trip, h.nome)
+  const porNoite = visto ?? midMoney(h.precoMedioNoite)
+  const guardado = estaGuardado(trip, h.nome)
+  const tend = tendencia(trip.historicoPrecos, h.nome)
+  const id = idHotel(h.nome)
+  return (
+    <li id={id} onMouseEnter={() => onHover(id)} onMouseLeave={() => onHover(undefined)}
+      className={cn('scroll-mt-28 rounded-xl border bg-white/60 p-4 transition dark:bg-slate-900/40', ativo ? 'border-sky-500 ring-2 ring-sky-400/50' : 'border-slate-200 dark:border-slate-700')}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h4 className="font-semibold"><a href={bookingUrl(lp)} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{h.nome}</a> <span className="text-sm font-normal" aria-label={`${h.categoria} estrelas`}>{h.categoria > 0 ? '★'.repeat(h.categoria) : ''}</span></h4>
-          <p className="text-sm text-slate-500">{h.localizacao.bairro ?? h.localizacao.morada ?? '—'}</p>
+        <div className="min-w-0">
+          <h4 className="font-semibold">
+            <a href={bookingUrl(lp)} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{h.nome}</a>{' '}
+            <span className="text-sm font-normal text-amber-600" aria-label={`${h.categoria} estrelas`}>{h.categoria > 0 ? '★'.repeat(h.categoria) : ''}</span>
+          </h4>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{[tipoDe(h), bairroDe(h) ?? h.localizacao.morada].filter(Boolean).join(' · ') || '—'}</p>
+          <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
+            {h.pequenoAlmoco && <span className="rounded-full bg-green-100 px-2 py-0.5 text-green-800 dark:bg-green-950 dark:text-green-200">Pequeno-almoço incluído</span>}
+            {h.cancelamentoGratis && <span className="rounded-full bg-green-100 px-2 py-0.5 text-green-800 dark:bg-green-950 dark:text-green-200">Cancelamento gratuito</span>}
+          </div>
         </div>
         <div className="text-right text-sm">
-          <PriceTag money={h.precoMedioNoite} /><span className="text-xs text-slate-500"> /noite</span>
-          <p>{h.avaliacao ? `${h.avaliacao.nota}/${h.avaliacao.escala} (${h.avaliacao.fonte})` : 'Sem avaliação'} · Q/P {h.relacaoQualidadePreco}/10</p>
+          <NotaBadge h={h} />
+          <p className="mt-1"><PriceTag money={h.precoMedioNoite} /><span className="text-xs text-slate-500"> /noite</span>
+            {tend != null && tend !== 0 && <span className={cn('ml-1 inline-flex items-center text-xs', tend > 0 ? 'text-red-600' : 'text-green-600')} title="Variação desde a geração anterior">
+              {tend > 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}{formatMoney(Math.abs(tend), h.precoMedioNoite.moeda)}</span>}
+          </p>
+          {porNoite != null && porNoite > 0 && (
+            <p className="text-base font-semibold" title={`${noites} noite(s) × ${quartos} quarto(s)`}>
+              {formatMoney(totalEstadia(porNoite, noites, quartos), h.precoMedioNoite.moeda)}
+              <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">total · {noites} noite(s), {quartos} quarto(s){visto != null ? ' · preço que viste' : ''}</span>
+            </p>
+          )}
+          <p className="text-xs text-slate-500 dark:text-slate-400">Qualidade/preço {h.relacaoQualidadePreco}/10</p>
         </div>
       </div>
-      <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-        <div><p className="font-medium text-green-700">Vantagens</p><Bullets items={h.vantagens} /></div>
-        <div><p className="font-medium text-red-700">Desvantagens</p><Bullets items={h.desvantagens} /></div>
-      </div>
-      <p className="mt-2 text-sm"><strong>Transportes:</strong> {h.acessoTransportes}</p>
+      {(!vazio(h.vantagens) || !vazio(h.desvantagens)) && (
+        <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+          {!vazio(h.vantagens) && <div><p className="font-medium text-green-700 dark:text-green-400">Vantagens</p><Bullets items={h.vantagens} /></div>}
+          {!vazio(h.desvantagens) && <div><p className="font-medium text-red-700 dark:text-red-400">Desvantagens</p><Bullets items={h.desvantagens} /></div>}
+        </div>
+      )}
+      {h.acessoTransportes && <p className="mt-2 text-sm"><strong>Transportes:</strong> {h.acessoTransportes}</p>}
       {h.distanciaAtracoes.length > 0 && (
         <p className="text-sm"><strong>A pé:</strong> {h.distanciaAtracoes.map((d) => `${d.atracao} (${d.minutosAPe} min, ${d.km} km)`).join(' · ')}</p>
       )}
-      <p className="text-sm"><strong>Perfil ideal:</strong> {h.perfilIdeal.join(', ') || '—'}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: h.precoMedioNoite, unidade: 'noite', link: bookingUrl(lp) }} />
+      {h.perfilIdeal.length > 0 && <p className="text-sm"><strong>Perfil ideal:</strong> {h.perfilIdeal.join(', ')}</p>}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={guardado} aria-label={guardado ? `Retirar ${h.nome} dos guardados` : `Guardar ${h.nome}`}
+          onClick={() => void patchTrip(trip.id, (t) => ({ guardados: alternarGuardado(t, h.nome) }))}
+          className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium', guardado ? 'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-200' : 'border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-200')}>
+          <Heart size={13} className={guardado ? 'fill-current' : ''} />{guardado ? 'Guardado' : 'Guardar'}
+        </button>
+        <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: visto != null ? { min: visto, max: visto, moeda: h.precoMedioNoite.moeda } : h.precoMedioNoite, unidade: 'noite', link: bookingUrl(lp) }} />
+        <label className={cn('inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-2.5 py-0.5 text-xs font-medium dark:border-slate-600', !comparar && !podeComparar && 'opacity-50')}>
+          <input type="checkbox" checked={comparar} disabled={!comparar && !podeComparar} onChange={onComparar} aria-label={`Comparar ${h.nome}`} />Comparar
+        </label>
+        <PrecoVistoInput trip={trip} nome={h.nome} />
+      </div>
+      <div className="mt-3">
+        <p className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">Ver preço em:</p>
         <DeepLinkButtons links={[
           { id: 'b', label: 'Booking.com', url: bookingUrl(lp) },
+          { id: 'tv', label: 'Trivago', url: trivagoUrl(lp) },
           { id: 'g', label: 'Google Hotéis', url: googleHotelsUrl(lp) },
+          { id: 'e', label: 'Expedia', url: expediaUrl(lp) },
+          { id: 'hc', label: 'Hotels.com', url: hotelsComUrl(lp) },
           { id: 't', label: 'TripAdvisor', url: tripAdvisorUrl(`${h.nome} ${trip.destino}`) },
           { id: 'm', label: 'Mapa', url: mapsSearchUrl(`${h.nome}, ${trip.destino}`) },
         ]} />
@@ -56,28 +147,107 @@ function HotelCard({ h, trip }: { h: Hotel; trip: Trip }) {
   )
 }
 
+function Comparacao({ hoteis, trip, onFechar, onTirar }: { hoteis: Hotel[]; trip: Trip; onFechar: () => void; onTirar: (nome: string) => void }) {
+  const precoDe = precoDeTrip(trip)
+  const linhas: [string, (h: Hotel) => ReactNode][] = [
+    ['Preço/noite', (h) => <PriceTag money={h.precoMedioNoite} />],
+    ['Total da estadia', (h) => { const p = precoDe(h); return p ? formatMoney(totalEstadia(p, noitesDa(trip), quartosDa(trip)), h.precoMedioNoite.moeda) : '—' }],
+    ['Nota', (h) => (h.avaliacao ? `${nota10(h).toFixed(1).replace('.', ',')} ${rotuloNota(nota10(h))}` : '—')],
+    ['Estrelas', (h) => (h.categoria ? '★'.repeat(h.categoria) : '—')],
+    ['Qualidade/preço', (h) => `${h.relacaoQualidadePreco}/10`],
+    ['Bairro', (h) => bairroDe(h) ?? '—'],
+    ['Pequeno-almoço', (h) => (h.pequenoAlmoco == null ? '—' : h.pequenoAlmoco ? 'Incluído' : 'Não')],
+    ['Cancelamento grátis', (h) => (h.cancelamentoGratis == null ? '—' : h.cancelamentoGratis ? 'Sim' : 'Não')],
+    ['Transportes', (h) => h.acessoTransportes || '—'],
+    ['A pé', (h) => h.distanciaAtracoes.map((d) => `${d.atracao}: ${d.minutosAPe} min`).join('; ') || '—'],
+    ['Vantagens', (h) => (vazio(h.vantagens) ? '—' : h.vantagens.join('; '))],
+    ['Desvantagens', (h) => (vazio(h.desvantagens) ? '—' : h.desvantagens.join('; '))],
+  ]
+  return (
+    <Section title={`Comparar hotéis (${hoteis.length})`}>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[36rem] text-left text-sm">
+          <thead><tr><th className="w-36" />{hoteis.map((h) => (
+            <th key={h.nome} className="p-2 align-top font-semibold">{h.nome}
+              <button type="button" aria-label={`Tirar ${h.nome} da comparação`} className="ml-1 align-middle text-slate-500" onClick={() => onTirar(h.nome)}><X size={14} /></button></th>
+          ))}</tr></thead>
+          <tbody>{linhas.map(([rot, f]) => (
+            <tr key={rot} className="border-t border-slate-200 dark:border-slate-700"><th scope="row" className="p-2 align-top text-xs font-medium text-slate-500 dark:text-slate-400">{rot}</th>
+              {hoteis.map((h) => <td key={h.nome} className="p-2 align-top">{f(h)}</td>)}</tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <button type="button" className="text-sm underline" onClick={onFechar}>Fechar comparação</button>
+    </Section>
+  )
+}
+
+const num = (s: string) => (s.trim() === '' || Number.isNaN(Number(s)) ? undefined : Number(s))
+
 function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
   const [sort, setSort] = useState<HotelSort>('qualidadePreco')
-  const [max, setMax] = useState<string>('')
+  const [min, setMin] = useState('')
+  const [max, setMax] = useState('')
+  const [estrelas, setEstrelas] = useState(0)
+  const [notaMin, setNotaMin] = useState(0)
+  const [bairro, setBairro] = useState('')
+  const [tipo, setTipo] = useState('')
+  const [pa, setPa] = useState(false)
+  const [canc, setCanc] = useState(false)
+  const [soGuardados, setSoGuardados] = useState(false)
   const [rank, setRank] = useState<(typeof RANKINGS)[number][0]>('avaliacoes')
-  const lista = useMemo(() => sortHotels(filterByMaxPrice(d.hoteis, max === '' ? undefined : Number(max)), sort), [d.hoteis, max, sort])
+  const [realce, setRealce] = useState<string>()
+  const [comparar, setComparar] = useState<string[]>([])
+  const [verComparacao, setVerComparacao] = useState(false)
+
+  const generatedAt = trip.modules.hotels?.generatedAt
+  useEffect(() => {
+    if (!generatedAt || d.hoteis.every((h) => trip.historicoPrecos?.[h.nome]?.some((x) => x.em === generatedAt) || !midMoney(h.precoMedioNoite))) return
+    void patchTrip(trip.id, (t) => ({ historicoPrecos: juntarHistorico(t.historicoPrecos, d.hoteis, generatedAt) }))
+  }, [generatedAt, d.hoteis, trip.id, trip.historicoPrecos])
+
+  const precoDe = useMemo(() => precoDeTrip(trip), [trip])
+  const filtros: HotelFiltros = { min: num(min), max: num(max), estrelas, notaMin, bairro: bairro || undefined, tipo: tipo || undefined, pequenoAlmoco: pa, cancelamentoGratis: canc }
+  const lista = useMemo(() => {
+    const base = soGuardados ? d.hoteis.filter((h) => estaGuardado(trip, h.nome)) : d.hoteis
+    return sortHotels(filtrarHoteis(base, filtros, precoDe), sort, precoDe)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.hoteis, sort, precoDe, soGuardados, trip, min, max, estrelas, notaMin, bairro, tipo, pa, canc])
+
+  const bairros = [...new Set(d.hoteis.map(bairroDe).filter((b): b is string => !!b))].sort()
+  const tipos = [...new Set(d.hoteis.map(tipoDe).filter((t): t is string => !!t))].sort()
+  const temPA = d.hoteis.some((h) => h.pequenoAlmoco != null)
+  const temCanc = d.hoteis.some((h) => h.cancelamentoGratis != null)
+  const nGuardados = d.hoteis.filter((h) => estaGuardado(trip, h.nome)).length
+  const limpar = () => { setMin(''); setMax(''); setEstrelas(0); setNotaMin(0); setBairro(''); setTipo(''); setPa(false); setCanc(false); setSoGuardados(false) }
 
   const ov = trip.modules.overview?.data as OverviewData | undefined
+  const visiveis = new Set(lista.map((h) => h.nome))
   const markers: MapMarker[] = [
-    ...d.hoteis.filter((h) => h.localizacao.lat != null && h.localizacao.lon != null)
-      .map((h) => ({ id: `h-${h.nome}`, lat: h.localizacao.lat!, lon: h.localizacao.lon!, label: h.nome, kind: 'hotel' as const, detail: `${h.precoMedioNoite.min}–${h.precoMedioNoite.max} ${h.precoMedioNoite.moeda}/noite` })),
+    ...d.hoteis.filter((h) => visiveis.has(h.nome) && h.localizacao.lat != null && h.localizacao.lon != null)
+      .map((h) => { const p = precoDe(h); return { id: idHotel(h.nome), lat: h.localizacao.lat!, lon: h.localizacao.lon!, label: h.nome, kind: 'hotel' as const, tag: p ? formatMoney(Math.round(p), h.precoMedioNoite.moeda) : '?', detail: `${h.precoMedioNoite.min}–${h.precoMedioNoite.max} ${h.precoMedioNoite.moeda}/noite` } }),
     ...(ov?.extras?.atracoes ?? []).map((a) => ({ id: `a-${a.nome}`, lat: a.lat, lon: a.lon, label: a.nome, kind: 'atracao' as const })),
   ]
   const semMapa = d.hoteis.filter((h) => h.localizacao.lat == null).length
+  const irPara = (id: string) => {
+    if (!id.startsWith('hotel-')) return
+    setRealce(id)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const alternarComparar = (nome: string) => setComparar((c) => (c.includes(nome) ? c.filter((n) => n !== nome) : c.length < MAX_COMPARAR ? [...c, nome] : c))
+  const aComparar = comparar.map((n) => d.hoteis.find((h) => h.nome === n)).filter((h): h is Hotel => !!h)
 
   return (
     <div className="space-y-4">
+      <p className="flex items-center gap-1.5 text-sm"><CalendarSearch size={16} className="text-sky-700 dark:text-sky-400" />
+        Os preços mudam muito com as datas. <Link className="font-medium text-sky-700 underline dark:text-sky-400" to={`/melhor-semana?destino=${encodeURIComponent(trip.destino)}`}>Ver se noutras datas é mais barato</Link></p>
+
       {d.bairros.length > 0 && (
         <Section title="Melhores bairros">
           <div className="grid gap-3 sm:grid-cols-2">
             {d.bairros.map((b) => (
-              <div key={b.nome} className="text-sm"><p className="font-medium">{b.nome}</p><p className="text-slate-500">{b.perfil}</p>
-                <p><span className="text-green-700">+</span> {b.pros.join('; ')}</p><p><span className="text-red-700">−</span> {b.contras.join('; ')}</p></div>
+              <div key={b.nome} className="text-sm"><p className="font-medium">{b.nome}</p><p className="text-slate-500 dark:text-slate-400">{b.perfil}</p>
+                {b.pros.length > 0 && <p><span className="text-green-700">+</span> {b.pros.join('; ')}</p>}{b.contras.length > 0 && <p><span className="text-red-700">−</span> {b.contras.join('; ')}</p>}</div>
             ))}
           </div>
         </Section>
@@ -93,29 +263,73 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
         <ol role="tabpanel" className="list-decimal space-y-1 pl-5 text-sm">
           {d.rankings[rank].map((r) => {
             const h = findHotel(d.hoteis, r.nome)
-            return <li key={r.nome}><strong><a href={hotelUrl(r.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{r.nome}</a></strong>{h && <> — <PriceTag money={h.precoMedioNoite} /> <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: h.precoMedioNoite, unidade: 'noite' }} /></>}<br /><span className="text-slate-500">{r.motivo}</span></li>
+            return <li key={r.nome}><strong><a href={hotelUrl(r.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{r.nome}</a></strong>{h && <> — <PriceTag money={h.precoMedioNoite} /> <button type="button" className="text-xs text-sky-700 underline dark:text-sky-400" onClick={() => irPara(idHotel(h.nome))}>ver detalhes</button></>}<br /><span className="text-slate-500 dark:text-slate-400">{r.motivo}</span></li>
           })}
           {!d.rankings[rank].length && <p className="text-slate-500">Sem ranking disponível.</p>}
         </ol>
       </Section>
 
-      <Section title="Mapa: hotéis e atrações">
-        <Map markers={markers} />
-        {semMapa > 0 && <p className="text-xs text-slate-500">{semMapa} hotel(éis) não foram localizados no mapa.</p>}
-      </Section>
+      {verComparacao && aComparar.length > 0 && <Comparacao hoteis={aComparar} trip={trip} onFechar={() => setVerComparacao(false)} onTirar={alternarComparar} />}
 
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm">Ordenar por
-          <select value={sort} onChange={(e) => setSort(e.target.value as HotelSort)}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        </label>
-        <label className="text-sm">Preço máximo/noite ({trip.moeda})
-          <input type="number" min={0} value={max} onChange={(e) => setMax(e.target.value)} placeholder="sem limite" />
-        </label>
-        <p className="text-sm text-slate-500" role="status">{lista.length} de {d.hoteis.length} hotéis</p>
+      <div className="grid gap-4 lg:grid-cols-[15rem_1fr]">
+        <aside aria-label="Filtros" className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white/70 p-4 text-sm backdrop-blur lg:sticky lg:top-24 dark:border-slate-700 dark:bg-slate-800/60">
+          <div className="flex items-center justify-between"><h3 className="font-semibold">Filtrar</h3><button type="button" className="text-xs underline" onClick={limpar}>Limpar</button></div>
+          <label className="block">Ordenar por
+            <select value={sort} onChange={(e) => setSort(e.target.value as HotelSort)}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          </label>
+          <fieldset><legend className="mb-1">Preço por noite ({trip.moeda})</legend>
+            <div className="flex gap-2">
+              <input type="number" min={0} value={min} onChange={(e) => setMin(e.target.value)} placeholder="mín." aria-label="Preço mínimo por noite" />
+              <input type="number" min={0} value={max} onChange={(e) => setMax(e.target.value)} placeholder="máx." aria-label="Preço máximo/noite" />
+            </div>
+          </fieldset>
+          <label className="block">Estrelas
+            <select value={estrelas} onChange={(e) => setEstrelas(Number(e.target.value))}>
+              <option value={0}>Qualquer</option>{[2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+ estrelas</option>)}
+            </select>
+          </label>
+          <label className="block">Nota mínima
+            <select value={notaMin} onChange={(e) => setNotaMin(Number(e.target.value))}>
+              <option value={0}>Qualquer</option><option value={7}>Bom: 7+</option><option value={8}>Muito bom: 8+</option><option value={9}>Excelente: 9+</option>
+            </select>
+          </label>
+          {bairros.length > 1 && <label className="block">Bairro
+            <select value={bairro} onChange={(e) => setBairro(e.target.value)}><option value="">Todos</option>{bairros.map((b) => <option key={b}>{b}</option>)}</select>
+          </label>}
+          {tipos.length > 1 && <label className="block">Tipo
+            <select value={tipo} onChange={(e) => setTipo(e.target.value)}><option value="">Todos</option>{tipos.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+          </label>}
+          {temPA && <label className="flex items-center gap-2"><input type="checkbox" checked={pa} onChange={(e) => setPa(e.target.checked)} />Pequeno-almoço incluído</label>}
+          {temCanc && <label className="flex items-center gap-2"><input type="checkbox" checked={canc} onChange={(e) => setCanc(e.target.checked)} />Cancelamento gratuito</label>}
+          <label className="flex items-center gap-2"><input type="checkbox" checked={soGuardados} onChange={(e) => setSoGuardados(e.target.checked)} />Só guardados ♡ ({nGuardados})</label>
+        </aside>
+
+        <div className="min-w-0 space-y-4">
+          <Section title="Mapa: hotéis e atrações">
+            <Map markers={markers} onSelect={irPara} realce={realce} />
+            <p className="text-xs text-slate-500 dark:text-slate-400">Toca num preço para ver o hotel na lista.{semMapa > 0 ? ` ${semMapa} hotel(éis) não foram localizados no mapa.` : ''}</p>
+          </Section>
+          <p className="text-sm text-slate-500 dark:text-slate-400" role="status">{lista.length} de {d.hoteis.length} hotéis · total para {noitesDa(trip)} noite(s) e {quartosDa(trip)} quarto(s)</p>
+          <ul className="space-y-3">{lista.map((h) => (
+            <HotelCard key={h.nome} h={h} trip={trip} ativo={realce === idHotel(h.nome)} onHover={setRealce}
+              comparar={comparar.includes(h.nome)} onComparar={() => alternarComparar(h.nome)} podeComparar={comparar.length < MAX_COMPARAR} />
+          ))}</ul>
+          {!lista.length && <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-600">Nenhum hotel cumpre estes filtros. <button type="button" className="underline" onClick={limpar}>Limpar filtros</button></p>}
+          <AdicionarEscolha trip={trip} categoria="hotel" rotulo="Adicionar um hotel meu" />
+        </div>
       </div>
-      <ul className="space-y-3">{lista.map((h) => <HotelCard key={h.nome} h={h} trip={trip} />)}</ul>
-      <AdicionarEscolha trip={trip} categoria="hotel" rotulo="Adicionar um hotel meu" />
-      <Disclaimer>Preços e avaliações são estimativas de fontes públicas e variam com as datas e a disponibilidade. Confirma no site de reservas antes de decidir.</Disclaimer>
+
+      {comparar.length > 0 && (
+        <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-300 bg-white/95 p-3 text-sm shadow-xl backdrop-blur md:bottom-4 dark:border-sky-800 dark:bg-slate-900/95">
+          <span>{comparar.length} hotel(éis) para comparar{comparar.length >= MAX_COMPARAR ? ` (máximo ${MAX_COMPARAR})` : ''}</span>
+          <span className="flex gap-2">
+            <button type="button" className="underline" onClick={() => { setComparar([]); setVerComparacao(false) }}>Limpar</button>
+            <button type="button" disabled={comparar.length < 2} className="rounded-full bg-sky-700 px-3 py-1 font-semibold text-white disabled:opacity-50"
+              onClick={() => { setVerComparacao(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Comparar lado a lado</button>
+          </span>
+        </div>
+      )}
+      <Disclaimer>Preços e avaliações são estimativas de fontes públicas e variam com as datas e a disponibilidade. O total assume 1 quarto por cada 2 adultos. Confirma no site de reservas antes de decidir.</Disclaimer>
     </div>
   )
 }
@@ -124,9 +338,9 @@ export default function Hotels({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-4">
       <PreferenciasBusca trip={trip} pagina="hoteis" />
-    <ModuleRunner trip={trip} def={hotelsDef} title="Melhores hotéis">
-      {(d) => <Content d={d} trip={trip} />}
-    </ModuleRunner>
+      <ModuleRunner trip={trip} def={hotelsDef} title="Melhores hotéis">
+        {(d) => <Content d={d} trip={trip} />}
+      </ModuleRunner>
     </div>
   )
 }

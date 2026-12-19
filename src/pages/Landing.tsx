@@ -42,7 +42,7 @@ export default function Landing() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/30" />
 
       <header className="flex items-center justify-between p-5 sm:px-10">
-        <Link to="/" className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sun-soft to-sun shadow-lg shadow-orange-500/30"><Plane size={20} className="-rotate-12" /></span><span className="font-display text-2xl font-semibold">Viagens</span></Link>
+        <Link to="/" aria-label="Rabbelo&apos;s Travel" className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sun-soft to-sun shadow-lg shadow-orange-500/30"><Plane size={20} className="-rotate-12" /></span></Link>
         <nav aria-label="Início" className="flex items-center gap-2 text-sm font-semibold">
           <button type="button" onClick={som.alternar} aria-pressed={som.ativo} aria-label={som.ativo ? 'Desligar sons' : 'Ligar sons'} className="rounded-full bg-slate-950/35 p-2.5 backdrop-blur hover:bg-slate-950/50">{som.ativo ? <Volume2 size={16} /> : <VolumeX size={16} />}</button>
           <Link to="/viagens" className="rounded-full bg-slate-950/35 px-4 py-2.5 backdrop-blur hover:bg-slate-950/50">As minhas viagens</Link>

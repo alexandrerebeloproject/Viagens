@@ -114,11 +114,37 @@ export async function deleteTrip(id: string) {
 }
 
 // ---- Exportar / importar (backup manual) ----
-export interface BackupFile { app: 'viagens'; version: 1; exportedAt: string; trips: Trip[] }
+/** Ficheiro anexado, serializado em base64 para caber no JSON. */
+export type FicheiroBackup = Omit<Ficheiro, 'blob'> & { dados: string }
+export interface BackupFile { app: 'viagens'; version: 1 | 2; exportedAt: string; trips: Trip[]; ficheiros?: FicheiroBackup[] }
 
-export function exportTrips(trips: Trip[]): string {
-  const f: BackupFile = { app: 'viagens', version: 1, exportedAt: new Date().toISOString(), trips }
+export function exportTrips(trips: Trip[], ficheiros?: FicheiroBackup[]): string {
+  const f: BackupFile = { app: 'viagens', version: ficheiros ? 2 : 1, exportedAt: new Date().toISOString(), trips, ...(ficheiros ? { ficheiros } : {}) }
   return JSON.stringify(f, null, 2)
+}
+
+const blobParaBase64 = async (b: Blob): Promise<string> => {
+  if (typeof b.arrayBuffer === 'function') {
+    const bytes = new Uint8Array(await b.arrayBuffer())
+    let bin = ''
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+    return btoa(bin)
+  }
+  return new Promise<string>((res, rej) => {
+    const r = new FileReader()
+    r.onload = () => res(String(r.result).replace(/^data:[^,]*,/, ''))
+    r.onerror = () => rej(r.error)
+    r.readAsDataURL(b)
+  })
+}
+const base64ParaBlob = (d: string, tipo: string) => new Blob([Uint8Array.from(atob(d), (c) => c.charCodeAt(0))], { type: tipo })
+
+/** Cópia de segurança completa: viagens e ficheiros anexados (bilhetes, faturas…). */
+export async function exportBackup(trips: Trip[]): Promise<string> {
+  const ids = new Set(trips.map((t) => t.id))
+  const fs = (await db.ficheiros.toArray()).filter((f) => ids.has(f.tripId))
+  const ficheiros = await Promise.all(fs.map(async ({ blob, ...resto }) => ({ ...resto, dados: await blobParaBase64(blob) })))
+  return exportTrips(trips, ficheiros)
 }
 
 /** Importa viagens de JSON. Viagens com id existente são substituídas. Devolve nº importado. */
@@ -135,5 +161,7 @@ export async function importTrips(json: string): Promise<number> {
   }
   const valid = f.trips.filter((t): t is Trip => !!t && typeof t.id === 'string' && typeof t.destino === 'string')
   await db.trips.bulkPut(valid)
+  const fs = (f.ficheiros ?? []).filter((x) => x && typeof x.id === 'string' && typeof x.dados === 'string')
+  if (fs.length) await db.ficheiros.bulkPut(fs.map(({ dados, ...resto }) => ({ ...resto, blob: base64ParaBlob(dados, resto.tipo) })))
   return valid.length
 }

@@ -34,3 +34,22 @@ describe('db', () => {
     expect((await getSettings()).apiKey).toBe('abc')
   })
 })
+
+describe('cópia de segurança com ficheiros', async () => {
+  const { exportBackup, importTrips: imp, db: d, createTripObject: mk, defaultProfile: perfil } = await import('./db')
+  it('exporta e volta a importar os ficheiros anexados', async () => {
+    const t = mk({ origem: 'Lisboa', destino: 'Roma', perfil })
+    await d.trips.put(t)
+    // o fake-indexeddb não preserva Blobs: simula a leitura que o browser faria
+    const { vi } = await import('vitest')
+    const spy = vi.spyOn(d.ficheiros, 'toArray').mockResolvedValue([{ id: 'f1', tripId: t.id, nome: 'bilhete.txt', tipo: 'text/plain', tamanho: 3, blob: new Blob(['olá'], { type: 'text/plain' }), criadoEm: '2026-01-01' }])
+    const json = await exportBackup([t])
+    spy.mockRestore()
+    expect(JSON.parse(json).ficheiros[0].dados).toBe(btoa(unescape(encodeURIComponent('olá'))))
+    expect(JSON.parse(json).ficheiros).toHaveLength(1)
+    await d.ficheiros.clear()
+    await imp(json)
+    const f = await d.ficheiros.get('f1')
+    expect(f?.nome).toBe('bilhete.txt')
+  })
+})

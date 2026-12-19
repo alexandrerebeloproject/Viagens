@@ -54,6 +54,8 @@ export interface ChecklistItem {
   prazo?: string
 }
 
+export interface Despesa { id: string; data: string; descricao: string; valor: number; moeda: string; categoria: CategoriaEscolha }
+
 export interface Contact { id: string; nome: string; telefone?: string; nota?: string }
 
 export interface Trip {
@@ -84,6 +86,14 @@ export interface Trip {
   filhaDe?: string
   /** Plano final (cópia das escolhas, só editável à mão; nunca é gerado nem substituído pela IA). */
   planoFinal?: PlanoFinal
+  /** Opções guardadas para decidir depois (♡), por nome. Não contam para o orçamento. */
+  guardados?: string[]
+  /** Preço por noite que o utilizador viu no site de reservas, por nome do hotel. */
+  precosVistos?: Record<string, { valor: number; em: string }>
+  /** Histórico das estimativas (ponto médio por noite) a cada geração dos hotéis, por nome. */
+  historicoPrecos?: Record<string, { em: string; valor: number }[]>
+  /** Despesas reais registadas durante a viagem. */
+  despesas?: Despesa[]
   /** Ids de insights que o utilizador ignorou. */
   insightsDispensados?: string[]
   notes: string
@@ -160,6 +170,8 @@ export interface ItemPlano {
   reservado: boolean
   /** Id da escolha de onde veio (evita duplicar ao atualizar o plano). */
   escolhaId?: string
+  /** AAAA-MM-DD: último dia para cancelar sem custos. */
+  cancelarAte?: string
 }
 export interface PlanoFinal { concluidoEm: string; atualizadoEm: string; itens: ItemPlano[]; notas: string }
 

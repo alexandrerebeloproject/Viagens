@@ -12,6 +12,8 @@ export interface MapMarker {
   detail?: string
   /** Se definido, mostra um pino numerado (ex.: ordem das paragens do dia). */
   number?: number
+  /** Etiqueta curta (ex.: preço «150 €») mostrada no próprio pino. */
+  tag?: string
 }
 
 export const KIND_STYLE: Record<MapMarker['kind'], { color: string; label: string }> = {
@@ -41,7 +43,15 @@ const numIcon = (n: number, color: string) =>
     html: `<div style="width:26px;height:26px;border-radius:50%;background:${color};color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font:600 13px system-ui">${n}</div>`,
   })
 
-export default function MapView({ markers, height = 380, route = false }: { markers: MapMarker[]; height?: number; route?: boolean }) {
+const tagIcon = (txt: string, color: string, ativo: boolean) =>
+  L.divIcon({
+    className: '',
+    iconSize: undefined,
+    iconAnchor: [0, 14],
+    html: `<div style="transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:999px;background:${ativo ? '#12100c' : color};color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);font:700 12px system-ui;${ativo ? 'transform:translateX(-50%) scale(1.15);' : ''}">${txt.replace(/[<>&]/g, '')}</div>`,
+  })
+
+export default function MapView({ markers, height = 380, route = false, onSelect, realce }: { markers: MapMarker[]; height?: number; route?: boolean; onSelect?: (id: string) => void; realce?: string }) {
   if (!markers.length) {
     return <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-600">Sem localizações para mostrar no mapa.</p>
   }
@@ -65,7 +75,12 @@ export default function MapView({ markers, height = 380, route = false }: { mark
           {route && markers.length > 1 && (
             <Polyline positions={markers.map((m) => [m.lat, m.lon] as [number, number])} pathOptions={{ color: '#c19a54', weight: 4, opacity: 0.8, dashArray: '6 6' }} />
           )}
-          {markers.map((m) => m.number != null ? (
+          {markers.map((m) => m.tag ? (
+            <Marker key={m.id} position={[m.lat, m.lon]} icon={tagIcon(m.tag, KIND_STYLE[m.kind].color, realce === m.id)} zIndexOffset={realce === m.id ? 1000 : 0}
+              title={m.label} eventHandlers={onSelect ? { click: () => onSelect(m.id) } : undefined}>
+              {!onSelect && <Popup><strong>{m.label}</strong>{m.detail && <><br />{m.detail}</>}</Popup>}
+            </Marker>
+          ) : m.number != null ? (
             <Marker key={m.id} position={[m.lat, m.lon]} icon={numIcon(m.number, KIND_STYLE[m.kind].color)}>
               <Popup><strong>{m.number}. {m.label}</strong>{m.detail && <><br />{m.detail}</>}</Popup>
             </Marker>

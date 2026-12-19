@@ -3,11 +3,20 @@ import { Button } from './ui/Button'
 import { Field } from './ui/Field'
 import type { TravelerProfile, Trip } from '@/lib/types'
 import { daysBetween } from '@/lib/format'
+import { Link } from 'react-router-dom'
+import CidadeInput from './CidadeInput'
 
 export type TripFormValues = Pick<
   Trip,
   'titulo' | 'origem' | 'destino' | 'dataInicio' | 'dataFim' | 'flexivel' | 'orcamentoTotal' | 'moeda' | 'perfil'
 >
+
+const NACIONALIDADES: [string, string][] = [
+  ['PT', 'Portugal'], ['BR', 'Brasil'], ['AO', 'Angola'], ['MZ', 'Moçambique'], ['CV', 'Cabo Verde'], ['ES', 'Espanha'], ['FR', 'França'],
+  ['DE', 'Alemanha'], ['IT', 'Itália'], ['GB', 'Reino Unido'], ['IE', 'Irlanda'], ['NL', 'Países Baixos'], ['BE', 'Bélgica'], ['LU', 'Luxemburgo'],
+  ['CH', 'Suíça'], ['AT', 'Áustria'], ['PL', 'Polónia'], ['RO', 'Roménia'], ['UA', 'Ucrânia'], ['US', 'Estados Unidos'], ['CA', 'Canadá'],
+  ['MX', 'México'], ['AR', 'Argentina'], ['CN', 'China'], ['IN', 'Índia'], ['JP', 'Japão'], ['AU', 'Austrália'], ['ZA', 'África do Sul'],
+]
 
 const INTERESSES = ['Cultura', 'Gastronomia', 'Natureza', 'Aventura', 'História', 'Vida noturna', 'Compras', 'Bem-estar', 'Praia']
 
@@ -41,8 +50,8 @@ export default function TripForm({
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        {!multi && <Field label="Destino *"><input value={v.destino} onChange={(e) => set('destino', e.target.value)} placeholder="Roma, Itália" /></Field>}
-        <Field label="Origem *"><input value={v.origem} onChange={(e) => set('origem', e.target.value)} placeholder="Lisboa" /></Field>
+        {!multi && <Field label="Destino *"><CidadeInput value={v.destino} onChange={(x) => set('destino', x)} placeholder="Roma, Itália" /></Field>}
+        <Field label="Origem *"><CidadeInput value={v.origem} onChange={(x) => set('origem', x)} placeholder="Lisboa" /></Field>
         <Field label="Título (opcional)"><input value={v.titulo} onChange={(e) => set('titulo', e.target.value)} /></Field>
         <Field label="Orçamento total (opcional)">
           <div className="flex gap-2">
@@ -57,6 +66,7 @@ export default function TripForm({
       </div>
       {multi?.node}
       <label className="flex items-center gap-2"><input type="checkbox" checked={v.flexivel} onChange={(e) => set('flexivel', e.target.checked)} /> Datas flexíveis</label>
+      {v.flexivel && <p className="text-sm text-slate-600 dark:text-slate-300">Ainda a escolher as datas? <Link className="font-medium text-sky-700 underline dark:text-sky-400" to={`/melhor-semana${v.destino.trim() ? `?destino=${encodeURIComponent(v.destino.trim())}` : ''}`}>Descobre a semana mais barata</Link> para este destino.</p>}
 
       <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
         <legend className="px-1 text-sm font-semibold">Perfil do viajante</legend>
@@ -73,7 +83,12 @@ export default function TripForm({
           </Field>
           <Field label="Adultos"><input type="number" min={1} value={v.perfil.adultos} onChange={(e) => setPerfil({ adultos: Math.max(1, Number(e.target.value) || 1) })} /></Field>
           <Field label="Crianças"><input type="number" min={0} value={v.perfil.criancas} onChange={(e) => setPerfil({ criancas: Math.max(0, Number(e.target.value) || 0) })} /></Field>
-          <Field label="Nacionalidade (código)" hint="Para requisitos de documentação, ex.: PT"><input value={v.perfil.nacionalidade} maxLength={2} onChange={(e) => setPerfil({ nacionalidade: e.target.value.toUpperCase() })} /></Field>
+          <Field label="Nacionalidade" hint="Para os requisitos de documentação e vistos">
+            <select value={v.perfil.nacionalidade} onChange={(e) => setPerfil({ nacionalidade: e.target.value })}>
+              {!NACIONALIDADES.some(([c]) => c === v.perfil.nacionalidade) && <option value={v.perfil.nacionalidade}>{v.perfil.nacionalidade}</option>}
+              {NACIONALIDADES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+            </select>
+          </Field>
           <Field label="Dieta / restrições"><input value={v.perfil.dieta ?? ''} onChange={(e) => setPerfil({ dieta: e.target.value || undefined })} placeholder="vegetariano, sem glúten…" /></Field>
         </div>
         <div>

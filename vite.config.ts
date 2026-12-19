@@ -18,8 +18,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Viagens — Consultor de Viagens Pessoal',
-        short_name: 'Viagens',
+        name: "Rabbelo's Travel — Consultor de Viagens Pessoal",
+        short_name: "Rabbelo's",
         description: 'Planeador de viagens pessoal: itinerários, hotéis, transportes e orçamento.',
         lang: 'pt-PT',
         start_url: base,
@@ -33,7 +33,14 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallback: 'index.html' },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,jpg}'],
+        // Bibliotecas pesadas só de exportação (Excel/PDF/ZIP) não entram na instalação inicial:
+        // ficam em cache na primeira vez que forem usadas.
+        globIgnores: ['**/exceljs*.js', '**/jspdf*.js', '**/html2canvas*.js', '**/jszip*.js', '**/purify*.js', '**/index.es-*.js'],
+        runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.includes('/assets/') && url.pathname.endsWith('.js'), handler: 'CacheFirst', options: { cacheName: 'modulos-exportacao', expiration: { maxEntries: 40 } } }],
+        navigateFallback: 'index.html',
+      },
     }),
   ],
   test: {

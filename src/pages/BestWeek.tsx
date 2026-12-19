@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Loader2, RefreshCw, Sparkles, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -21,7 +21,8 @@ const SEM_EXPIRAR = 8.64e15 - 1
 export default function BestWeek() {
   const nav = useNavigate()
   const { settings } = useSettings()
-  const [destino, setDestino] = useState('')
+  const [params] = useSearchParams()
+  const [destino, setDestino] = useState(params.get('destino') ?? '')
   const [origem, setOrigem] = useState('')
   const [janelaInicio, setJanelaInicio] = useState('')
   const [janelaFim, setJanelaFim] = useState('')
@@ -41,10 +42,11 @@ export default function BestWeek() {
       const r = e?.value as BestWeekResult | undefined
       if (!r) return
       const i = r.input
+      if (params.get('destino') && params.get('destino') !== i.destino) return
       setResult(r); setDestino(i.destino); setOrigem(i.origem); setJanelaInicio(i.janelaInicio); setJanelaFim(i.janelaFim)
       setDias(i.dias); setPasso(i.passo); setPessoas(i.pessoas); setTipo(i.perfil)
     })
-  }, [])
+  }, [params])
 
   const noKey = !settings.apiKey.trim()
   const valido = !!janelaInicio && !!janelaFim && janelaFim >= janelaInicio && dias >= 1 && diasEntre(janelaInicio, janelaFim) + 1 >= dias

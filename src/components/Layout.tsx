@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Home, Plane, Ticket, CalendarSearch, Gauge, Plus, Scale, Settings, Volume2, VolumeX } from 'lucide-react'
 import DialogHost from './DialogHost'
@@ -7,7 +7,7 @@ import { iniciarSomDeToque, useSom } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 
 const items = [
-  { to: '/viagens', label: 'Viagens', icon: Home, end: true },
+  { to: '/viagens', label: 'As minhas viagens', icon: Home, end: true },
   { to: '/em-viagem', label: 'Em viagem', icon: Ticket },
   { to: '/nova', label: 'Nova viagem', icon: Plus },
   { to: '/comparar', label: 'Comparar destinos', icon: Scale },
@@ -35,7 +35,7 @@ export default function Layout() {
       <aside className="glass sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-y-0 border-l-0 p-5 md:flex">
         <NavLink to="/" aria-label="Página inicial" className="mb-8 flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sun-soft to-sun text-white shadow-lg shadow-orange-500/30"><Plane size={22} className="-rotate-12" /></span>
-          <span className="font-display text-2xl font-semibold tracking-tight">Viagens</span>
+          <span className="font-display text-xl font-semibold leading-tight tracking-tight">Rabbelo&apos;s Travel</span>
         </NavLink>
         <nav className="space-y-1" aria-label="Principal">
           {items.map(({ to, label, icon: Icon, end }) => (
@@ -47,7 +47,7 @@ export default function Layout() {
         </button>
       </aside>
       <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 p-4 pb-28 md:p-8 md:pb-10">
-        <div key={pathname.split('/').slice(0, 3).join('/')} className="page-enter mx-auto max-w-6xl"><Outlet /></div>
+        <div key={pathname.split('/').slice(0, 3).join('/')} className="page-enter mx-auto max-w-6xl"><Suspense fallback={<div role="status" aria-label="A carregar" className="space-y-3"><div className="skeleton h-40 rounded-3xl" /><div className="skeleton h-10 w-2/3 rounded-full" /></div>}><Outlet /></Suspense></div>
       </main>
       <nav
         aria-label="Principal"

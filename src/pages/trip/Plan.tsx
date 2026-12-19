@@ -40,7 +40,7 @@ export default function Plan({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-semibold">Plano de viagem</h2>
+        <h2 className="text-xl font-semibold">Guia offline</h2>
         <p className="text-sm text-slate-500">{trip.origem} → {trip.destino}{faltam != null && faltam > 0 ? ` · faltam ${faltam} dias` : ''} · disponível sem ligação à internet (só os mapas precisam de rede para mostrar o fundo).</p>
       </div>
       <div role="tablist" aria-label="Dia" className="flex flex-wrap gap-2">

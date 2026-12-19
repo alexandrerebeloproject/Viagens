@@ -1,5 +1,5 @@
 import type { ItineraryData } from '../schemas/itinerary'
-import type { Booking } from '../types'
+import type { Booking, Trip } from '../types'
 import { dataDoDia, parseHora } from '../itineraryView'
 
 /** Escapa texto segundo a RFC 5545. */
@@ -80,6 +80,41 @@ export function buildIcs({ tripId, titulo, dataInicio, itinerario, reservas = []
       `DESCRIPTION:${escapeIcs(desc)}`,
       'END:VEVENT',
     )
+  }
+  lines.push('END:VCALENDAR')
+  return lines.map(foldLine).join('\r\n') + '\r\n'
+}
+
+/** É um voo? (para o lembrete de check-in online). */
+export const eVoo = (titulo: string, categoria: string) => categoria === 'transporte' && /\b(voo|avião|aviao|flight|ryanair|easyjet|tap|vueling|iberia|lufthansa|wizz)\b/i.test(titulo)
+
+/** Calendário do plano final com alarmes: cada item com data, o check-in online dos voos (24 h antes) e o último dia para cancelar sem custos. */
+export function buildIcsPlano(trip: Trip, agora = new Date()): string {
+  const stamp = agora.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Viagens//Plano//PT', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${escapeIcs(trip.titulo)}`]
+  const alarme = (trigger: string, texto: string) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:${trigger}`, `DESCRIPTION:${escapeIcs(texto)}`, 'END:VALARM']
+  for (const i of trip.planoFinal?.itens ?? []) {
+    if (i.data && /^\d{4}-\d{2}-\d{2}$/.test(i.data)) {
+      const ini = i.hora ? parseHora(i.hora) : undefined
+      const voo = eVoo(i.titulo, i.categoria)
+      lines.push(
+        'BEGIN:VEVENT', `UID:${trip.id}-p${i.id}@viagens`, `DTSTAMP:${stamp}`,
+        ...(ini === undefined ? [`DTSTART;VALUE=DATE:${i.data.replace(/-/g, '')}`] : [`DTSTART:${ymdhms(i.data, ini)}`, `DTEND:${ymdhms(i.data, Math.min(ini + 60, 24 * 60 - 1))}`]),
+        `SUMMARY:${escapeIcs(i.titulo)}`,
+        ...(i.local ? [`LOCATION:${escapeIcs(i.local)}`] : []),
+        `DESCRIPTION:${escapeIcs([i.referencia && `Reserva: ${i.referencia}`, i.link, i.notas].filter(Boolean).join('\n'))}`,
+        ...(voo ? alarme('-PT24H', `Check-in online: ${i.titulo}`) : alarme('-PT2H', i.titulo)),
+        'END:VEVENT',
+      )
+    }
+    if (i.cancelarAte && /^\d{4}-\d{2}-\d{2}$/.test(i.cancelarAte)) {
+      lines.push(
+        'BEGIN:VEVENT', `UID:${trip.id}-c${i.id}@viagens`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${i.cancelarAte.replace(/-/g, '')}`,
+        `SUMMARY:${escapeIcs(`Último dia para cancelar sem custos: ${i.titulo}`)}`,
+        ...alarme('-P1D', `Amanhã termina o cancelamento gratuito de ${i.titulo}`),
+        'END:VEVENT',
+      )
+    }
   }
   lines.push('END:VCALENDAR')
   return lines.map(foldLine).join('\r\n') + '\r\n'

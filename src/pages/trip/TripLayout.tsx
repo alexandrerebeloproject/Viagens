@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { confirmar } from '@/lib/dialogs'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bed, Brain as BrainIcon, CalendarDays, Compass, FileText, Heart, LayoutDashboard, Loader2, Map as MapIcon, Pencil, PiggyBank, Plane, Sparkles, Trash2, Train, Wand2 } from 'lucide-react'
+import { Bed, Brain as BrainIcon, CalendarDays, Compass, FileText, Heart, LayoutDashboard, Loader2, Map as MapIcon, MoreHorizontal, Pencil, PiggyBank, Plane, Sparkles, Trash2, Train, Wand2 } from 'lucide-react'
 import DestinoFoto from '@/components/DestinoFoto'
 import { db, deleteTrip, saveTrip } from '@/lib/db'
 import { Button } from '@/components/ui/Button'
@@ -36,12 +37,90 @@ import { cn } from '@/lib/utils'
 const TABS = [
   ['', 'Resumo'], ['planeador', 'Planeador'], ['itinerario', 'Itinerário'], ['hoteis', 'Hotéis'],
   ['transportes', 'Transportes'], ['orcamento', 'Orçamento'], ['experiencias', 'Experiências'], ['escolhas', 'Minhas escolhas'],
-  ['cerebro', 'Segundo cérebro'], ['dashboard', 'Dashboard'], ['concierge', 'Plano total'], ['plano', 'Plano de viagem'],
+  ['cerebro', 'Segundo cérebro'], ['dashboard', 'Dashboard'], ['concierge', 'Plano total'], ['plano', 'Guia offline'],
 ] as const
+
+/** Separadores agrupados por fase da viagem (menos ruído do que 12 separadores soltos). */
+const GRUPOS: [string, string[]][] = [
+  ['Planear', ['', 'planeador', 'itinerario']],
+  ['Reservar', ['hoteis', 'transportes', 'experiencias']],
+  ['Dinheiro', ['orcamento', 'escolhas']],
+  ['Análise', ['cerebro', 'dashboard']],
+  ['Levar', ['concierge', 'plano']],
+]
+
+/** Menu «⋯» com ações raras ou perigosas (apagar), para não ficarem ao lado de «Editar». */
+function MaisOpcoes({ onApagar, rotulo }: { onApagar: () => void; rotulo: string }) {
+  const [pos, setPos] = useState<{ top: number; right: number }>()
+  const aberto = !!pos
+  const setAberto = (v: boolean | ((a: boolean) => boolean)) => {
+    const abrir = typeof v === 'function' ? v(aberto) : v
+    const r = ref.current?.getBoundingClientRect()
+    setPos(abrir && r ? { top: r.bottom + 8, right: window.innerWidth - r.right } : undefined)
+  }
+  const ref = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!aberto) return
+    const fechar = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node)) setPos(undefined) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPos(undefined) }
+    const rolar = () => setPos(undefined)
+    document.addEventListener('mousedown', fechar); document.addEventListener('keydown', esc); window.addEventListener('scroll', rolar)
+    return () => { document.removeEventListener('mousedown', fechar); document.removeEventListener('keydown', esc); window.removeEventListener('scroll', rolar) }
+  }, [aberto])
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" aria-label="Mais opções" aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}
+        className="inline-flex items-center rounded-full border border-white/40 bg-white/20 p-2.5 text-white backdrop-blur transition hover:bg-white/30 active:scale-95">
+        <MoreHorizontal size={18} />
+      </button>
+      {pos && createPortal(
+        <div ref={menuRef} role="menu" style={{ top: pos.top, right: pos.right }} className="anim-pop fixed z-50 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 text-sm text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <button type="button" role="menuitem" onClick={() => { setAberto(false); onApagar() }}
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50">
+            <Trash2 size={16} />{rotulo}
+          </button>
+        </div>, document.body,
+      )}
+    </div>
+  )
+}
 
 const ICONE_ABA: Record<string, typeof Compass> = {
   '': Compass, planeador: MapIcon, itinerario: CalendarDays, hoteis: Bed, transportes: Train, orcamento: PiggyBank, experiencias: Sparkles,
   escolhas: Heart, cerebro: BrainIcon, dashboard: LayoutDashboard, concierge: Wand2, plano: FileText, ligacoes: Plane,
+}
+
+function TabLink({ tripId, path, label, aGerar }: { tripId: string; path: string; label: string; aGerar: string[] }) {
+  const Icone = ICONE_ABA[path] ?? Compass
+  return (
+    <NavLink end={path === ''} to={`/viagem/${tripId}/${path}`}
+      className={({ isActive }) => cn('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition duration-200', isActive ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-700/30' : 'text-slate-600 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-slate-800')}>
+      {aGerar.some((k) => ROTA_MODULO[k as keyof typeof ROTA_MODULO] === path) ? <Loader2 size={15} className="animate-spin" aria-label="a gerar" /> : <Icone size={15} aria-hidden="true" />}{label}
+    </NavLink>
+  )
+}
+
+/** Barra de separadores: agrupada por fase; no telemóvel desliza na horizontal (com esbatido nas pontas) e centra o separador ativo. */
+function ModulosNav({ tripId, tabs, rota, aGerar }: { tripId: string; tabs: readonly (readonly [string, string])[]; rota: string; aGerar: string[] }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>('a[aria-current="page"]')
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+  }, [rota])
+  const label = (p: string) => tabs.find(([k]) => k === p)?.[1]
+  const agrupados = tabs.length > 4
+  return (
+    <nav ref={ref} aria-label="Módulos da viagem"
+      className="glass sticky top-2 z-20 -mx-1 flex items-center gap-1 overflow-x-auto rounded-full p-1.5 shadow-lg shadow-slate-900/5 [mask-image:linear-gradient(90deg,transparent,#000_1.25rem,#000_calc(100%-1.25rem),transparent)] [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:rounded-3xl lg:[mask-image:none]">
+      {agrupados ? GRUPOS.map(([g, paths], i) => (
+        <div key={g} role="group" aria-label={g} className={cn('flex shrink-0 items-center gap-1', i > 0 && 'border-l border-slate-300/70 pl-1 dark:border-slate-600/70')}>
+          <span aria-hidden="true" className="hidden px-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 xl:inline">{g}</span>
+          {paths.filter(label).map((p) => <TabLink key={p} tripId={tripId} path={p} label={label(p)!} aGerar={aGerar} />)}
+        </div>
+      )) : tabs.map(([p, l]) => <TabLink key={p} tripId={tripId} path={p} label={l} aGerar={aGerar} />)}
+    </nav>
+  )
 }
 
 export default function TripLayout() {
@@ -75,7 +154,7 @@ export default function TripLayout() {
               {!eRoteiro && <GerarTudoButton trip={trip} />}
               {!eRoteiro && <ConflictBell trip={trip} />}
               {!eCidade && <Button variant="secondary" aria-label={editing ? 'Fechar' : 'Editar'} className="!border-white/40 !bg-white/20 !text-white" onClick={() => setEditing((e) => !e)}><Pencil size={16} /><span className="hidden sm:inline">{editing ? 'Fechar' : 'Editar'}</span></Button>}
-              {!eCidade && <Button variant="danger" aria-label="Apagar" onClick={async () => { if (await confirmar(eRoteiro ? `Apagar o roteiro "${trip.titulo}" e TODAS as suas cidades? Esta ação não pode ser desfeita.` : `Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { if (eRoteiro) await apagarRoteiro(trip); else await deleteTrip(trip.id); nav('/viagens') } }}><Trash2 size={16} /><span className="hidden sm:inline">Apagar</span></Button>}
+              {!eCidade && <MaisOpcoes rotulo={eRoteiro ? 'Apagar roteiro' : 'Apagar viagem'} onApagar={async () => { if (await confirmar(eRoteiro ? `Apagar o roteiro "${trip.titulo}" e TODAS as suas cidades? Esta ação não pode ser desfeita.` : `Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { if (eRoteiro) await apagarRoteiro(trip); else await deleteTrip(trip.id); nav('/viagens') } }} />}
             </div>
           </div>
         </div>
@@ -100,17 +179,7 @@ export default function TripLayout() {
         </Card>
       )}
 
-      <nav aria-label="Módulos da viagem" className="glass sticky top-2 z-20 -mx-1 flex flex-wrap gap-1 rounded-3xl p-1.5 shadow-lg shadow-slate-900/5">
-        {tabs.map(([path, label]) => {
-          const Icone = ICONE_ABA[path] ?? Compass
-          return (
-            <NavLink key={path} end={path === ''} to={`/viagem/${trip.id}/${path}`}
-              className={({ isActive }) => cn('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition duration-200', isActive ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-700/30' : 'text-slate-600 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-slate-800')}>
-              {aGerar.some((k) => ROTA_MODULO[k] === path) ? <Loader2 size={15} className="animate-spin" aria-label="a gerar" /> : <Icone size={15} aria-hidden="true" />}{label}
-            </NavLink>
-          )
-        })}
-      </nav>
+      <ModulosNav tripId={trip.id} tabs={tabs} rota={rota} aGerar={aGerar} />
 
       <GenerationBar trip={trip} />
 

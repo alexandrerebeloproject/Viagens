@@ -17,8 +17,8 @@ export const PASSOS: { key: ModuleKey; label: string; def: ModuleDef<never, unkn
   { key: 'experiences', label: 'Experiências', def: experiencesDef as never },
   { key: 'itinerary', label: 'Itinerário', def: itineraryDef as never },
   { key: 'budget', label: 'Orçamento', def: budgetDef as never },
-  { key: 'concierge', label: 'Concierge', def: conciergeDef as never },
-  { key: 'brain', label: 'Insights', def: brainDef as never },
+  { key: 'concierge', label: 'Plano total', def: conciergeDef as never },
+  { key: 'brain', label: 'Segundo cérebro', def: brainDef as never },
 ]
 
 export type EstadoPasso = 'pendente' | 'a_correr' | 'feito' | 'ja_existia' | 'erro'
