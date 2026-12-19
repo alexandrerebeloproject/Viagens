@@ -18,10 +18,11 @@ import { noitesDa, quartosDa } from '@/lib/escolhas'
 import { formatMoney } from '@/lib/format'
 import {
   alternarGuardado, bairroDe, estaGuardado, filtrarHoteis, findHotel, juntarHistorico, nota10, precoDeTrip, precoVisto, rotuloNota,
-  sortHotels, tendencia, tipoDe, totalEstadia, type HotelFiltros, type HotelSort,
+  sortHotels, tendencia, PERTO_OPCOES, tipoDe, totalEstadia, type HotelFiltros, type HotelSort,
 } from '@/lib/hotelsView'
 import { midMoney } from '@/lib/money'
 import { hotelsDef } from '@/lib/modules/hotels'
+import { preferenciasDe } from '@/lib/preferencias'
 import { norm } from '@/lib/nomes'
 import type { Hotel, HotelsData } from '@/lib/schemas/hotels'
 import type { OverviewData } from '@/lib/schemas/overview'
@@ -183,17 +184,20 @@ function Comparacao({ hoteis, trip, onFechar, onTirar }: { hoteis: Hotel[]; trip
   )
 }
 
-interface Pesquisa { sort: HotelSort; min: string; max: string; estrelas: number; notaMin: number; bairro: string; tipo: string; pa: boolean; canc: boolean; soGuardados: boolean }
-const PESQUISA_VAZIA: Pesquisa = { sort: 'qualidadePreco', min: '', max: '', estrelas: 0, notaMin: 0, bairro: '', tipo: '', pa: false, canc: false, soGuardados: false }
+interface Pesquisa { sort: HotelSort; min: string; max: string; estrelas: number; notaMin: number; bairro: string; tipo: string; pa: boolean; canc: boolean; soGuardados: boolean; perto: string[] }
+const PESQUISA_VAZIA: Pesquisa = { sort: 'qualidadePreco', min: '', max: '', estrelas: 0, notaMin: 0, bairro: '', tipo: '', pa: false, canc: false, soGuardados: false, perto: [] }
+
+/** Preferências de localização já guardadas (as que a IA usou na geração), para começarem marcadas. */
+const pertoGuardado = (trip: Trip) => preferenciasDe(trip, 'hoteis').escolhas.filter((e) => (PERTO_OPCOES as readonly string[]).includes(e))
 
 const num = (s: string) => (s.trim() === '' || Number.isNaN(Number(s)) ? undefined : Number(s))
 
 function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
   // Os filtros editam um rascunho; só «Aplicar pesquisa» atualiza o mapa e a lista (juntos).
-  const [rascunho, setRascunho] = useState<Pesquisa>(PESQUISA_VAZIA)
-  const [aplicada, setAplicada] = useState<Pesquisa>(PESQUISA_VAZIA)
+  const [rascunho, setRascunho] = useState<Pesquisa>(() => ({ ...PESQUISA_VAZIA, perto: pertoGuardado(trip) }))
+  const [aplicada, setAplicada] = useState<Pesquisa>(() => ({ ...PESQUISA_VAZIA, perto: pertoGuardado(trip) }))
   const set = <K extends keyof Pesquisa>(k: K, v: Pesquisa[K]) => setRascunho((r) => ({ ...r, [k]: v }))
-  const { sort, min, max, estrelas, notaMin, bairro, tipo, pa, canc, soGuardados } = rascunho
+  const { sort, min, max, estrelas, notaMin, bairro, tipo, pa, canc, soGuardados, perto } = rascunho
   const porAplicar = JSON.stringify(rascunho) !== JSON.stringify(aplicada)
   const [rank, setRank] = useState<(typeof RANKINGS)[number][0]>('avaliacoes')
   const [realce, setRealce] = useState<string>()
@@ -210,7 +214,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
   const precoDe = useMemo(() => precoDeTrip(trip), [trip])
   const lista = useMemo(() => {
     const a = aplicada
-    const filtros: HotelFiltros = { min: num(a.min), max: num(a.max), estrelas: a.estrelas, notaMin: a.notaMin, bairro: a.bairro || undefined, tipo: a.tipo || undefined, pequenoAlmoco: a.pa, cancelamentoGratis: a.canc }
+    const filtros: HotelFiltros = { min: num(a.min), max: num(a.max), estrelas: a.estrelas, notaMin: a.notaMin, bairro: a.bairro || undefined, tipo: a.tipo || undefined, pequenoAlmoco: a.pa, cancelamentoGratis: a.canc, perto: a.perto }
     const base = a.soGuardados ? d.hoteis.filter((h) => estaGuardado(trip, h.nome)) : d.hoteis
     return sortHotels(filtrarHoteis(base, filtros, precoDe), a.sort, precoDe)
   }, [d.hoteis, precoDe, trip, aplicada])
@@ -228,6 +232,14 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
   const temCanc = d.hoteis.some((h) => h.cancelamentoGratis != null)
   const nGuardados = d.hoteis.filter((h) => estaGuardado(trip, h.nome)).length
   const limpar = () => { setRascunho(PESQUISA_VAZIA); setAplicada(PESQUISA_VAZIA) }
+  const guardadas = pertoGuardado(trip)
+  const mesmasPrefs = guardadas.length === aplicada.perto.length && aplicada.perto.every((x) => guardadas.includes(x))
+  /** Guarda a localização como preferência de pesquisa (a IA passa a procurar só hotéis que a cumprem ao regenerar). */
+  const guardarPrefs = () => void patchTrip(trip.id, (t) => {
+    const atual = preferenciasDe(t, 'hoteis')
+    const outras = atual.escolhas.filter((e) => !(PERTO_OPCOES as readonly string[]).includes(e))
+    return { preferenciasBusca: { ...t.preferenciasBusca, hoteis: { ...atual, escolhas: [...outras, ...aplicada.perto] } } }
+  })
 
   const ov = trip.modules.overview?.data as OverviewData | undefined
   const visiveis = new Set(lista.map((h) => h.nome))
@@ -302,9 +314,19 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
               <option value={0}>Qualquer</option><option value={7}>Bom: 7+</option><option value={8}>Muito bom: 8+</option><option value={9}>Excelente: 9+</option>
             </select>
           </label>
-          {bairros.length > 1 && <label className="block">Localização
-            <select value={bairro} onChange={(e) => set('bairro', e.target.value)}><option value="">Todos</option>{bairros.map((b) => <option key={b}>{b}</option>)}</select>
-          </label>}
+          <fieldset><legend className="mb-1">Localização</legend>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Localização">
+              {PERTO_OPCOES.map((o) => {
+                const on = perto.includes(o)
+                return <button key={o} type="button" aria-pressed={on} onClick={() => set('perto', on ? perto.filter((x) => x !== o) : [...perto, o])}
+                  className={cn('rounded-full border px-2.5 py-1 text-xs', on ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-300 dark:border-slate-600')}>{o.replace(/^Perto d[oa] /, '').replace(/^\w/, (c) => c.toUpperCase())}</button>
+              })}
+            </div>
+            {bairros.length > 1 && <select className="mt-2" aria-label="Bairro" value={bairro} onChange={(e) => set('bairro', e.target.value)}><option value="">Todos os bairros</option>{bairros.map((b) => <option key={b}>{b}</option>)}</select>}
+            {aplicada.perto.length > 0 && !mesmasPrefs && (
+              <button type="button" className="mt-2 text-left text-xs text-sky-700 underline dark:text-sky-400" onClick={guardarPrefs}>Pedir à IA hotéis assim na próxima geração</button>
+            )}
+          </fieldset>
           {tipos.length > 1 && <label className="block">Tipo
             <select value={tipo} onChange={(e) => set('tipo', e.target.value)}><option value="">Todos</option>{tipos.map((t) => <option key={t} value={t}>{t}</option>)}</select>
           </label>}
@@ -348,10 +370,12 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
 export default function Hotels({ trip }: { trip: Trip }) {
   return (
     <div className="space-y-4">
-      <PreferenciasBusca trip={trip} pagina="hoteis" />
+      {/* Antes da primeira geração as preferências ficam aqui; depois passam para o painel «Filtrar». */}
+      {!trip.modules.hotels && <PreferenciasBusca trip={trip} pagina="hoteis" />}
       <ModuleRunner trip={trip} def={hotelsDef} title="Melhores hotéis">
         {(d) => <Content d={d} trip={trip} />}
       </ModuleRunner>
+      {trip.modules.hotels && <PreferenciasBusca trip={trip} pagina="hoteis" />}
     </div>
   )
 }
