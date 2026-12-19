@@ -44,22 +44,24 @@ export function hotelUrl(nome: string, p: LinkParams): string {
 }
 
 /** Trivago não tem parâmetros públicos estáveis: pesquisa no próprio site através do Google. */
+/** Trivago não tem um link público estável com datas: pesquisa o hotel/destino com «trivago» no Google
+ *  (sem datas, que fazem a pesquisa não encontrar nada); as datas escolhem-se depois no Trivago. */
 export function trivagoUrl(p: LinkParams): string {
-  return siteSearch('trivago.pt', `${p.destino}${quando(p)}`)
+  return google(`${p.destino} trivago`)
 }
 
 export function expediaUrl(p: LinkParams): string {
   const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: '1' })
   if (p.checkin) q.set('startDate', p.checkin)
   if (p.checkout) q.set('endDate', p.checkout)
-  return `https://www.expedia.pt/Hotel-Search?${q}`
+  return `https://www.expedia.com/Hotel-Search?${q}`
 }
 
 export function hotelsComUrl(p: LinkParams): string {
   const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: '1' })
   if (p.checkin) q.set('startDate', p.checkin)
   if (p.checkout) q.set('endDate', p.checkout)
-  return `https://pt.hotels.com/Hotel-Search?${q}`
+  return `https://www.hotels.com/Hotel-Search?${q}`
 }
 
 export function googleHotelsUrl(p: LinkParams): string {
@@ -105,15 +107,13 @@ export const theForkUrl = (q: string) => `https://www.thefork.pt/search?queryTex
 
 /** YYYY-MM-DD → DD/MM/AAAA, para pesquisas em texto. */
 const pt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
-const quando = (p: LinkParams, comVolta = true) =>
-  p.checkin ? ` ${pt(p.checkin)}${comVolta && p.checkout ? ` a ${pt(p.checkout)}` : ''}` : ''
 
 export function hotelLinks(p: LinkParams): DeepLink[] {
   return [
     { id: 'booking', label: 'Booking.com', url: bookingUrl(p) },
     { id: 'trivago', label: 'Trivago', url: trivagoUrl(p) },
     { id: 'google-hotels', label: 'Google Hotéis', url: googleHotelsUrl(p) },
-    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}${quando(p)}`) },
+    { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}`) },
   ]
 }
 
@@ -128,9 +128,9 @@ export function groundTransportLinks(p: LinkParams): DeepLink[] {
   const rota = `${p.origem ?? ''} ${p.destino}`.trim()
   return [
     { id: 'rome2rio', label: 'Rome2Rio', url: rome2rioUrl(p) },
-    { id: 'trainline', label: 'Trainline', url: siteSearch('thetrainline.com', `comboio ${rota}${quando(p, false)}`) },
-    { id: 'omio', label: 'Omio', url: siteSearch('omio.pt', `${rota}${quando(p, false)}`) },
-    { id: 'flixbus', label: 'FlixBus', url: siteSearch('flixbus.pt', `${rota}${quando(p, false)}`) },
+    { id: 'trainline', label: 'Trainline', url: siteSearch('thetrainline.com', `comboio ${rota}`) },
+    { id: 'omio', label: 'Omio', url: siteSearch('omio.pt', `${rota}`) },
+    { id: 'flixbus', label: 'FlixBus', url: siteSearch('flixbus.pt', `${rota}`) },
     { id: 'aluguer', label: 'Aluguer de carro', url: google(`aluguer de carro ${p.destino}${p.checkin ? ` levantar ${pt(p.checkin)}` : ''}${p.checkout ? ` devolver ${pt(p.checkout)}` : ''}`) },
   ]
 }
@@ -144,16 +144,16 @@ export function modeLinks(modo: string, ambito: 'chegada' | 'local', p: LinkPara
   switch (modo) {
     case 'aviao': return flightLinks(p)
     case 'comboio': return chegada
-      ? [L('trainline', 'Trainline', siteSearch('thetrainline.com', `comboio ${rota}${quando(p, false)}`)), L('omio', 'Omio', siteSearch('omio.pt', `${rota}${quando(p, false)}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
+      ? [L('trainline', 'Trainline', siteSearch('thetrainline.com', `comboio ${rota}`)), L('omio', 'Omio', siteSearch('omio.pt', `${rota}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
       : [transitMaps, L('trenitalia', 'Bilhetes de comboio', google(`bilhetes comboio regional ${p.destino}`))]
     case 'autocarro': return chegada
-      ? [L('flixbus', 'FlixBus', siteSearch('flixbus.pt', `${rota}${quando(p, false)}`)), L('omio', 'Omio', siteSearch('omio.pt', `autocarro ${rota}${quando(p, false)}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
+      ? [L('flixbus', 'FlixBus', siteSearch('flixbus.pt', `${rota}`)), L('omio', 'Omio', siteSearch('omio.pt', `autocarro ${rota}`)), L('rome2rio', 'Rome2Rio', rome2rioUrl(p))]
       : [transitMaps, L('bilhetes', 'Bilhetes de autocarro', google(`bilhetes autocarro transportes públicos ${p.destino}`))]
     case 'metro': return [transitMaps, L('bilhetes', 'Bilhetes e passes de metro', google(`bilhetes metro ${p.destino} preços`))]
     case 'taxi': return [L('taxi', 'Táxis oficiais', google(`táxi oficial ${p.destino} app reservar`)), L('freenow', 'FREE NOW', siteSearch('free-now.com', p.destino))]
     case 'uber': return [L('uber', 'Uber', 'https://m.uber.com/'), L('bolt', 'Bolt', siteSearch('bolt.eu', p.destino))]
     case 'aluguer_carro': return [
-      L('rentalcars', 'Rentalcars', siteSearch('rentalcars.com', `${p.destino}${p.checkin ? ` ${pt(p.checkin)}` : ''}${p.checkout ? ` a ${pt(p.checkout)}` : ''}`)),
+      L('rentalcars', 'Rentalcars', siteSearch('rentalcars.com', `aluguer de carro ${p.destino}`)),
       L('aluguer', 'Comparar preços', google(`aluguer de carro ${p.destino}${p.checkin ? ` levantar ${pt(p.checkin)}` : ''}${p.checkout ? ` devolver ${pt(p.checkout)}` : ''}`)),
     ]
     case 'caminhada': return [L('maps', 'Google Maps', mapsSearchUrl(`${p.destino} centro histórico`))]

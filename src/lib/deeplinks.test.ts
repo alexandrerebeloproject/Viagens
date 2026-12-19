@@ -61,7 +61,18 @@ describe('deeplinks', () => {
       expect(d.modeLinks(m, 'chegada', p).length).toBeGreaterThan(0)
       expect(d.modeLinks(m, 'local', p).length).toBeGreaterThan(0)
     }
-    expect(d.modeLinks('comboio', 'chegada', p)[0].url).toContain('01%2F05%2F2026')
+    // sem datas no texto da pesquisa: o Google não encontra nada quando as datas vão na pesquisa
+    expect(d.modeLinks('comboio', 'chegada', p)[0].url).not.toContain('2026')
+    expect(d.modeLinks('comboio', 'chegada', p)[0].url).toContain('thetrainline.com')
+  })
+  it('Expedia, Hotels.com e Trivago usam moradas que existem', () => {
+    const lp = { destino: 'Six Senses Douro Valley, Lamego', checkin: '2026-12-27', checkout: '2026-12-28', adultos: 2 }
+    expect(d.expediaUrl(lp)).toMatch(/^https:\/\/www\.expedia\.com\/Hotel-Search\?/)
+    expect(d.expediaUrl(lp)).toContain('startDate=2026-12-27')
+    expect(d.hotelsComUrl(lp)).toMatch(/^https:\/\/www\.hotels\.com\/Hotel-Search\?/)
+    expect(d.trivagoUrl(lp)).not.toContain('site%3A')
+    expect(d.trivagoUrl(lp)).not.toContain('2026')
+    expect(d.trivagoUrl(lp)).toContain('trivago')
   })
   it('ticketLinks inclui nome e destino', () => {
     const l = d.ticketLinks('MilanoCard', 'Milão')
