@@ -14,15 +14,16 @@ export default function SugestoesBagagem({ trip }: { trip: Trip }) {
   const ov = trip.modules.overview?.data as OverviewData | undefined
   const dest = ov?.extras?.destino
   const [previsao, setPrevisao] = useState<TempoResumo>()
+  const lat = dest?.lat, lon = dest?.lon
   useEffect(() => {
-    if (!dest || !trip.dataInicio) return
+    if (lat == null || lon == null || !trip.dataInicio) return
     let vivo = true
-    getForecast(dest.lat, dest.lon, trip.dataInicio, trip.dataFim).then((d) => {
+    getForecast(lat, lon, trip.dataInicio, trip.dataFim).then((d) => {
       if (!vivo || !d.length) return
       setPrevisao({ tMin: Math.min(...d.map((x) => x.tMin)), tMax: Math.max(...d.map((x) => x.tMax)), diasChuva: d.filter((x) => x.chuvaMm >= 2).length, fonte: 'previsao' })
     }).catch(() => undefined)
     return () => { vivo = false }
-  }, [dest?.lat, dest?.lon, trip.dataInicio, trip.dataFim])
+  }, [lat, lon, trip.dataInicio, trip.dataFim])
   const mes = trip.dataInicio ? Number(trip.dataInicio.slice(5, 7)) : undefined
   const clima = mes ? ov?.extras?.clima?.find((c) => c.mes === mes) : undefined
   const tempo: TempoResumo | undefined = previsao ?? (clima ? { tMin: clima.tMin, tMax: clima.tMax, diasChuva: clima.diasChuva, fonte: 'clima' } : undefined)
