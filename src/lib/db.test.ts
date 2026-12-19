@@ -53,3 +53,21 @@ describe('cópia de segurança com ficheiros', async () => {
     expect(f?.nome).toBe('bilhete.txt')
   })
 })
+
+describe('base de dados: capas retiradas', () => {
+  it('abre uma base de dados que ainda tem a tabela de capas e apaga-a', async () => {
+    const { default: Dexie } = await import('dexie')
+    const nome = 'viagens-capas-' + Math.random()
+    const antiga = new Dexie(nome)
+    antiga.version(1).stores({ trips: 'id, destino, dataInicio, updatedAt', settings: 'id', cache: 'key, expiresAt', chats: '++id, tripId, createdAt' })
+    antiga.version(2).stores({ ficheiros: 'id, tripId, itemId' })
+    antiga.version(3).stores({ capas: 'tripId' })
+    await antiga.open(); antiga.close()
+    const { ViagensDB } = await import('./db')
+    const nova = new ViagensDB(nome)
+    await nova.open()
+    expect(nova.tables.map((t) => t.name)).not.toContain('capas')
+    expect(nova.tables.map((t) => t.name)).toContain('trips')
+    nova.close()
+  })
+})

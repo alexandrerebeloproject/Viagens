@@ -25,7 +25,7 @@ export const defaultSettings: Settings = {
   pesquisaWeb: true,
 }
 
-class ViagensDB extends Dexie {
+export class ViagensDB extends Dexie {
   trips!: EntityTable<Trip, 'id'>
   settings!: EntityTable<Settings, 'id'>
   cache!: EntityTable<CacheEntry, 'key'>
@@ -41,6 +41,8 @@ class ViagensDB extends Dexie {
       chats: '++id, tripId, createdAt',
     })
     this.version(2).stores({ ficheiros: 'id, tripId, itemId' })
+    // As capas criadas com IA foram retiradas: apaga a tabela (e as imagens) de quem já a tinha.
+    this.version(4).stores({ capas: null })
   }
 }
 
