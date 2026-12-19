@@ -29,7 +29,16 @@ export function bookingUrl(p: LinkParams): string {
   return `https://www.booking.com/searchresults.pt-pt.html?${q}`
 }
 
-/** Link direto para um hotel concreto no Booking, com as datas e hóspedes da viagem. */
+/**
+ * Página de um hotel concreto: pesquisa no Google Hotéis pelo nome exato, cidade e datas.
+ * O Google reconhece o nome e abre a ficha desse hotel (preços de vários sites); se o hotel não existir, a pesquisa mostra-o logo.
+ */
+export function hotelPaginaUrl(nome: string, p: LinkParams): string {
+  const datas = p.checkin && p.checkout ? ` ${p.checkin} a ${p.checkout}` : ''
+  return `https://www.google.com/travel/search?q=${e(`${nome}, ${p.destino}${datas}`)}`
+}
+
+/** Pesquisa de um hotel concreto no Booking, com as datas e hóspedes da viagem. */
 export function hotelUrl(nome: string, p: LinkParams): string {
   return bookingUrl({ ...p, destino: `${nome}, ${p.destino}` })
 }
