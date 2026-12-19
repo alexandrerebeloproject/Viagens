@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PageHeader } from '@/components/PageHeader'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -18,7 +19,7 @@ function Barra({ usado, limite, rotulo }: { usado: number; limite: number; rotul
     <div className="space-y-1">
       <div className="flex justify-between text-sm"><span>{rotulo}</span><span className="font-medium">{fmt(usado)} / {fmt(limite)}</span></div>
       <div role="progressbar" aria-label={rotulo} aria-valuemin={0} aria-valuemax={limite} aria-valuenow={usado} className="h-2.5 overflow-hidden rounded bg-slate-200 dark:bg-slate-700">
-        <div className={cn('h-full rounded', pct >= 90 ? 'bg-red-600' : pct >= 70 ? 'bg-amber-500' : 'bg-sky-600')} style={{ width: `${pct}%` }} />
+        <div className={cn('h-full rounded', pct >= 90 ? 'bg-red-600' : pct >= 70 ? 'bg-amber-500' : 'bg-gradient-to-r from-gold-deep to-gold')} style={{ width: `${pct}%` }} />
       </div>
     </div>
   )
@@ -55,7 +56,7 @@ export default function Quota() {
   if (settings.provider !== 'gemini') {
     return (
       <div className="max-w-2xl space-y-3">
-        <h1 className="text-2xl font-bold">Quota do Gemini</h1>
+        <PageHeader sobretitulo="Utilização" titulo="Quota do Gemini" />
         <Card><p className="text-sm">Estás a usar o fornecedor <strong>Anthropic</strong>, que é pago por utilização e não tem esta quota gratuita. Muda para o Gemini em <Link className="underline" to="/definicoes">Definições</Link> para a acompanhar.</p></Card>
       </div>
     )
@@ -63,8 +64,8 @@ export default function Quota() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-bold">Quota do Gemini</h1>
-      <p role="note" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+      <PageHeader sobretitulo="Utilização" titulo="Quota do Gemini" />
+      <p role="note" className="vidro rounded-2xl border-gold/40 p-4 text-sm text-amber-900 dark:text-gold-soft">
         A Google <strong>não permite consultar a quota restante</strong>. Estes números são a <strong>contagem do que esta app pediu neste dispositivo</strong> (o dia conta no fuso do Pacífico e repõe-se à meia-noite de lá). Se usares a mesma chave noutro sítio, não é contado aqui. Os limites são editáveis abaixo: confirma os da tua conta no{' '}
         <a className="inline-flex items-center gap-1 underline" href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">AI Studio<ExternalLink size={12} aria-hidden="true" /></a>.
       </p>

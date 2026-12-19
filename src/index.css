@@ -13,10 +13,15 @@
   --color-sky-400: #c19a54; --color-sky-500: #a8803a; --color-sky-600: #8c6a2e; --color-sky-700: #735526;
   --color-sky-800: #5d4522; --color-sky-900: #4a371d; --color-sky-950: #2a1f10;
 
-  /* neutros: creme / areia (claro) e castanho-café (escuro) */
+    /* neutros: creme / areia (claro) e azul-noite (escuro, como uma cidade iluminada à noite) */
   --color-slate-50: #fbf7ef; --color-slate-100: #f5eee0; --color-slate-200: #eadfca; --color-slate-300: #d9cbae;
-  --color-slate-400: #a79b86; --color-slate-500: #6b6150; --color-slate-600: #594f41; --color-slate-700: #3d3529;
-  --color-slate-800: #2a241b; --color-slate-900: #1c1812; --color-slate-950: #12100c;
+  --color-slate-400: #a39c90; --color-slate-500: #676170; --color-slate-600: #4d4b5c; --color-slate-700: #2c3346;
+  --color-slate-800: #1b2233; --color-slate-900: #111827; --color-slate-950: #0a0f1a;
+
+  /* ouro das janelas iluminadas: botões principais e realces */
+  --color-gold: #e2b86b;
+  --color-gold-soft: #f3d9a4;
+  --color-gold-deep: #b8873a;
 
   --color-sun: #d9743c;
   --color-sun-soft: #eca56a;
@@ -40,7 +45,8 @@
   h1, h2 { font-family: var(--font-display); letter-spacing: -0.01em; }
   h1 { font-weight: 600; }
   h2 { font-weight: 600; }
-  input, select, textarea { @apply w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm transition focus:border-sky-500 dark:border-slate-600 dark:bg-slate-800; }
+  input, select, textarea { @apply w-full rounded-xl border border-slate-300 bg-white/80 px-3 py-2 text-sm backdrop-blur transition focus:border-gold dark:border-white/15 dark:bg-slate-950/40 dark:[color-scheme:dark]; }
+  select option { @apply dark:bg-slate-900; }
   input[type='checkbox'], input[type='radio'] { @apply w-auto accent-sky-600; }
   .leaflet-control-layers label { @apply flex items-center gap-1.5 text-xs font-normal text-slate-900; }
   .leaflet-control-layers input[type='radio'] { @apply m-0 p-0; }
@@ -61,13 +67,22 @@
   .page-enter > * > *:nth-child(n+7) { animation-delay: .30s; }
   .anim-up { animation: fade-up .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
   .anim-pop { animation: pop .25s cubic-bezier(.2,.9,.3,1.2) both; }
-  .glass { @apply border border-white/50 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/70; }
+  .glass { @apply border border-white/50 bg-white/70 backdrop-blur-xl dark:border-white/12 dark:bg-slate-900/55; }
+  /* painel de vidro flutuante (estilo «guia de cidade»): fino rebordo claro, desfoque forte e sombra funda */
+  .vidro { @apply border border-white/60 bg-white/65 shadow-[0_20px_50px_-24px_rgba(10,15,26,.45)] backdrop-blur-2xl dark:border-white/12 dark:bg-slate-900/45 dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,.8)]; }
+  .vidro-escuro { @apply border border-white/15 bg-slate-950/40 text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,.8)] backdrop-blur-xl; }
+  /* pequeno título em versaletes com traço, como «CURATED CITY GUIDE ——» */
+  .sobretitulo { @apply flex items-center gap-3 font-sans text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-deep dark:text-gold; }
+  .sobretitulo::after { content: ''; @apply h-px w-10 bg-current opacity-60; }
+  .btn-ouro { @apply border border-gold-soft/60 bg-gradient-to-b from-[#c99a4e] to-[#8f6427] text-white shadow-[0_10px_30px_-10px_rgba(201,154,78,.7),inset_0_1px_0_rgba(255,255,255,.35)] hover:brightness-110; }
   .skeleton { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent) 0 0 / 200% 100%, var(--color-slate-200); animation: shimmer 1.6s linear infinite; }
   .dark .skeleton { background-color: var(--color-slate-700); }
-  /* Texto secundário legível no tema escuro (o slate-500 tem pouco contraste sobre o castanho-café). */
-  .dark .text-slate-500 { color: #b8ad98; }
-  .dark .text-slate-400 { color: #c9bfab; }
 }
+
+/* Texto secundário legível no tema escuro (o slate-500 tem pouco contraste sobre o azul-noite).
+   Fora das camadas de propósito, para ganhar às classes utilitárias. */
+.dark .text-slate-500 { color: #aeaaa3; }
+.dark .text-slate-400 { color: #c8c3b8; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }

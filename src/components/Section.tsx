@@ -3,8 +3,8 @@ import { Card } from './ui/Card'
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className="space-y-2 border-l-4 border-l-sky-400">
-      <h3 className="font-semibold text-sky-800 dark:text-sky-200">{title}</h3>
+    <Card className="space-y-3">
+      <h3 className="flex items-center gap-2.5 font-display text-lg font-semibold text-slate-900 dark:text-white"><span aria-hidden="true" className="h-4 w-1 rounded-full bg-gradient-to-b from-gold-soft to-gold-deep" />{title}</h3>
       {children}
     </Card>
   )

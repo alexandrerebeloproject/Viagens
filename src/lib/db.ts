@@ -20,7 +20,8 @@ export const defaultSettings: Settings = {
   moedaPreferida: 'EUR',
   idioma: 'pt-PT',
   perfilPorOmissao: defaultProfile,
-  tema: 'claro',
+  tema: 'escuro',
+  layoutNoite: true,
   pesquisaWeb: true,
 }
 
@@ -49,6 +50,12 @@ export const newId = () => crypto.randomUUID()
 
 export async function getSettings(): Promise<Settings> {
   const s = await db.settings.get('main')
+  // Novo visual (noite, vidro e dourado): quem já tinha definições guardadas passa uma vez para o tema escuro.
+  if (s && !s.layoutNoite) {
+    const migradas: Settings = { ...defaultSettings, ...s, tema: 'escuro', layoutNoite: true }
+    await db.settings.put(migradas)
+    return migradas
+  }
   return { ...defaultSettings, ...s }
 }
 export async function saveSettings(s: Settings) {

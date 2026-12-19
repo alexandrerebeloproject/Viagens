@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { PageHeader } from '@/components/PageHeader'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Loader2, RefreshCw, Sparkles, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -92,9 +93,8 @@ export default function BestWeek() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Melhor semana</h1>
-      <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-300">Indica o período em que podes viajar e quantos dias queres ficar: a app estima o custo total (voos, hotel e restantes) de cada data de partida possível e mostra as 3 mais baratas. São <strong>estimativas</strong>: confirma os preços reais com as ligações de cada opção.</p>
-      <form onSubmit={(e) => void submit(e)} className="max-w-3xl space-y-4">
+      <PageHeader sobretitulo="Poupar" titulo="Melhor semana">Indica o período em que podes viajar e quantos dias queres ficar: a app estima o custo total (voos, hotel e restantes) de cada data de partida possível e mostra as 3 mais baratas. São <strong>estimativas</strong>: confirma os preços reais com as ligações de cada opção.</PageHeader>
+      <form onSubmit={(e) => void submit(e)} className="vidro max-w-3xl space-y-4 rounded-3xl p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Destino *"><input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Roma, Itália" /></Field>
           <Field label="Origem *"><input value={origem} onChange={(e) => setOrigem(e.target.value)} placeholder="Porto" /></Field>
@@ -169,7 +169,7 @@ export default function BestWeek() {
                   {ranking.map((o, i) => (
                     <tr key={o.inicio} className={i < 3 ? 'font-medium' : ''}>
                       <td className="p-2">{formatDate(o.inicio)}</td><td className="p-2">{formatDate(o.fim)}</td><td className="p-2">{formatMoney(o.total, moeda)}</td>
-                      <td className="p-2"><div className="h-3 rounded bg-sky-600" style={{ width: `${Math.max(4, (o.total / maxTotal) * 100)}%`, opacity: i < 3 ? 1 : 0.45 }} aria-hidden="true" /></td>
+                      <td className="p-2"><div className="h-3 rounded bg-gradient-to-r from-gold-deep to-gold" style={{ width: `${Math.max(4, (o.total / maxTotal) * 100)}%`, opacity: i < 3 ? 1 : 0.45 }} aria-hidden="true" /></td>
                     </tr>
                   ))}
                 </tbody>

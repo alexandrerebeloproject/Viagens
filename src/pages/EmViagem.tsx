@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PageHeader } from '@/components/PageHeader'
 import { confirmar } from '@/lib/dialogs'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -82,7 +83,8 @@ export function PlanoFinalView({ trip }: { trip: Trip }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold">{trip.titulo}</h1>
+          <p className="sobretitulo mb-2">Plano final</p>
+          <h1 className="text-4xl font-medium leading-tight text-slate-900 dark:text-white">{trip.titulo}</h1>
           <p className="text-sm text-slate-500">{trip.origem} → {trip.destino}{trip.dataInicio ? ` · ${formatDate(trip.dataInicio)}` : ''}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</p>
           <p className="text-xs text-slate-500">Plano concluído em {formatDate(p.concluidoEm)}. Só se edita à mão: nada aqui é gerado nem substituído pela IA.</p>
         </div>
@@ -138,12 +140,11 @@ export default function EmViagem() {
   const com = trips.filter((t) => t.planoFinal && !(t.filhaDe && paisComPlano.has(t.filhaDe)))
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Em viagem</h1>
-      <p className="text-sm text-slate-600 dark:text-slate-300">Os teus planos finais com bilhetes, faturas e reservas, tudo num só sítio. Para criar um, abre uma viagem → «Minhas escolhas» → «Concluir plano».</p>
+      <PageHeader sobretitulo="Na estrada" titulo="Em viagem">Os teus planos finais com bilhetes, faturas e reservas, tudo num só sítio. Para criar um, abre uma viagem → «Minhas escolhas» → «Concluir plano».</PageHeader>
       {com.length === 0 ? <Card><p className="text-sm">Ainda não concluíste nenhum plano.</p></Card> : (
         <ul className="space-y-2">{com.map((t) => (
-          <li key={t.id}><Link to={`/em-viagem/${t.id}`} className="block rounded-xl border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
-            <p className="font-semibold">{t.titulo}</p><p className="text-sm text-slate-500">{t.destino} · {t.planoFinal!.itens.length} item(ns){t.dataInicio ? ` · ${formatDate(t.dataInicio)}` : ''}</p></Link></li>
+          <li key={t.id}><Link to={`/em-viagem/${t.id}`} className="vidro block rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-gold/60">
+            <p className="font-display text-lg font-semibold">{t.titulo}</p><p className="text-sm text-slate-500">{t.destino} · {t.planoFinal!.itens.length} item(ns){t.dataInicio ? ` · ${formatDate(t.dataInicio)}` : ''}</p></Link></li>
         ))}</ul>
       )}
     </div>

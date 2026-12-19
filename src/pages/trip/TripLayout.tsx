@@ -71,11 +71,11 @@ function MaisOpcoes({ onApagar, rotulo }: { onApagar: () => void; rotulo: string
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-label="Mais opções" aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}
-        className="inline-flex items-center rounded-full border border-white/40 bg-white/20 p-2.5 text-white backdrop-blur transition hover:bg-white/30 active:scale-95">
+        className="inline-flex items-center rounded-xl border border-white/30 bg-white/15 p-2.5 text-white backdrop-blur-xl transition hover:border-gold/60 hover:bg-white/25 active:scale-95">
         <MoreHorizontal size={18} />
       </button>
       {pos && createPortal(
-        <div ref={menuRef} role="menu" style={{ top: pos.top, right: pos.right }} className="anim-pop fixed z-50 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 text-sm text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <div ref={menuRef} role="menu" style={{ top: pos.top, right: pos.right }} className="anim-pop fixed z-50 w-56 rounded-2xl border border-slate-200 bg-white/95 p-1.5 text-sm text-slate-800 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/90 dark:text-slate-100">
           <button type="button" role="menuitem" onClick={() => { setAberto(false); onApagar() }}
             className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50">
             <Trash2 size={16} />{rotulo}
@@ -95,7 +95,7 @@ function TabLink({ tripId, path, label, aGerar }: { tripId: string; path: string
   const Icone = ICONE_ABA[path] ?? Compass
   return (
     <NavLink end={path === ''} to={`/viagem/${tripId}/${path}`}
-      className={({ isActive }) => cn('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition duration-200', isActive ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-700/30' : 'text-slate-600 hover:bg-white/80 dark:text-slate-300 dark:hover:bg-slate-800')}>
+      className={({ isActive }) => cn('flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-sm font-semibold transition duration-200', isActive ? 'border-gold/70 bg-white/70 text-gold-deep shadow-[0_0_20px_-6px_rgb(226_184_107/.6)] dark:bg-white/10 dark:text-gold-soft' : 'border-transparent text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:bg-white/[.07] dark:hover:text-white')}>
       {aGerar.some((k) => ROTA_MODULO[k as keyof typeof ROTA_MODULO] === path) ? <Loader2 size={15} className="animate-spin" aria-label="a gerar" /> : <Icone size={15} aria-hidden="true" />}{label}
     </NavLink>
   )
@@ -112,10 +112,10 @@ function ModulosNav({ tripId, tabs, rota, aGerar }: { tripId: string; tabs: read
   const agrupados = tabs.length > 4
   return (
     <nav ref={ref} aria-label="Módulos da viagem"
-      className="glass sticky top-2 z-20 -mx-1 flex items-center gap-1 overflow-x-auto rounded-full p-1.5 shadow-lg shadow-slate-900/5 [mask-image:linear-gradient(90deg,transparent,#000_1.25rem,#000_calc(100%-1.25rem),transparent)] [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:rounded-3xl lg:[mask-image:none]">
+      className="vidro sticky top-[5.25rem] z-20 -mx-1 flex items-center gap-1 overflow-x-auto rounded-2xl p-1.5 [mask-image:linear-gradient(90deg,transparent,#000_1.25rem,#000_calc(100%-1.25rem),transparent)] [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:rounded-3xl lg:[mask-image:none]">
       {agrupados ? GRUPOS.map(([g, paths], i) => (
-        <div key={g} role="group" aria-label={g} className={cn('flex shrink-0 items-center gap-1', i > 0 && 'border-l border-slate-300/70 pl-1 dark:border-slate-600/70')}>
-          <span aria-hidden="true" className="hidden px-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 xl:inline">{g}</span>
+        <div key={g} role="group" aria-label={g} className={cn('flex shrink-0 items-center gap-1', i > 0 && 'border-l border-slate-300/70 pl-1 dark:border-white/10')}>
+          <span aria-hidden="true" className="hidden px-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-deep/80 xl:inline dark:text-gold/70">{g}</span>
           {paths.filter(label).map((p) => <TabLink key={p} tripId={tripId} path={p} label={label(p)!} aGerar={aGerar} />)}
         </div>
       )) : tabs.map(([p, l]) => <TabLink key={p} tripId={tripId} path={p} label={l} aGerar={aGerar} />)}
@@ -141,19 +141,23 @@ export default function TripLayout() {
   return (
     <div className="space-y-4">
       <RoteiroBar trip={trip} />
-      <DestinoFoto destino={trip.etapas?.[0]?.cidade ?? trip.destino} className="min-h-56 rounded-3xl shadow-xl shadow-slate-900/20">
-        <div className="flex min-h-56 flex-col justify-between gap-6 p-5 text-white sm:p-7">
+      <DestinoFoto destino={trip.etapas?.[0]?.cidade ?? trip.destino} className="min-h-72 rounded-[2rem] border border-white/15 shadow-[0_40px_80px_-40px_rgba(0,0,0,.9)]">
+        <div className="absolute inset-0 -z-0 bg-gradient-to-r from-slate-950/70 via-slate-950/20 to-transparent" />
+        <div className="relative flex min-h-72 flex-col justify-between gap-6 p-5 text-white sm:p-8">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-white/20 px-3 py-1 backdrop-blur">{trip.origem} → {trip.destino}</span>
-            {trip.dataInicio && <span className="rounded-full bg-white/20 px-3 py-1 backdrop-blur">{formatDate(trip.dataInicio)}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</span>}
-            {eRoteiro && <span className="rounded-full bg-violet-500/90 px-3 py-1">Roteiro · {trip.etapas!.length} cidades</span>}
+            <span className="rounded-full border border-white/20 bg-slate-950/40 px-3 py-1 backdrop-blur-md">{trip.origem} → {trip.destino}</span>
+            {trip.dataInicio && <span className="rounded-full border border-white/20 bg-slate-950/40 px-3 py-1 backdrop-blur-md">{formatDate(trip.dataInicio)}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</span>}
+            {eRoteiro && <span className="rounded-full border border-gold/50 bg-slate-950/40 px-3 py-1 text-gold-soft backdrop-blur-md">Roteiro · {trip.etapas!.length} cidades</span>}
           </div>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h1 className="max-w-2xl text-3xl leading-tight drop-shadow-md sm:text-5xl">{trip.titulo}</h1>
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2">
+              <p className="sobretitulo !text-gold">{eRoteiro ? 'Roteiro' : eCidade ? 'Cidade do roteiro' : 'Viagem programada'}</p>
+              <h1 className="text-4xl font-medium leading-[1.05] [text-shadow:0_2px_30px_rgb(0_0_0/.55)] sm:text-6xl">{trip.titulo}</h1>
+            </div>
+            <div className="vidro-escuro flex flex-wrap gap-2 rounded-2xl p-1.5">
               {!eRoteiro && <GerarTudoButton trip={trip} />}
               {!eRoteiro && <ConflictBell trip={trip} />}
-              {!eCidade && <Button variant="secondary" aria-label={editing ? 'Fechar' : 'Editar'} className="!border-white/40 !bg-white/20 !text-white" onClick={() => setEditing((e) => !e)}><Pencil size={16} /><span className="hidden sm:inline">{editing ? 'Fechar' : 'Editar'}</span></Button>}
+              {!eCidade && <Button variant="secondary" aria-label={editing ? 'Fechar' : 'Editar'} className="!border-white/30 !bg-white/15 !text-white" onClick={() => setEditing((e) => !e)}><Pencil size={16} /><span className="hidden sm:inline">{editing ? 'Fechar' : 'Editar'}</span></Button>}
               {!eCidade && <MaisOpcoes rotulo={eRoteiro ? 'Apagar roteiro' : 'Apagar viagem'} onApagar={async () => { if (await confirmar(eRoteiro ? `Apagar o roteiro "${trip.titulo}" e TODAS as suas cidades? Esta ação não pode ser desfeita.` : `Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { if (eRoteiro) await apagarRoteiro(trip); else await deleteTrip(trip.id); nav('/viagens') } }} />}
             </div>
           </div>
