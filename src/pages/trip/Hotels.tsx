@@ -5,7 +5,7 @@ import PreferenciasBusca from '@/components/PreferenciasBusca'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
 import ChooseBox from '@/components/ChooseBox'
-import AdicionarEscolha from '@/components/AdicionarEscolha'
+import ProcurarHotel from '@/components/ProcurarHotel'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
@@ -342,13 +342,13 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
             <Map markers={markers} onSelect={irPara} realce={realce} />
             <p className="text-xs text-slate-500 dark:text-slate-400">Toca num preço para ver o hotel na lista.{semMapa > 0 ? ` ${semMapa} hotel(éis) não foram localizados no mapa.` : ''}</p>
           </Section>
+          <ProcurarHotel trip={trip} hoteis={d.hoteis} onVer={(n) => irPara(idHotel(n))} />
           <p ref={resultadosRef} className="scroll-mt-56 text-sm text-slate-500 dark:text-slate-400" role="status">{lista.length} de {d.hoteis.length} hotéis{noMapa < lista.length ? ` (${noMapa} no mapa)` : ''} · total para {noitesDa(trip)} noite(s) e {quartosDa(trip)} quarto(s)</p>
           <ul className="space-y-3">{lista.map((h) => (
             <HotelCard key={h.nome} h={h} trip={trip} ativo={realce === idHotel(h.nome)} onHover={setRealce}
               comparar={comparar.includes(h.nome)} onComparar={() => alternarComparar(h.nome)} podeComparar={comparar.length < MAX_COMPARAR} />
           ))}</ul>
           {!lista.length && <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-600">Nenhum hotel cumpre estes filtros. <button type="button" className="underline" onClick={limpar}>Limpar filtros</button></p>}
-          <AdicionarEscolha trip={trip} categoria="hotel" rotulo="Adicionar um hotel meu" />
         </div>
       </div>
 
@@ -375,6 +375,7 @@ export default function Hotels({ trip }: { trip: Trip }) {
       <ModuleRunner trip={trip} def={hotelsDef} title="Melhores hotéis">
         {(d) => <Content d={d} trip={trip} />}
       </ModuleRunner>
+      {!trip.modules.hotels && <ProcurarHotel trip={trip} />}
       {trip.modules.hotels && <PreferenciasBusca trip={trip} pagina="hoteis" />}
     </div>
   )
