@@ -13,21 +13,19 @@ import { Button } from './ui/Button'
 export default function SugestoesBagagem({ trip }: { trip: Trip }) {
   const ov = trip.modules.overview?.data as OverviewData | undefined
   const dest = ov?.extras?.destino
-  const [tempo, setTempo] = useState<TempoResumo>()
+  const [previsao, setPrevisao] = useState<TempoResumo>()
   useEffect(() => {
-    const mes = trip.dataInicio ? Number(trip.dataInicio.slice(5, 7)) : undefined
-    const clima = mes ? ov?.extras?.clima?.find((c) => c.mes === mes) : undefined
-    const doClima = clima ? { tMin: clima.tMin, tMax: clima.tMax, diasChuva: clima.diasChuva, fonte: 'clima' as const } : undefined
-    setTempo(doClima)
     if (!dest || !trip.dataInicio) return
     let vivo = true
     getForecast(dest.lat, dest.lon, trip.dataInicio, trip.dataFim).then((d) => {
       if (!vivo || !d.length) return
-      setTempo({ tMin: Math.min(...d.map((x) => x.tMin)), tMax: Math.max(...d.map((x) => x.tMax)), diasChuva: d.filter((x) => x.chuvaMm >= 2).length, fonte: 'previsao' })
+      setPrevisao({ tMin: Math.min(...d.map((x) => x.tMin)), tMax: Math.max(...d.map((x) => x.tMax)), diasChuva: d.filter((x) => x.chuvaMm >= 2).length, fonte: 'previsao' })
     }).catch(() => undefined)
     return () => { vivo = false }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trip.modules.overview?.generatedAt, dest?.lat, dest?.lon, trip.dataInicio, trip.dataFim])
+  }, [dest?.lat, dest?.lon, trip.dataInicio, trip.dataFim])
+  const mes = trip.dataInicio ? Number(trip.dataInicio.slice(5, 7)) : undefined
+  const clima = mes ? ov?.extras?.clima?.find((c) => c.mes === mes) : undefined
+  const tempo: TempoResumo | undefined = previsao ?? (clima ? { tMin: clima.tMin, tMax: clima.tMax, diasChuva: clima.diasChuva, fonte: 'clima' } : undefined)
 
   const ja = new Set(trip.checklist.map((c) => norm(c.texto)))
   const sugestoes = sugerirBagagem(trip, tempo, numeroDeDias(trip)).filter((s) => !ja.has(norm(s)))
