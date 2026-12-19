@@ -112,7 +112,7 @@ function ModulosNav({ tripId, tabs, rota, aGerar }: { tripId: string; tabs: read
   const agrupados = tabs.length > 4
   return (
     <nav ref={ref} aria-label="Módulos da viagem"
-      className="vidro sticky top-[5.25rem] z-20 -mx-1 flex items-center gap-1 overflow-x-auto rounded-2xl p-1.5 [mask-image:linear-gradient(90deg,transparent,#000_1.25rem,#000_calc(100%-1.25rem),transparent)] [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:rounded-3xl lg:[mask-image:none]">
+      className="vidro sticky top-[5.25rem] z-20 bg-white/85 dark:bg-slate-950/80 -mx-1 flex items-center gap-1 overflow-x-auto rounded-2xl p-1.5 [mask-image:linear-gradient(90deg,transparent,#000_1.25rem,#000_calc(100%-1.25rem),transparent)] [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:rounded-3xl lg:[mask-image:none]">
       {agrupados ? GRUPOS.map(([g, paths], i) => (
         <div key={g} role="group" aria-label={g} className={cn('flex shrink-0 items-center gap-1', i > 0 && 'border-l border-slate-300/70 pl-1 dark:border-white/10')}>
           <span aria-hidden="true" className="hidden px-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-deep/80 xl:inline dark:text-gold/70">{g}</span>

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUp, CalendarSearch, Heart, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, CalendarSearch, Heart, Search, X } from 'lucide-react'
 import PreferenciasBusca from '@/components/PreferenciasBusca'
 import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
@@ -9,10 +9,11 @@ import AdicionarEscolha from '@/components/AdicionarEscolha'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
+import { Button } from '@/components/ui/Button'
 import { Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
 import { patchTrip } from '@/lib/db'
-import { bookingUrl, expediaUrl, googleHotelsUrl, hotelsComUrl, hotelUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams, trivagoUrl } from '@/lib/deeplinks'
+import { bookingUrl, expediaUrl, googleHotelsUrl, hotelPaginaUrl, hotelsComUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams, trivagoUrl } from '@/lib/deeplinks'
 import { noitesDa, quartosDa } from '@/lib/escolhas'
 import { formatMoney } from '@/lib/format'
 import {
@@ -84,7 +85,7 @@ function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="font-semibold">
-            <a href={bookingUrl(lp)} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{h.nome}</a>{' '}
+            <a href={hotelPaginaUrl(h.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir a ficha deste hotel no Google Hotéis, com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{h.nome}</a>{' '}
             <span className="text-sm font-normal text-amber-600" aria-label={`${h.categoria} estrelas`}>{h.categoria > 0 ? '★'.repeat(h.categoria) : ''}</span>
           </h4>
           <p className="text-sm text-slate-500 dark:text-slate-400">{[tipoDe(h), bairroDe(h) ?? h.localizacao.morada].filter(Boolean).join(' · ') || '—'}</p>
@@ -155,7 +156,7 @@ function Comparacao({ hoteis, trip, onFechar, onTirar }: { hoteis: Hotel[]; trip
     ['Nota', (h) => (h.avaliacao ? `${nota10(h).toFixed(1).replace('.', ',')} ${rotuloNota(nota10(h))}` : '—')],
     ['Estrelas', (h) => (h.categoria ? '★'.repeat(h.categoria) : '—')],
     ['Qualidade/preço', (h) => `${h.relacaoQualidadePreco}/10`],
-    ['Bairro', (h) => bairroDe(h) ?? '—'],
+    ['Localização', (h) => bairroDe(h) ?? '—'],
     ['Pequeno-almoço', (h) => (h.pequenoAlmoco == null ? '—' : h.pequenoAlmoco ? 'Incluído' : 'Não')],
     ['Cancelamento grátis', (h) => (h.cancelamentoGratis == null ? '—' : h.cancelamentoGratis ? 'Sim' : 'Não')],
     ['Transportes', (h) => h.acessoTransportes || '—'],
@@ -182,19 +183,18 @@ function Comparacao({ hoteis, trip, onFechar, onTirar }: { hoteis: Hotel[]; trip
   )
 }
 
+interface Pesquisa { sort: HotelSort; min: string; max: string; estrelas: number; notaMin: number; bairro: string; tipo: string; pa: boolean; canc: boolean; soGuardados: boolean }
+const PESQUISA_VAZIA: Pesquisa = { sort: 'qualidadePreco', min: '', max: '', estrelas: 0, notaMin: 0, bairro: '', tipo: '', pa: false, canc: false, soGuardados: false }
+
 const num = (s: string) => (s.trim() === '' || Number.isNaN(Number(s)) ? undefined : Number(s))
 
 function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
-  const [sort, setSort] = useState<HotelSort>('qualidadePreco')
-  const [min, setMin] = useState('')
-  const [max, setMax] = useState('')
-  const [estrelas, setEstrelas] = useState(0)
-  const [notaMin, setNotaMin] = useState(0)
-  const [bairro, setBairro] = useState('')
-  const [tipo, setTipo] = useState('')
-  const [pa, setPa] = useState(false)
-  const [canc, setCanc] = useState(false)
-  const [soGuardados, setSoGuardados] = useState(false)
+  // Os filtros editam um rascunho; só «Aplicar pesquisa» atualiza o mapa e a lista (juntos).
+  const [rascunho, setRascunho] = useState<Pesquisa>(PESQUISA_VAZIA)
+  const [aplicada, setAplicada] = useState<Pesquisa>(PESQUISA_VAZIA)
+  const set = <K extends keyof Pesquisa>(k: K, v: Pesquisa[K]) => setRascunho((r) => ({ ...r, [k]: v }))
+  const { sort, min, max, estrelas, notaMin, bairro, tipo, pa, canc, soGuardados } = rascunho
+  const porAplicar = JSON.stringify(rascunho) !== JSON.stringify(aplicada)
   const [rank, setRank] = useState<(typeof RANKINGS)[number][0]>('avaliacoes')
   const [realce, setRealce] = useState<string>()
   const [comparar, setComparar] = useState<string[]>([])
@@ -208,19 +208,26 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
   }, [generatedAt, d.hoteis, trip.id, trip.historicoPrecos])
 
   const precoDe = useMemo(() => precoDeTrip(trip), [trip])
-  const filtros: HotelFiltros = { min: num(min), max: num(max), estrelas, notaMin, bairro: bairro || undefined, tipo: tipo || undefined, pequenoAlmoco: pa, cancelamentoGratis: canc }
   const lista = useMemo(() => {
-    const base = soGuardados ? d.hoteis.filter((h) => estaGuardado(trip, h.nome)) : d.hoteis
-    return sortHotels(filtrarHoteis(base, filtros, precoDe), sort, precoDe)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [d.hoteis, sort, precoDe, soGuardados, trip, min, max, estrelas, notaMin, bairro, tipo, pa, canc])
+    const a = aplicada
+    const filtros: HotelFiltros = { min: num(a.min), max: num(a.max), estrelas: a.estrelas, notaMin: a.notaMin, bairro: a.bairro || undefined, tipo: a.tipo || undefined, pequenoAlmoco: a.pa, cancelamentoGratis: a.canc }
+    const base = a.soGuardados ? d.hoteis.filter((h) => estaGuardado(trip, h.nome)) : d.hoteis
+    return sortHotels(filtrarHoteis(base, filtros, precoDe), a.sort, precoDe)
+  }, [d.hoteis, precoDe, trip, aplicada])
+  const resultadosRef = useRef<HTMLParagraphElement>(null)
+  const aplicar = (e?: FormEvent) => {
+    e?.preventDefault()
+    setAplicada(rascunho)
+    setRealce(undefined)
+    resultadosRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
 
   const bairros = [...new Set(d.hoteis.map(bairroDe).filter((b): b is string => !!b))].sort()
   const tipos = [...new Set(d.hoteis.map(tipoDe).filter((t): t is string => !!t))].sort()
   const temPA = d.hoteis.some((h) => h.pequenoAlmoco != null)
   const temCanc = d.hoteis.some((h) => h.cancelamentoGratis != null)
   const nGuardados = d.hoteis.filter((h) => estaGuardado(trip, h.nome)).length
-  const limpar = () => { setMin(''); setMax(''); setEstrelas(0); setNotaMin(0); setBairro(''); setTipo(''); setPa(false); setCanc(false); setSoGuardados(false) }
+  const limpar = () => { setRascunho(PESQUISA_VAZIA); setAplicada(PESQUISA_VAZIA) }
 
   const ov = trip.modules.overview?.data as OverviewData | undefined
   const visiveis = new Set(lista.map((h) => h.nome))
@@ -230,6 +237,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
     ...(ov?.extras?.atracoes ?? []).map((a) => ({ id: `a-${a.nome}`, lat: a.lat, lon: a.lon, label: a.nome, kind: 'atracao' as const })),
   ]
   const semMapa = d.hoteis.filter((h) => h.localizacao.lat == null).length
+  const noMapa = lista.filter((h) => h.localizacao.lat != null && h.localizacao.lon != null).length
   const irPara = (id: string) => {
     if (!id.startsWith('hotel-')) return
     setRealce(id)
@@ -264,7 +272,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
         <ol role="tabpanel" className="list-decimal space-y-1 pl-5 text-sm">
           {d.rankings[rank].map((r) => {
             const h = findHotel(d.hoteis, r.nome)
-            return <li key={r.nome}><strong><a href={hotelUrl(r.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir no Booking.com com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{r.nome}</a></strong>{h && <> — <PriceTag money={h.precoMedioNoite} /> <button type="button" className="text-xs text-sky-700 underline dark:text-sky-400" onClick={() => irPara(idHotel(h.nome))}>ver detalhes</button></>}<br /><span className="text-slate-500 dark:text-slate-400">{r.motivo}</span></li>
+            return <li key={r.nome}><strong><a href={hotelPaginaUrl(r.nome, tripLinkParams(trip))} target="_blank" rel="noopener noreferrer" title="Abrir a ficha deste hotel no Google Hotéis, com as datas da viagem" className="underline decoration-dotted underline-offset-2 hover:text-sky-700 dark:text-sky-400">{r.nome}</a></strong>{h && <> — <PriceTag money={h.precoMedioNoite} /> <button type="button" className="text-xs text-sky-700 underline dark:text-sky-400" onClick={() => irPara(idHotel(h.nome))}>ver detalhes</button></>}<br /><span className="text-slate-500 dark:text-slate-400">{r.motivo}</span></li>
           })}
           {!d.rankings[rank].length && <p className="text-slate-500">Sem ranking disponível.</p>}
         </ol>
@@ -273,44 +281,46 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
       {verComparacao && aComparar.length > 0 && <Comparacao hoteis={aComparar} trip={trip} onFechar={() => setVerComparacao(false)} onTirar={alternarComparar} />}
 
       <div className="grid gap-4 lg:grid-cols-[15rem_1fr]">
-        <aside aria-label="Filtros" className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white/70 p-4 text-sm backdrop-blur lg:sticky lg:top-24 dark:border-slate-700 dark:bg-slate-800/60">
+        <form aria-label="Filtros" onSubmit={aplicar} className="vidro h-fit space-y-3 rounded-2xl p-4 text-sm lg:sticky lg:top-56">
           <div className="flex items-center justify-between"><h3 className="font-semibold">Filtrar</h3><button type="button" className="text-xs underline" onClick={limpar}>Limpar</button></div>
           <label className="block">Ordenar por
-            <select value={sort} onChange={(e) => setSort(e.target.value as HotelSort)}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            <select value={sort} onChange={(e) => set('sort', e.target.value as HotelSort)}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
           <fieldset><legend className="mb-1">Preço por noite ({trip.moeda})</legend>
             <div className="flex gap-2">
-              <input type="number" min={0} value={min} onChange={(e) => setMin(e.target.value)} placeholder="mín." aria-label="Preço mínimo por noite" />
-              <input type="number" min={0} value={max} onChange={(e) => setMax(e.target.value)} placeholder="máx." aria-label="Preço máximo/noite" />
+              <input type="number" min={0} value={min} onChange={(e) => set('min', e.target.value)} placeholder="mín." aria-label="Preço mínimo por noite" />
+              <input type="number" min={0} value={max} onChange={(e) => set('max', e.target.value)} placeholder="máx." aria-label="Preço máximo/noite" />
             </div>
           </fieldset>
           <label className="block">Estrelas
-            <select value={estrelas} onChange={(e) => setEstrelas(Number(e.target.value))}>
+            <select value={estrelas} onChange={(e) => set('estrelas', Number(e.target.value))}>
               <option value={0}>Qualquer</option>{[2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+ estrelas</option>)}
             </select>
           </label>
           <label className="block">Nota mínima
-            <select value={notaMin} onChange={(e) => setNotaMin(Number(e.target.value))}>
+            <select value={notaMin} onChange={(e) => set('notaMin', Number(e.target.value))}>
               <option value={0}>Qualquer</option><option value={7}>Bom: 7+</option><option value={8}>Muito bom: 8+</option><option value={9}>Excelente: 9+</option>
             </select>
           </label>
-          {bairros.length > 1 && <label className="block">Bairro
-            <select value={bairro} onChange={(e) => setBairro(e.target.value)}><option value="">Todos</option>{bairros.map((b) => <option key={b}>{b}</option>)}</select>
+          {bairros.length > 1 && <label className="block">Localização
+            <select value={bairro} onChange={(e) => set('bairro', e.target.value)}><option value="">Todos</option>{bairros.map((b) => <option key={b}>{b}</option>)}</select>
           </label>}
           {tipos.length > 1 && <label className="block">Tipo
-            <select value={tipo} onChange={(e) => setTipo(e.target.value)}><option value="">Todos</option>{tipos.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+            <select value={tipo} onChange={(e) => set('tipo', e.target.value)}><option value="">Todos</option>{tipos.map((t) => <option key={t} value={t}>{t}</option>)}</select>
           </label>}
-          {temPA && <label className="flex items-center gap-2"><input type="checkbox" checked={pa} onChange={(e) => setPa(e.target.checked)} />Pequeno-almoço incluído</label>}
-          {temCanc && <label className="flex items-center gap-2"><input type="checkbox" checked={canc} onChange={(e) => setCanc(e.target.checked)} />Cancelamento gratuito</label>}
-          <label className="flex items-center gap-2"><input type="checkbox" checked={soGuardados} onChange={(e) => setSoGuardados(e.target.checked)} />Só guardados ♡ ({nGuardados})</label>
-        </aside>
+          {temPA && <label className="flex items-center gap-2"><input type="checkbox" checked={pa} onChange={(e) => set('pa', e.target.checked)} />Pequeno-almoço incluído</label>}
+          {temCanc && <label className="flex items-center gap-2"><input type="checkbox" checked={canc} onChange={(e) => set('canc', e.target.checked)} />Cancelamento gratuito</label>}
+          <label className="flex items-center gap-2"><input type="checkbox" checked={soGuardados} onChange={(e) => set('soGuardados', e.target.checked)} />Só guardados ♡ ({nGuardados})</label>
+          <Button type="submit" className="w-full" disabled={!porAplicar}><Search size={15} />Aplicar pesquisa</Button>
+          {porAplicar && <p className="text-xs text-gold-deep dark:text-gold-soft" role="status">Há alterações por aplicar.</p>}
+        </form>
 
         <div className="min-w-0 space-y-4">
           <Section title="Mapa: hotéis e atrações">
             <Map markers={markers} onSelect={irPara} realce={realce} />
             <p className="text-xs text-slate-500 dark:text-slate-400">Toca num preço para ver o hotel na lista.{semMapa > 0 ? ` ${semMapa} hotel(éis) não foram localizados no mapa.` : ''}</p>
           </Section>
-          <p className="text-sm text-slate-500 dark:text-slate-400" role="status">{lista.length} de {d.hoteis.length} hotéis · total para {noitesDa(trip)} noite(s) e {quartosDa(trip)} quarto(s)</p>
+          <p ref={resultadosRef} className="scroll-mt-56 text-sm text-slate-500 dark:text-slate-400" role="status">{lista.length} de {d.hoteis.length} hotéis{noMapa < lista.length ? ` (${noMapa} no mapa)` : ''} · total para {noitesDa(trip)} noite(s) e {quartosDa(trip)} quarto(s)</p>
           <ul className="space-y-3">{lista.map((h) => (
             <HotelCard key={h.nome} h={h} trip={trip} ativo={realce === idHotel(h.nome)} onHover={setRealce}
               comparar={comparar.includes(h.nome)} onComparar={() => alternarComparar(h.nome)} podeComparar={comparar.length < MAX_COMPARAR} />

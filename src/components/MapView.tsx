@@ -17,7 +17,7 @@ export interface MapMarker {
 }
 
 export const KIND_STYLE: Record<MapMarker['kind'], { color: string; label: string }> = {
-  hotel: { color: '#8c6a2e', label: 'Hotéis' },
+  hotel: { color: '#2563eb', label: 'Hotéis' },
   atracao: { color: '#c2410c', label: 'Atrações' },
   restaurante: { color: '#15803d', label: 'Restaurantes' },
   outro: { color: '#6b21a8', label: 'Outros' },
@@ -43,12 +43,15 @@ const numIcon = (n: number, color: string) =>
     html: `<div style="width:26px;height:26px;border-radius:50%;background:${color};color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font:600 13px system-ui">${n}</div>`,
   })
 
+/** Pino redondo (cor do tipo) com a etiqueta curta ao lado, ex.: o preço do hotel. O ativo cresce e ganha um anel dourado. */
 const tagIcon = (txt: string, color: string, ativo: boolean) =>
   L.divIcon({
     className: '',
     iconSize: undefined,
-    iconAnchor: [0, 14],
-    html: `<div style="transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:999px;background:${ativo ? '#12100c' : color};color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);font:700 12px system-ui;${ativo ? 'transform:translateX(-50%) scale(1.15);' : ''}">${txt.replace(/[<>&]/g, '')}</div>`,
+    iconAnchor: [11, 11],
+    html: `<div style="display:flex;align-items:center;gap:4px;white-space:nowrap;${ativo ? 'transform:scale(1.2);transform-origin:11px 11px;' : ''}">`
+      + `<span style="width:22px;height:22px;flex:none;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 0 0 ${ativo ? '3px #e2b86b' : '0 transparent'},0 1px 5px rgba(0,0,0,.45)"></span>`
+      + `<span style="padding:2px 7px;border-radius:999px;background:${ativo ? '#0a0f1a' : '#fff'};color:${ativo ? '#f3d9a4' : '#1e3a8a'};box-shadow:0 1px 5px rgba(0,0,0,.35);font:700 12px system-ui">${txt.replace(/[<>&]/g, '')}</span></div>`,
   })
 
 export default function MapView({ markers, height = 380, route = false, onSelect, realce }: { markers: MapMarker[]; height?: number; route?: boolean; onSelect?: (id: string) => void; realce?: string }) {
@@ -58,7 +61,7 @@ export default function MapView({ markers, height = 380, route = false, onSelect
   const kinds = [...new Set(markers.map((m) => m.kind))]
   return (
     <div className="space-y-2">
-      <div style={{ height }} className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+      <div style={{ height }} className="relative isolate z-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
         <MapContainer center={[markers[0].lat, markers[0].lon]} zoom={13} scrollWheelZoom={false} zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} style={{ height: '100%', width: '100%' }}>
           <LayersControl position="topright">
             <LayersControl.BaseLayer checked name="Mapa">

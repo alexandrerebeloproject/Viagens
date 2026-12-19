@@ -36,7 +36,7 @@ export default function Layout() {
       <FundoApp />
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:shadow dark:focus:bg-slate-800">Saltar para o conteúdo</a>
       <header className="sticky top-0 z-30 px-3 pt-3 md:px-6">
-        <div className="vidro mx-auto flex max-w-7xl items-center gap-4 rounded-3xl px-4 py-2.5 md:px-5">
+        <div className="vidro mx-auto flex max-w-7xl items-center gap-4 rounded-3xl bg-white/85 px-4 py-2.5 md:px-5 dark:bg-slate-950/80">
           <NavLink to="/" aria-label="Página inicial" className="flex shrink-0 items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-gold/50 bg-gradient-to-b from-[#c99a4e] to-[#8f6427] text-white shadow-[0_8px_24px_-8px_rgb(201_154_78/.8)]"><Plane size={20} className="-rotate-12" /></span>
             <span className="font-display text-xl font-medium uppercase leading-tight tracking-[0.12em] text-slate-900 dark:text-white">Rabbelo&apos;s <span className="text-gold-deep dark:text-gold">Travel</span></span>

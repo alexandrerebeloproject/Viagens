@@ -56,8 +56,10 @@ describe('páginas dos módulos', () => {
     const nomes = () => screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent?.replace(/★/g, '').trim())
     expect(nomes()[0]).toBe('Hotel Família') // por defeito: qualidade/preço
     await userEvent.selectOptions(screen.getByLabelText(/Ordenar por/), 'preco')
+    expect(nomes()[0]).toBe('Hotel Família') // só muda ao aplicar
+    await userEvent.click(screen.getByRole('button', { name: /Aplicar pesquisa/ }))
     expect(nomes()).toEqual(['Hotel Barato', 'Hotel Família', 'Hotel Luxo'])
-    await userEvent.type(screen.getByLabelText(/Preço máximo/), '100')
+    await userEvent.type(screen.getByLabelText(/Preço máximo/), '100{Enter}')
     expect(nomes()).toEqual(['Hotel Barato'])
     expect(screen.getByText(/^1 de 3 hotéis/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('tab', { name: 'Casais' }))
@@ -65,6 +67,8 @@ describe('páginas dos módulos', () => {
     expect(within(painel).getByText('Romântico')).toBeInTheDocument()
     expect(screen.getByText(/não foram localizados no mapa/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Booking.com' })).toHaveAttribute('href', expect.stringContaining('Hotel+Barato'))
+    // o nome abre a ficha desse hotel (Google Hotéis, nome + cidade + datas), não uma pesquisa solta
+    expect(screen.getByRole('link', { name: 'Hotel Barato' })).toHaveAttribute('href', expect.stringMatching(/google\.com\/travel\/search\?q=Hotel%20Barato%2C%20/))
     expect(screen.getByRole('link', { name: 'TripAdvisor' })).toHaveAttribute('href', expect.stringContaining('Hotel%20Barato%20Roma'))
   })
 
