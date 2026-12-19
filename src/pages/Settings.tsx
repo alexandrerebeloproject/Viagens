@@ -70,7 +70,7 @@ export default function Settings() {
         </Field>
         <Field label="Tema">
           <select value={settings.tema} onChange={(e) => void update({ tema: e.target.value as S['tema'] })}>
-            <option value="sistema">Sistema</option><option value="claro">Claro</option><option value="escuro">Escuro</option>
+            <option value="sistema">Sistema</option><option value="claro">Claro</option><option value="escuro">Escuro (noite)</option>
           </select>
         </Field>
       </Card>

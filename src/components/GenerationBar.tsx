@@ -38,7 +38,7 @@ export default function GenerationBar({ trip }: { trip: Trip }) {
   const roteiro = useGeneration((g) => g.roteiros[trip.id])
   const cancelarRoteiro = useGeneration((g) => g.cancelarRoteiro)
   if (roteiro?.running) return (
-    <div role="status" aria-label="Geração em curso" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">
+    <div role="status" aria-label="Geração em curso" className="flex flex-wrap items-center justify-between gap-2 vidro rounded-2xl border-gold/40 p-3 text-sm text-slate-800 dark:text-gold-soft">
       <span className="flex items-center gap-2"><Loader2 className="animate-spin" size={16} />A gerar o roteiro: {roteiro.msg || 'a iniciar…'}</span>
       <Button variant="secondary" onClick={() => cancelarRoteiro(trip.id)}><X size={16} />Cancelar</Button>
     </div>
@@ -49,7 +49,7 @@ export default function GenerationBar({ trip }: { trip: Trip }) {
     ? `A gerar tudo (${feitos}/${PASSOS.length}): ${plano.msg || 'a iniciar…'}`
     : `A gerar ${aGerar.map(nome).join(', ')}: ${modulos[`${trip.id}:${aGerar[0]}`]?.progress || 'a iniciar…'}`
   return (
-    <div role="status" aria-label="Geração em curso" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">
+    <div role="status" aria-label="Geração em curso" className="flex flex-wrap items-center justify-between gap-2 vidro rounded-2xl border-gold/40 p-3 text-sm text-slate-800 dark:text-gold-soft">
       <span className="flex items-center gap-2"><Loader2 className="animate-spin" size={16} />{msg}</span>
       <span className="flex items-center gap-3">
         {plano.running && <Link className="underline" to={`/viagem/${trip.id}/concierge`}>Ver passos</Link>}

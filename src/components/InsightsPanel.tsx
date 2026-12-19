@@ -34,7 +34,7 @@ export default function InsightsPanel({ trip, pagina, max = 4 }: { trip: Trip; p
   const lista = todosInsights(trip, { pagina }).filter((i) => !eConflito(i))
   if (!lista.length) return null
   return (
-    <details className="rounded-2xl border border-slate-200 bg-white/70 p-3 backdrop-blur dark:border-slate-700 dark:bg-slate-800/60">
+    <details className="vidro rounded-2xl p-3">
       <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium"><Lightbulb size={16} className="text-amber-500" />Insights desta página ({lista.length})</summary>
       <ul className="mt-2 space-y-2">{lista.slice(0, max).map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul>
       {lista.length > max && <p className="mt-2 text-xs"><Link className="text-sky-700 dark:text-sky-400 underline" to="../cerebro">Ver todos no Segundo cérebro</Link></p>}
@@ -64,12 +64,12 @@ export function ConflictBell({ trip }: { trip: Trip }) {
       <button ref={btn} type="button" aria-expanded={aberto} aria-controls="painel-conflitos"
         aria-label={conflitos.length ? `Conflitos: ${conflitos.length}` : 'Conflitos: nenhum'}
         onClick={() => setAberto((a) => !a)}
-        className="relative inline-flex items-center rounded-full border border-white/40 bg-white/85 p-2.5 text-slate-800 shadow backdrop-blur transition hover:bg-white active:scale-95 dark:bg-slate-800/85 dark:text-slate-100">
+        className="relative inline-flex items-center rounded-xl border border-white/30 bg-white/15 p-2.5 text-white backdrop-blur-xl transition hover:border-gold/60 hover:bg-white/25 active:scale-95">
         <Bell size={18} />
         {conflitos.length > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs font-semibold text-white">{conflitos.length}</span>}
       </button>
       {pos && createPortal(
-        <section id="painel-conflitos" aria-label="Conflitos" style={{ top: pos.top, right: Math.max(8, pos.right) }} className="anim-pop fixed z-50 w-[min(92vw,28rem)] space-y-2 rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <section id="painel-conflitos" aria-label="Conflitos" style={{ top: pos.top, right: Math.max(8, pos.right) }} className="anim-pop fixed z-50 w-[min(92vw,28rem)] space-y-2 rounded-2xl border border-slate-200 bg-white/95 p-3 text-slate-800 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/90 dark:text-slate-100">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Conflitos ({conflitos.length})</h2>
             <button type="button" aria-label="Fechar conflitos" onClick={() => setAberto(false)}><X size={16} /></button>

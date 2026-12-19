@@ -138,6 +138,8 @@ export interface Settings {
   idioma: 'pt-PT'
   perfilPorOmissao: TravelerProfile
   tema: 'sistema' | 'claro' | 'escuro'
+  /** Já se passou para o novo visual noturno (feito uma vez; depois o tema é o que o utilizador escolher). */
+  layoutNoite?: boolean
   /** Usar pesquisa na web (Google Search). Desligar poupa quota mas perde fontes e dados recentes. */
   pesquisaWeb: boolean
   /** Chave e modelo guardados de cada fornecedor (o ativo está em apiKey/model). */
