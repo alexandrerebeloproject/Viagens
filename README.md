@@ -1,4 +1,4 @@
-# Viagens — consultor de viagens pessoal (gratuito)
+# Rabbelo's Travel — consultor de viagens pessoal (gratuito)
 
 App web (PWA) para planear viagens para uma só pessoa: planeador completo, itinerário otimizado com mapa, hotéis, transportes, orçamento (com exportação para Excel e PDF), experiências, «segundo cérebro» com chat, dashboard (Excel pronto para Power BI), comparação de destinos e plano total em modo offline.
 
@@ -23,7 +23,8 @@ Cada opção sugerida (hotéis, transportes, passes, experiências, atrações, 
 - Viagens, chats e definições ficam só no teu navegador. Para os guardares ou passares para outro dispositivo usa **Exportar/Importar** na página inicial.
 - A chave de API fica no navegador e é enviada **apenas ao fornecedor de IA escolhido** (Google ou Anthropic), nunca a outro sítio. Nunca a coloques no código nem no repositório.
 - Os pedidos de IA vão diretamente do navegador ao fornecedor. Para mapas, clima e câmbios são usados serviços abertos (OpenStreetMap/Nominatim/OSRM, Open-Meteo, RestCountries, Frankfurter), apenas com nomes de locais e coordenadas.
-- «Limpar dados do site» no navegador apaga as viagens e a chave: exporta antes.
+- «Limpar dados do site» no navegador apaga as viagens e a chave: exporta antes. A exportação inclui os ficheiros anexados.
+- Ao escrever o destino e a origem, as sugestões de cidades vêm do Photon (`photon.komoot.io`, só o texto escrito).
 
 ## Chave de API
 **Google Gemini (gratuito, recomendado)**
@@ -69,7 +70,7 @@ No Dashboard, «Excel para Power BI» gera um `.xlsx` com uma Tabela Excel por f
 
 ## Usar sem internet
 
-O plano de viagem, o dashboard e os módulos já gerados ficam guardados no dispositivo (IndexedDB) e a app é uma PWA: depois de abrires a app uma vez com ligação, abre sem rede. O separador **Plano de viagem** é a vista de consulta para o dia a dia. Sem rede, os mapas aparecem sem o fundo (os pontos e a lista de locais continuam disponíveis), e a previsão do tempo e novas gerações precisam de ligação.
+O plano de viagem, o dashboard e os módulos já gerados ficam guardados no dispositivo (IndexedDB) e a app é uma PWA: depois de abrires a app uma vez com ligação, abre sem rede. O separador **Guia offline** é a vista de consulta para o dia a dia. Sem rede, os mapas aparecem sem o fundo (os pontos e a lista de locais continuam disponíveis), e a previsão do tempo e novas gerações precisam de ligação.
 
 ## Gerar tudo, estado «a gerar» e Resumo
 
@@ -83,7 +84,7 @@ Nestas duas abas há um bloco «Preferências de pesquisa» (perto do centro his
 
 ## Em viagem (plano final + ficheiros)
 
-Em «Minhas escolhas», o botão **Concluir plano** copia as escolhas para a aba **Em viagem** (barra lateral). Aí o plano só se edita à mão (nome, data, hora, local, nº de reserva, preço, notas, «reservado», adicionar/remover itens): nunca é gerado nem substituído pela IA. Voltar a clicar só **acrescenta** escolhas novas e não mexe no que já lá está. Cada item e o plano em geral aceitam ficheiros (PDF, imagens…: bilhetes, faturas), guardados **apenas neste browser** (IndexedDB) e disponíveis sem internet. Nota: o backup JSON das Definições não inclui os ficheiros.
+Em «Minhas escolhas», o botão **Concluir plano** copia as escolhas para a aba **Em viagem** (barra lateral). Aí o plano só se edita à mão (nome, data, hora, local, nº de reserva, preço, notas, «reservado», adicionar/remover itens): nunca é gerado nem substituído pela IA. Voltar a clicar só **acrescenta** escolhas novas e não mexe no que já lá está. Cada item e o plano em geral aceitam ficheiros (PDF, imagens…: bilhetes, faturas), guardados **apenas neste browser** (IndexedDB) e disponíveis sem internet. A cópia de segurança (Exportar na lista de viagens) inclui estes ficheiros.
 
 ## Roteiro com várias cidades
 
@@ -103,3 +104,25 @@ Redesenho só visual (a lógica e as funcionalidades são as mesmas): paleta oce
 - **Página inicial** (`#/`): foto de paisagem em ecrã inteiro, título grande, resumo dos teus números e barra de pesquisa (origem, destino, datas, viajantes) que abre «Nova viagem» já preenchida. A lista de viagens passou para `#/viagens`.
 - **Fundo da app**: o lago de montanha (`src/assets/fundo.jpg`) no topo, dissolvido no creme; paleta bege/creme com acento bronze (tema claro por omissão; o escuro usa castanho-café).
 - **«As minhas viagens»**: mapa escuro com um fio dourado animado da origem ao destino da viagem escolhida (num roteiro, passa por todas as cidades). O mapa é desenhado pela própria app (contornos de `world-atlas`, sem mosaicos); as coordenadas vêm do Nominatim e ficam em cache.
+
+## Hotéis ao estilo Booking/Trivago
+
+- **Total da estadia** em cada hotel (preço por noite × noites × quartos, 1 quarto por cada 2 adultos), além do preço por noite.
+- **Filtros**: preço mínimo e máximo, estrelas, nota mínima, bairro, tipo, pequeno-almoço incluído, cancelamento gratuito e «só guardados».
+- **Mapa com preços**: cada hotel aparece com o preço no pino; tocar no pino leva ao cartão e passar o rato num cartão destaca o pino.
+- **Comparar lado a lado** até 4 hotéis (preço, total, nota, bairro, transportes, prós e contras).
+- **Guardar ♡** (para decidir depois, não conta para o orçamento) é diferente de **Escolher** (entra em «Minhas escolhas»).
+- **Vi o preço real**: escreve o preço que encontraste no site; passa a ser usado no total, na ordenação e ao escolher.
+- **Ver preço em**: Booking, Trivago, Google Hotéis, Expedia, Hotels.com, TripAdvisor e mapa.
+- **Tendência**: cada vez que regeneras, a app guarda a estimativa e mostra ↑/↓ face à anterior.
+
+## Navegação
+
+Os separadores da viagem estão agrupados por fase: **Planear** (Resumo, Planeador, Itinerário), **Reservar** (Hotéis, Transportes, Experiências), **Dinheiro** (Orçamento, Minhas escolhas), **Análise** (Segundo cérebro, Dashboard) e **Levar** (Plano total, Guia offline). No telemóvel a barra desliza na horizontal. «Apagar» está no menu «⋯» do cabeçalho.
+
+## Durante a viagem
+
+- **Despesas** (Em viagem): regista o que gastas, em qualquer moeda; a app converte e compara com o orçamento.
+- **Prazos**: cada item do plano final aceita «Cancelamento grátis até»; a app avisa nos 7 dias anteriores e lembra o check-in online dos voos.
+- **Calendário com lembretes (.ics)**: itens com data, check-in (24 h antes) e prazos de cancelamento, com alarme.
+- **Sugestões de bagagem** (Dashboard): com base na previsão do tempo ou no clima médio do mês, para juntar à checklist.

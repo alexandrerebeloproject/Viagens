@@ -1,5 +1,6 @@
 import { ArrowRight, Bell, Lightbulb, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { patchTrip } from '@/lib/db'
 import { caminhoDeResolucao, eConflito, todosInsights, type Insight } from '@/lib/insights'
@@ -43,19 +44,32 @@ export default function InsightsPanel({ trip, pagina, max = 4 }: { trip: Trip; p
 
 /** Sino com o nº de conflitos; os conflitos ficam escondidos até o abrires. */
 export function ConflictBell({ trip }: { trip: Trip }) {
-  const [aberto, setAberto] = useState(false)
+  const [pos, setPos] = useState<{ top: number; right: number }>()
+  const aberto = !!pos
+  const btn = useRef<HTMLButtonElement>(null)
+  const setAberto = (v: boolean | ((a: boolean) => boolean)) => {
+    const abrir = typeof v === 'function' ? v(aberto) : v
+    const r = btn.current?.getBoundingClientRect()
+    setPos(abrir ? { top: (r?.bottom ?? 0) + 8, right: window.innerWidth - (r?.right ?? window.innerWidth) } : undefined)
+  }
+  useEffect(() => {
+    if (!aberto) return
+    const fechar = () => setPos(undefined)
+    window.addEventListener('scroll', fechar); window.addEventListener('resize', fechar)
+    return () => { window.removeEventListener('scroll', fechar); window.removeEventListener('resize', fechar) }
+  }, [aberto])
   const conflitos = todosInsights(trip).filter(eConflito)
   return (
     <div className="relative">
-      <button type="button" aria-expanded={aberto} aria-controls="painel-conflitos"
+      <button ref={btn} type="button" aria-expanded={aberto} aria-controls="painel-conflitos"
         aria-label={conflitos.length ? `Conflitos: ${conflitos.length}` : 'Conflitos: nenhum'}
         onClick={() => setAberto((a) => !a)}
         className="relative inline-flex items-center rounded-full border border-white/40 bg-white/85 p-2.5 text-slate-800 shadow backdrop-blur transition hover:bg-white active:scale-95 dark:bg-slate-800/85 dark:text-slate-100">
         <Bell size={18} />
         {conflitos.length > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs font-semibold text-white">{conflitos.length}</span>}
       </button>
-      {aberto && (
-        <section id="painel-conflitos" aria-label="Conflitos" className="anim-pop absolute right-0 z-30 mt-2 w-[min(92vw,28rem)] space-y-2 rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      {pos && createPortal(
+        <section id="painel-conflitos" aria-label="Conflitos" style={{ top: pos.top, right: Math.max(8, pos.right) }} className="anim-pop fixed z-50 w-[min(92vw,28rem)] space-y-2 rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Conflitos ({conflitos.length})</h2>
             <button type="button" aria-label="Fechar conflitos" onClick={() => setAberto(false)}><X size={16} /></button>
@@ -63,7 +77,7 @@ export function ConflictBell({ trip }: { trip: Trip }) {
           {conflitos.length
             ? <ul className="max-h-[60vh] space-y-2 overflow-y-auto" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setAberto(false) }}>{conflitos.map((i) => <InsightCard key={i.id} trip={trip} i={i} />)}</ul>
             : <p className="text-sm text-slate-500">Sem conflitos. Tudo certo por agora.</p>}
-        </section>
+        </section>, document.body,
       )}
     </div>
   )

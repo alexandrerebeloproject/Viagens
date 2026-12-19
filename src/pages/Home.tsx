@@ -5,7 +5,7 @@ import { ArrowRight, Compass, Download, Plus, Upload } from 'lucide-react'
 import DestinoFoto from '@/components/DestinoFoto'
 import RotaMapa, { useCoordenadas } from '@/components/RotaMapa'
 import { nomesDaRota } from '@/lib/pontosRota'
-import { db, exportTrips, importTrips } from '@/lib/db'
+import { db, exportBackup, importTrips } from '@/lib/db'
 import { daysBetween, daysUntil, formatDate } from '@/lib/format'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -45,7 +45,7 @@ export default function Home() {
             <div className="anim-up flex flex-wrap gap-2 pt-1" style={{ '--d': '.2s' } as React.CSSProperties}>
               <Link to="/nova"><Button className="!from-sun-soft !to-sun !shadow-orange-600/30"><Plus size={16} />Nova viagem</Button></Link>
               <Button variant="secondary" className="!border-white/30 !bg-white/10 !text-white" onClick={() => fileRef.current?.click()}><Download size={16} />Importar</Button>
-              <Button variant="secondary" className="!border-white/30 !bg-white/10 !text-white" disabled={!trips?.length} onClick={() => downloadText(exportTrips(trips ?? []), 'viagens-backup.json', 'application/json')}><Upload size={16} />Exportar</Button>
+              <Button variant="secondary" className="!border-white/30 !bg-white/10 !text-white" disabled={!trips?.length} onClick={async () => downloadText(await exportBackup(trips ?? []), 'viagens-backup.json', 'application/json')}><Upload size={16} />Exportar</Button>
             </div>
           </div>
           {sel && (

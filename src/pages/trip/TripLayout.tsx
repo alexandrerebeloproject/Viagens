@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { confirmar } from '@/lib/dialogs'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -50,14 +51,22 @@ const GRUPOS: [string, string[]][] = [
 
 /** Menu «⋯» com ações raras ou perigosas (apagar), para não ficarem ao lado de «Editar». */
 function MaisOpcoes({ onApagar, rotulo }: { onApagar: () => void; rotulo: string }) {
-  const [aberto, setAberto] = useState(false)
+  const [pos, setPos] = useState<{ top: number; right: number }>()
+  const aberto = !!pos
+  const setAberto = (v: boolean | ((a: boolean) => boolean)) => {
+    const abrir = typeof v === 'function' ? v(aberto) : v
+    const r = ref.current?.getBoundingClientRect()
+    setPos(abrir && r ? { top: r.bottom + 8, right: window.innerWidth - r.right } : undefined)
+  }
   const ref = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!aberto) return
-    const fechar = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setAberto(false) }
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAberto(false) }
-    document.addEventListener('mousedown', fechar); document.addEventListener('keydown', esc)
-    return () => { document.removeEventListener('mousedown', fechar); document.removeEventListener('keydown', esc) }
+    const fechar = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node)) setPos(undefined) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPos(undefined) }
+    const rolar = () => setPos(undefined)
+    document.addEventListener('mousedown', fechar); document.addEventListener('keydown', esc); window.addEventListener('scroll', rolar)
+    return () => { document.removeEventListener('mousedown', fechar); document.removeEventListener('keydown', esc); window.removeEventListener('scroll', rolar) }
   }, [aberto])
   return (
     <div ref={ref} className="relative">
@@ -65,13 +74,13 @@ function MaisOpcoes({ onApagar, rotulo }: { onApagar: () => void; rotulo: string
         className="inline-flex items-center rounded-full border border-white/40 bg-white/20 p-2.5 text-white backdrop-blur transition hover:bg-white/30 active:scale-95">
         <MoreHorizontal size={18} />
       </button>
-      {aberto && (
-        <div role="menu" className="anim-pop absolute right-0 z-30 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 text-sm text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      {pos && createPortal(
+        <div ref={menuRef} role="menu" style={{ top: pos.top, right: pos.right }} className="anim-pop fixed z-50 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 text-sm text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
           <button type="button" role="menuitem" onClick={() => { setAberto(false); onApagar() }}
             className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50">
             <Trash2 size={16} />{rotulo}
           </button>
-        </div>
+        </div>, document.body,
       )}
     </div>
   )

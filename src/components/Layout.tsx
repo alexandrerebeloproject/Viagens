@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Home, Plane, Ticket, CalendarSearch, Gauge, Plus, Scale, Settings, Volume2, VolumeX } from 'lucide-react'
 import DialogHost from './DialogHost'
@@ -47,7 +47,7 @@ export default function Layout() {
         </button>
       </aside>
       <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 p-4 pb-28 md:p-8 md:pb-10">
-        <div key={pathname.split('/').slice(0, 3).join('/')} className="page-enter mx-auto max-w-6xl"><Outlet /></div>
+        <div key={pathname.split('/').slice(0, 3).join('/')} className="page-enter mx-auto max-w-6xl"><Suspense fallback={<div role="status" aria-label="A carregar" className="space-y-3"><div className="skeleton h-40 rounded-3xl" /><div className="skeleton h-10 w-2/3 rounded-full" /></div>}><Outlet /></Suspense></div>
       </main>
       <nav
         aria-label="Principal"
