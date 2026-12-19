@@ -203,7 +203,8 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
   const generatedAt = trip.modules.hotels?.generatedAt
   useEffect(() => {
     if (!generatedAt || d.hoteis.every((h) => trip.historicoPrecos?.[h.nome]?.some((x) => x.em === generatedAt) || !midMoney(h.precoMedioNoite))) return
-    void patchTrip(trip.id, (t) => ({ historicoPrecos: juntarHistorico(t.historicoPrecos, d.hoteis, generatedAt) }))
+    // Melhor esforço: o histórico não é crítico (e a viagem pode já não existir).
+    patchTrip(trip.id, (t) => ({ historicoPrecos: juntarHistorico(t.historicoPrecos, d.hoteis, generatedAt) })).catch(() => undefined)
   }, [generatedAt, d.hoteis, trip.id, trip.historicoPrecos])
 
   const precoDe = useMemo(() => precoDeTrip(trip), [trip])
