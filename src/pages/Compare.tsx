@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { PageHeader } from '@/components/PageHeader'
 import { Link, useNavigate } from 'react-router-dom'
 import { Loader2, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -93,8 +94,8 @@ export default function Compare() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Comparar destinos</h1>
-      <form onSubmit={(e) => void submit(e)} className="max-w-3xl space-y-4">
+      <PageHeader sobretitulo="Decidir" titulo="Comparar destinos">Põe até cinco destinos lado a lado: custos, clima e o que cada um tem para ti.</PageHeader>
+      <form onSubmit={(e) => void submit(e)} className="vidro max-w-3xl space-y-4 rounded-3xl p-5">
         <fieldset className="space-y-2">
           <legend className="font-medium">Destinos (2 a 5)</legend>
           {destinos.map((d, i) => (

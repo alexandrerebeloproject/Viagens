@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PageHeader } from '@/components/PageHeader'
 import { useSettings } from '@/store/settingsStore'
 import { Card } from '@/components/ui/Card'
 import { Field } from '@/components/ui/Field'
@@ -26,7 +27,7 @@ export default function Settings() {
 
   return (
     <div className="max-w-xl space-y-4">
-      <h1 className="text-2xl font-bold">Definições</h1>
+      <PageHeader sobretitulo="Ajustes" titulo="Definições">A chave de API e as preferências ficam só neste navegador.</PageHeader>
       <Card className="space-y-4">
         <h2 className="font-semibold">Motor de IA</h2>
         <Field label="Fornecedor">
