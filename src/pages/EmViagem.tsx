@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { confirmar } from '@/lib/dialogs'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
+import { BellRing, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import Ficheiros from '@/components/Ficheiros'
+import Despesas from '@/components/Despesas'
+import { downloadText } from '@/lib/download'
+import { buildIcsPlano } from '@/lib/export/ics'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Field } from '@/components/ui/Field'
@@ -30,6 +33,7 @@ function Formulario({ inicial, onGuardar, onCancelar }: { inicial: ItemPlano; on
         <Field label="Nº de reserva / código"><input value={v.referencia ?? ''} onChange={(e) => set('referencia', e.target.value || undefined)} /></Field>
         <Field label="Preço total"><input type="number" min={0} step="0.01" value={v.preco ?? ''} onChange={(e) => set('preco', e.target.value === '' ? undefined : Number(e.target.value))} /></Field>
         <Field label="Link"><input value={v.link ?? ''} onChange={(e) => set('link', e.target.value || undefined)} placeholder="https://…" /></Field>
+        <Field label="Cancelamento grátis até" hint="Recebes um aviso nos dias anteriores"><input type="date" value={v.cancelarAte ?? ''} onChange={(e) => set('cancelarAte', e.target.value || undefined)} /></Field>
       </div>
       <Field label="Notas"><textarea rows={2} value={v.notas ?? ''} onChange={(e) => set('notas', e.target.value || undefined)} /></Field>
       <div className="flex gap-2"><Button type="submit"><Check size={16} />Guardar</Button><Button type="button" variant="secondary" onClick={onCancelar}>Cancelar</Button></div>
@@ -52,6 +56,7 @@ function Linha({ trip, i }: { trip: Trip; i: ItemPlano }) {
               {i.local && <p className="text-slate-500">{i.local}</p>}
               {i.referencia && <p>Reserva: <strong className="font-mono">{i.referencia}</strong></p>}
               {i.notas && <p className="text-slate-500">{i.notas}</p>}
+              {i.cancelarAte && <p className="text-amber-700 dark:text-amber-400">Cancelamento grátis até {formatDate(i.cancelarAte)}</p>}
               {i.preco != null && i.preco > 0 && <p className="text-slate-500">{formatMoney(i.preco, i.moeda ?? trip.moeda)}</p>}
             </div>
             <div className="flex items-center gap-3 text-sm">
@@ -83,6 +88,16 @@ export function PlanoFinalView({ trip }: { trip: Trip }) {
         </div>
         <Link className="text-sm underline" to={trip.etapas ? `/viagem/${trip.id}` : `/viagem/${trip.id}/escolhas`}>{trip.etapas ? 'Ver o roteiro' : 'Ver «Minhas escolhas»'}{novas > 0 ? ` (${novas} novo(s) por acrescentar)` : ''}</Link>
       </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => downloadText(buildIcsPlano(trip), `${trip.titulo.replace(/[^\w-]+/g, '_')}-lembretes.ics`, 'text/calendar;charset=utf-8')}><BellRing size={16} />Calendário com lembretes (.ics)</Button>
+      </div>
+      <p className="-mt-2 text-xs text-slate-500">Cada item com data, o check-in online dos voos (24 h antes) e o último dia para cancelar sem custos, com alarme. Importa no Google Calendar, Outlook ou iPhone.</p>
+
+      <Card className="space-y-2">
+        <h2 className="font-semibold">Despesas da viagem</h2>
+        <Despesas trip={trip} />
+      </Card>
 
       <Card className="space-y-2">
         <h2 className="font-semibold">Documentos gerais</h2>

@@ -6,6 +6,7 @@ import { Stat } from '@/components/ui/Stat'
 import Forecast from '@/components/Forecast'
 import Disclaimer from '@/components/Disclaimer'
 import { InsightCard } from '@/components/InsightsPanel'
+import SugestoesBagagem from '@/components/SugestoesBagagem'
 import { Section } from '@/components/Section'
 import { eConflito, todosInsights } from '@/lib/insights'
 import { DiasBarras, GastoDonut, Map } from '@/components/Lazy'
@@ -105,6 +106,7 @@ export default function Dashboard({ trip }: { trip: Trip }) {
         )}
         <ChecklistManager trip={trip} />
       </Section>
+      <Section title="Sugestões de bagagem"><SugestoesBagagem trip={trip} /></Section>
       <Section title="Contactos úteis"><ContactsManager trip={trip} /></Section>
       {previsaoAplicavel(trip) && <Section title="Previsão do tempo (16 dias)"><Forecast trip={trip} /></Section>}
 
