@@ -39,6 +39,31 @@ export interface HotelFiltros {
   tipo?: string
   pequenoAlmoco?: boolean
   cancelamentoGratis?: boolean
+  /** Preferências de localização (ex.: «Perto do aeroporto»); todas têm de se cumprir. */
+  perto?: string[]
+}
+
+/** Opções de localização do painel de filtros (as mesmas das Preferências de pesquisa). */
+export const PERTO_OPCOES = ['Perto do centro histórico', 'Perto da estação de comboio', 'Perto do aeroporto', 'Perto do metro', 'Perto da praia', 'Zona tranquila', 'Zona com vida noturna', 'Com estacionamento'] as const
+
+const PADROES: Record<string, RegExp> = {
+  'Perto do centro histórico': /centro|hist[óo]ric|old town|baixa|cidade velha|catedral|\bsé\s/i,
+  'Perto da estação de comboio': /esta[çc][ãa]o|comboio|ferrovi|train|railway/i,
+  'Perto do aeroporto': /aeroporto|airport/i,
+  'Perto do metro': /\bmetro\b|subway|underground/i,
+  'Perto da praia': /praia|beach|mar\b|oceano/i,
+  'Zona tranquila': /tranquil|sosseg|calm|sil[êe]nci|rural|quint/i,
+  'Zona com vida noturna': /vida noturna|noturn|bares|nightlife|animad/i,
+  'Com estacionamento': /estacionamento|parking|garagem|\bparque de estacionamento/i,
+}
+
+/** O hotel cumpre a preferência? Procura nos dados do hotel (morada, transportes, vantagens, distâncias…). Preferências desconhecidas não excluem. */
+export function cumprePerto(h: Hotel, pref: string): boolean {
+  if (pref === 'Perto do centro histórico' && h.distanciaAtracoes.some((d) => d.minutosAPe <= 20)) return true
+  const re = PADROES[pref]
+  if (!re) return true
+  const texto = [h.localizacao.bairro, h.localizacao.morada, h.acessoTransportes, ...h.vantagens, ...h.perfilIdeal, ...h.distanciaAtracoes.filter((d) => d.minutosAPe <= 20).map((d) => d.atracao)].filter(Boolean).join(' · ')
+  return re.test(texto)
 }
 
 export const bairroDe = (h: Hotel) => h.localizacao.bairro?.trim() || undefined
@@ -55,6 +80,7 @@ export function filtrarHoteis(hoteis: Hotel[], f: HotelFiltros, precoDe: PrecoDe
     if (f.tipo && tipoDe(h) !== f.tipo) return false
     if (f.pequenoAlmoco && !h.pequenoAlmoco) return false
     if (f.cancelamentoGratis && !h.cancelamentoGratis) return false
+    if (f.perto?.length && !f.perto.every((p) => cumprePerto(h, p))) return false
     return true
   })
 }

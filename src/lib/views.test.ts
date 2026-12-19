@@ -90,3 +90,19 @@ describe('hotéis: filtros, totais e histórico', async () => {
     expect(estaGuardado(t, 'hotel x')).toBe(true)
   })
 })
+
+describe('hotéis: filtro de localização', async () => {
+  const { cumprePerto, filtrarHoteis } = await import('./hotelsView')
+  const h = (extra: Record<string, unknown>) => ({ nome: 'X', localizacao: { nome: 'X' }, categoria: 3, precoMedioNoite: { min: 50, max: 70, moeda: 'EUR' }, vantagens: [], desvantagens: [], distanciaAtracoes: [], acessoTransportes: '', perfilIdeal: [], relacaoQualidadePreco: 7, ...extra }) as never
+  it('reconhece estação, aeroporto, metro e centro', () => {
+    expect(cumprePerto(h({ acessoTransportes: 'A 3 min da estação de São Bento' }), 'Perto da estação de comboio')).toBe(true)
+    expect(cumprePerto(h({ acessoTransportes: 'Shuttle para o aeroporto' }), 'Perto do aeroporto')).toBe(true)
+    expect(cumprePerto(h({ acessoTransportes: 'A 500 metros da praça' }), 'Perto do metro')).toBe(false)
+    expect(cumprePerto(h({ distanciaAtracoes: [{ atracao: 'Sé', km: 0.5, minutosAPe: 6 }] }), 'Perto do centro histórico')).toBe(true)
+    expect(cumprePerto(h({ desvantagens: ['longe do centro'] }), 'Perto do centro histórico')).toBe(false)
+  })
+  it('filtra exigindo todas as localizações escolhidas', () => {
+    const hs = [h({ nome: 'A', acessoTransportes: 'metro e estação de comboio' }), h({ nome: 'B', acessoTransportes: 'metro' })]
+    expect(filtrarHoteis(hs, { perto: ['Perto do metro', 'Perto da estação de comboio'] }).map((x: { nome: string }) => x.nome)).toEqual(['A'])
+  })
+})

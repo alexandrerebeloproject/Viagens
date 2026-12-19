@@ -62,13 +62,10 @@ export default function MapView({ markers, height = 380, route = false, onSelect
   return (
     <div className="space-y-2">
       <div style={{ height }} className="relative isolate z-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-        <MapContainer center={[markers[0].lat, markers[0].lon]} zoom={13} scrollWheelZoom={false} zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} style={{ height: '100%', width: '100%' }}>
+        <MapContainer center={[markers[0].lat, markers[0].lon]} zoom={13} scrollWheelZoom zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} style={{ height: '100%', width: '100%' }}>
           <LayersControl position="topright">
             <LayersControl.BaseLayer checked name="Mapa">
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            </LayersControl.BaseLayer>
-            <LayersControl.BaseLayer name="Terreno">
-              <TileLayer maxZoom={17} subdomains="abc" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="http://viewfinderpanoramas.org">SRTM</a> | &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png" />
             </LayersControl.BaseLayer>
             <LayersControl.BaseLayer name="Satélite">
               <TileLayer maxZoom={18} attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community" url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
