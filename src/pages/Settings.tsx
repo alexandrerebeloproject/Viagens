@@ -8,7 +8,6 @@ import { listGeminiModels, testGeminiConnection } from '@/lib/gemini-ping'
 import { listAnthropicModels, testAnthropicConnection } from '@/lib/anthropic-ping'
 import { FORNECEDORES, trocarFornecedor } from '@/lib/providers'
 import type { Settings as S } from '@/lib/types'
-import { MODELO_IMAGEM, chaveGemini } from '@/lib/capa'
 
 export default function Settings() {
   const { settings, update } = useSettings()
@@ -62,16 +61,6 @@ export default function Settings() {
           </Button>
           {status && <span role="status" className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>{status.message}</span>}
         </div>
-      </Card>
-      <Card className="space-y-4">
-        <h2 className="font-semibold">Capas das viagens com IA</h2>
-        <label className="flex items-start gap-2 text-sm font-normal">
-          <input type="checkbox" className="mt-1" checked={settings.capasIA !== false} onChange={(e) => void update({ capasIA: e.target.checked })} />
-          <span><strong>Criar a capa ao criar uma viagem</strong>: uma fotografia ao pôr do sol que junta os monumentos mais conhecidos das cidades a visitar. Usa a chave do Gemini{chaveGemini(settings) ? '' : ' (ainda não tens nenhuma guardada)'}. Os modelos de imagem podem não estar incluídos no plano gratuito da Google. Podes também criar ou refazer a capa no menu «⋯» de cada viagem.</span>
-        </label>
-        <Field label="Modelo de imagem do Gemini" hint={`Por omissão: ${MODELO_IMAGEM}. Muda-o se a Google lançar um modelo de imagem mais recente.`}>
-          <input value={settings.modeloImagem ?? ''} placeholder={MODELO_IMAGEM} onChange={(e) => void update({ modeloImagem: e.target.value })} />
-        </Field>
       </Card>
       <Card className="space-y-4">
         <h2 className="font-semibold">Preferências</h2>

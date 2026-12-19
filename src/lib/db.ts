@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Capa, CacheEntry, ChatMessage, Ficheiro, ModuleKey, ModuleResult, Settings, Trip, TravelerProfile } from './types'
+import type { CacheEntry, ChatMessage, Ficheiro, ModuleKey, ModuleResult, Settings, Trip, TravelerProfile } from './types'
 
 export const defaultProfile: TravelerProfile = {
   tipo: 'casal',
@@ -31,7 +31,6 @@ class ViagensDB extends Dexie {
   cache!: EntityTable<CacheEntry, 'key'>
   chats!: EntityTable<ChatMessage, 'id'>
   ficheiros!: EntityTable<Ficheiro, 'id'>
-  capas!: EntityTable<Capa, 'tripId'>
 
   constructor(name = 'viagens') {
     super(name)
@@ -42,7 +41,6 @@ class ViagensDB extends Dexie {
       chats: '++id, tripId, createdAt',
     })
     this.version(2).stores({ ficheiros: 'id, tripId, itemId' })
-    this.version(3).stores({ capas: 'tripId' })
   }
 }
 
@@ -115,9 +113,8 @@ export async function updateModuleData<T>(tripId: string, key: ModuleKey, update
 }
 
 export async function deleteTrip(id: string) {
-  await db.transaction('rw', [db.trips, db.chats, db.ficheiros, db.capas], async () => {
+  await db.transaction('rw', db.trips, db.chats, db.ficheiros, async () => {
     await db.trips.delete(id)
-    await db.capas.delete(id)
     await db.ficheiros.where('tripId').equals(id).delete()
     await db.chats.where('tripId').equals(id).delete()
   })
