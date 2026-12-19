@@ -57,7 +57,7 @@ export async function guardarRoteiro(dados: DadosRoteiro, etapas: EtapaForm[], e
     ...pai0, ...dados, titulo: dados.titulo.trim() || `Roteiro ${destinoDoRoteiro(cidades)}`, origem: dados.origem.trim(),
     destino: destinoDoRoteiro(cidades), etapas: etapasFinal,
   }
-  await db.transaction('rw', [db.trips, db.chats, db.ficheiros, db.capas], async () => {
+  await db.transaction('rw', db.trips, db.chats, db.ficheiros, async () => {
     await saveTrip(pai)
     for (const [i, e] of etapasFinal.entries()) {
       const filhaAtual = await db.trips.get(e.tripId)
@@ -71,7 +71,7 @@ export async function guardarRoteiro(dados: DadosRoteiro, etapas: EtapaForm[], e
     }
     // cidades retiradas do roteiro
     for (const f of await db.trips.filter((t) => t.filhaDe === pai.id && !etapasFinal.some((e) => e.tripId === t.id)).toArray()) {
-      await db.trips.delete(f.id); await db.capas.delete(f.id); await db.ficheiros.where('tripId').equals(f.id).delete(); await db.chats.where('tripId').equals(f.id).delete()
+      await db.trips.delete(f.id); await db.ficheiros.where('tripId').equals(f.id).delete(); await db.chats.where('tripId').equals(f.id).delete()
     }
   })
   return (await db.trips.get(pai.id))!
@@ -79,8 +79,8 @@ export async function guardarRoteiro(dados: DadosRoteiro, etapas: EtapaForm[], e
 
 export async function apagarRoteiro(pai: Trip) {
   const ids = [pai.id, ...(pai.etapas ?? []).map((e) => e.tripId)]
-  await db.transaction('rw', [db.trips, db.chats, db.ficheiros, db.capas], async () => {
-    for (const id of ids) { await db.trips.delete(id); await db.capas.delete(id); await db.chats.where('tripId').equals(id).delete(); await db.ficheiros.where('tripId').equals(id).delete() }
+  await db.transaction('rw', db.trips, db.chats, db.ficheiros, async () => {
+    for (const id of ids) { await db.trips.delete(id); await db.chats.where('tripId').equals(id).delete(); await db.ficheiros.where('tripId').equals(id).delete() }
   })
 }
 

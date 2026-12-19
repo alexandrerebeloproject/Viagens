@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, Compass, Download, Loader2, MapPin, Plus, Ticket, Upload } from 'lucide-react'
-import CapaViagem from '@/components/CapaViagem'
-import { criarCapasEmFalta, tentarCapasDeNovo, useProgressoCapas } from '@/lib/capa'
+import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, Compass, Download, MapPin, Plus, Ticket, Upload } from 'lucide-react'
+import DestinoFoto from '@/components/DestinoFoto'
 import RotaMapa, { useCoordenadas } from '@/components/RotaMapa'
 import { nomesDaRota } from '@/lib/pontosRota'
 import { db, exportBackup, importTrips } from '@/lib/db'
@@ -29,12 +28,6 @@ export default function Home() {
   }
 
   const visiveis = trips?.filter((t) => !t.filhaDe) ?? []
-  const progressoCapas = useProgressoCapas()
-  const idsVisiveis = visiveis.map((t) => t.id).join(',')
-  useEffect(() => {
-    // Viagens criadas antes das capas com IA: cria-as em segundo plano (uma tentativa por sessão).
-    if (idsVisiveis && trips) void criarCapasEmFalta(trips)
-  }, [idsVisiveis]) // eslint-disable-line react-hooks/exhaustive-deps
   const [selId, setSelId] = useState<string>()
   const sel = visiveis.find((t) => t.id === selId) ?? visiveis[0]
   const nomes = sel ? nomesDaRota(sel) : []
@@ -104,7 +97,7 @@ export default function Home() {
                   {futuras.slice(0, 3).map((t) => (
                     <li key={t.id}>
                       <Link to={`/viagem/${t.id}`} onMouseEnter={() => setSelId(t.id)} onFocus={() => setSelId(t.id)} className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-white/10">
-                        <CapaViagem trip={t} zoom={false} className="h-11 w-11 shrink-0 rounded-lg" />
+                        <DestinoFoto destino={t.etapas?.[0]?.cidade ?? t.destino} zoom={false} className="h-11 w-11 shrink-0 rounded-lg" />
                         <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{t.titulo}</span><span className="block text-[11px] text-white/60">{formatDate(t.dataInicio)}</span></span>
                         <span className="text-[11px] font-semibold text-gold-soft">{daysUntil(t.dataInicio)} d</span>
                       </Link>
@@ -118,9 +111,6 @@ export default function Home() {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Importar ficheiro" onChange={(e) => void onImport(e.target.files?.[0])} />
       </section>
       {msg && <p role="status" className="text-sm">{msg}</p>}
-      {progressoCapas && (progressoCapas.erro
-        ? <p role="status" className="text-sm text-amber-700 dark:text-amber-300">Capas com IA por criar: {progressoCapas.erro} <button type="button" className="font-semibold underline" onClick={() => { if (trips) void tentarCapasDeNovo(trips) }}>Tentar de novo</button></p>
-        : <p role="status" className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 size={14} className="animate-spin" />A criar as capas das viagens com IA ({progressoCapas.feitas} de {progressoCapas.total})…</p>)}
       {trips && trips.length === 0 && (
         <Card className="space-y-3 py-10 text-center"><Compass size={40} className="mx-auto text-gold" style={{ animation: 'float 4s ease-in-out infinite' }} /><p>Ainda não tens viagens.</p><Link to="/nova"><Button>Planear a primeira viagem</Button></Link></Card>
       )}
@@ -131,7 +121,7 @@ export default function Home() {
           const dias = daysBetween(t.dataInicio, t.dataFim)
           return (
             <Link key={t.id} to={`/viagem/${t.id}`} onMouseEnter={() => setSelId(t.id)} onFocus={() => setSelId(t.id)} className="anim-up group" style={atraso(Math.min(i, 8) * 0.06)}>
-              <CapaViagem trip={t} className="h-80 rounded-[1.75rem] border border-white/20 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] transition duration-300 group-hover:-translate-y-1 group-hover:border-gold/60">
+              <DestinoFoto destino={t.etapas?.[0]?.cidade ?? t.destino} className="h-80 rounded-[1.75rem] border border-white/20 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] transition duration-300 group-hover:-translate-y-1 group-hover:border-gold/60">
                 <div className="flex h-full flex-col justify-between p-3 text-white">
                   <div className="flex flex-wrap gap-2 p-1 text-[11px] font-semibold">
                     {until !== undefined && until >= 0 && <span className="rounded-full border border-gold/50 bg-slate-950/45 px-3 py-1 text-gold-soft backdrop-blur-md">Faltam {until} dia(s)</span>}
@@ -146,7 +136,7 @@ export default function Home() {
                     <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 transition group-hover:border-gold group-hover:bg-gold/25"><ArrowRight size={16} /></span>
                   </div>
                 </div>
-              </CapaViagem>
+              </DestinoFoto>
             </Link>
           )
         })}

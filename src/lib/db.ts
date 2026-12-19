@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Capa, CacheEntry, ChatMessage, Ficheiro, ModuleKey, ModuleResult, Settings, Trip, TravelerProfile } from './types'
+import type { CacheEntry, ChatMessage, Ficheiro, ModuleKey, ModuleResult, Settings, Trip, TravelerProfile } from './types'
 
 export const defaultProfile: TravelerProfile = {
   tipo: 'casal',
@@ -25,13 +25,12 @@ export const defaultSettings: Settings = {
   pesquisaWeb: true,
 }
 
-class ViagensDB extends Dexie {
+export class ViagensDB extends Dexie {
   trips!: EntityTable<Trip, 'id'>
   settings!: EntityTable<Settings, 'id'>
   cache!: EntityTable<CacheEntry, 'key'>
   chats!: EntityTable<ChatMessage, 'id'>
   ficheiros!: EntityTable<Ficheiro, 'id'>
-  capas!: EntityTable<Capa, 'tripId'>
 
   constructor(name = 'viagens') {
     super(name)
@@ -42,7 +41,8 @@ class ViagensDB extends Dexie {
       chats: '++id, tripId, createdAt',
     })
     this.version(2).stores({ ficheiros: 'id, tripId, itemId' })
-    this.version(3).stores({ capas: 'tripId' })
+    // As capas criadas com IA foram retiradas: apaga a tabela (e as imagens) de quem já a tinha.
+    this.version(4).stores({ capas: null })
   }
 }
 
@@ -115,9 +115,8 @@ export async function updateModuleData<T>(tripId: string, key: ModuleKey, update
 }
 
 export async function deleteTrip(id: string) {
-  await db.transaction('rw', [db.trips, db.chats, db.ficheiros, db.capas], async () => {
+  await db.transaction('rw', db.trips, db.chats, db.ficheiros, async () => {
     await db.trips.delete(id)
-    await db.capas.delete(id)
     await db.ficheiros.where('tripId').equals(id).delete()
     await db.chats.where('tripId').equals(id).delete()
   })

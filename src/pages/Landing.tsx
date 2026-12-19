@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, Calendar, MapPin, Plane, Search, Users, Volume2, VolumeX } from 'lucide-react'
 import fundo from '@/assets/fundo.jpg'
-import CapaViagem from '@/components/CapaViagem'
+import DestinoFoto from '@/components/DestinoFoto'
 import DialogHost from '@/components/DialogHost'
 import { db } from '@/lib/db'
 import { daysUntil, formatDate } from '@/lib/format'
@@ -59,9 +59,9 @@ export default function Landing() {
           </div>
           {proxima && (
             <Link to={`/viagem/${proxima.id}`} className="anim-up group hidden w-72 lg:block" style={{ '--d': '.3s' } as React.CSSProperties}>
-              <CapaViagem trip={proxima} className="h-44 rounded-3xl ring-1 ring-white/30 transition group-hover:-translate-y-1">
+              <DestinoFoto destino={proxima.etapas?.[0]?.cidade ?? proxima.destino} className="h-44 rounded-3xl ring-1 ring-white/30 transition group-hover:-translate-y-1">
                 <div className="flex h-full flex-col justify-end p-4"><p className="text-xs font-semibold uppercase tracking-widest text-gold-soft">A seguir · {daysUntil(proxima.dataInicio)} dia(s)</p><p className="font-display text-xl">{proxima.titulo}</p><p className="text-xs text-white/80">{formatDate(proxima.dataInicio)}</p></div>
-              </CapaViagem>
+              </DestinoFoto>
             </Link>
           )}
         </div>
