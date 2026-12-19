@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, Compass, Download, MapPin, Plus, Ticket, Upload } from 'lucide-react'
+import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, Compass, Download, Loader2, MapPin, Plus, Ticket, Upload } from 'lucide-react'
 import CapaViagem from '@/components/CapaViagem'
+import { criarCapasEmFalta, useProgressoCapas } from '@/lib/capa'
 import RotaMapa, { useCoordenadas } from '@/components/RotaMapa'
 import { nomesDaRota } from '@/lib/pontosRota'
 import { db, exportBackup, importTrips } from '@/lib/db'
@@ -28,6 +29,12 @@ export default function Home() {
   }
 
   const visiveis = trips?.filter((t) => !t.filhaDe) ?? []
+  const progressoCapas = useProgressoCapas()
+  const idsVisiveis = visiveis.map((t) => t.id).join(',')
+  useEffect(() => {
+    // Viagens criadas antes das capas com IA: cria-as em segundo plano (uma tentativa por sessão).
+    if (idsVisiveis && trips) void criarCapasEmFalta(trips)
+  }, [idsVisiveis]) // eslint-disable-line react-hooks/exhaustive-deps
   const [selId, setSelId] = useState<string>()
   const sel = visiveis.find((t) => t.id === selId) ?? visiveis[0]
   const nomes = sel ? nomesDaRota(sel) : []
@@ -111,6 +118,9 @@ export default function Home() {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Importar ficheiro" onChange={(e) => void onImport(e.target.files?.[0])} />
       </section>
       {msg && <p role="status" className="text-sm">{msg}</p>}
+      {progressoCapas && (progressoCapas.erro
+        ? <p role="status" className="text-sm text-amber-700 dark:text-amber-300">Não foi possível criar as capas com IA ({progressoCapas.feitas} de {progressoCapas.total} feitas): {progressoCapas.erro} Ficam as fotos dos destinos; podes tentar de novo no menu «⋯» de cada viagem.</p>
+        : <p role="status" className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 size={14} className="animate-spin" />A criar as capas das viagens com IA ({progressoCapas.feitas} de {progressoCapas.total})…</p>)}
       {trips && trips.length === 0 && (
         <Card className="space-y-3 py-10 text-center"><Compass size={40} className="mx-auto text-gold" style={{ animation: 'float 4s ease-in-out infinite' }} /><p>Ainda não tens viagens.</p><Link to="/nova"><Button>Planear a primeira viagem</Button></Link></Card>
       )}
