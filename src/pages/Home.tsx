@@ -43,7 +43,7 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/85 via-slate-950/30 to-slate-950/10" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/30" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-[radial-gradient(ellipse_at_40%_100%,rgb(226_184_107/.22),transparent_70%)]" />
-        <div className="grid min-h-[30rem] gap-6 p-5 sm:p-9 lg:grid-cols-[1fr_19rem]">
+        <div className="grid min-h-[30rem] gap-6 p-5 sm:p-9 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-[1fr_19rem]">
           <div className="flex flex-col justify-between gap-8">
             <div className="max-w-xl space-y-4">
               <p className="sobretitulo anim-up !text-gold">O teu consultor de viagens</p>
