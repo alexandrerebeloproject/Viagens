@@ -71,6 +71,58 @@ export async function gerarImagem(o: { apiKey: string; model: string; prompt: st
   throw new LLMError('invalid', 'o modelo não devolveu nenhuma imagem; confirma em Definições que o modelo de imagem gera imagens')
 }
 
+const POLLINATIONS = 'https://image.pollinations.ai/prompt/'
+
+/** URL do Pollinations (gratuito, sem chave) para o pedido dado. `semente` muda a imagem ao refazer. */
+export function urlPollinations(prompt: string, semente: number): string {
+  const q = new URLSearchParams({ width: '1344', height: '768', model: 'flux', nologo: 'true', enhance: 'false', seed: String(semente), referrer: 'rabbelos-travel' })
+  return `${POLLINATIONS}${encodeURIComponent(prompt)}?${q}`
+}
+
+/** Gera uma imagem com o Pollinations e devolve-a como Blob. */
+export async function gerarImagemPollinations(o: { prompt: string; semente?: number; signal?: AbortSignal; timeoutMs?: number }): Promise<Blob> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort('timeout'), o.timeoutMs ?? 120000)
+  const onAbort = () => ctrl.abort('cancelled')
+  o.signal?.addEventListener('abort', onAbort)
+  try {
+    let res: Response
+    try {
+      res = await fetch(urlPollinations(o.prompt, o.semente ?? Math.floor(Math.random() * 1e9)), { signal: ctrl.signal })
+    } catch {
+      throw new LLMError(o.signal?.aborted ? 'cancelled' : ctrl.signal.aborted ? 'timeout' : 'network')
+    }
+    if (!res.ok) throw errorFromStatus(res.status, await res.text().catch(() => ''))
+    const blob = await res.blob()
+    if (!blob.type.startsWith('image/') || blob.size < 1000) throw new LLMError('invalid', 'o gerador não devolveu uma imagem')
+    return blob
+  } finally {
+    clearTimeout(timer)
+    o.signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+/** Mensagem curta para os erros das capas (sem o texto técnico do serviço). */
+export function erroCapaCurto(e: unknown, gerador: 'pollinations' | 'gemini' = 'pollinations'): string {
+  const kind = e instanceof LLMError ? e.kind : undefined
+  if (!kind) return (e as Error)?.message || 'Erro desconhecido.'
+  if (gerador === 'gemini') {
+    if (kind === 'quota') return 'O teu plano do Gemini não inclui imagens. Em Definições, escolhe o gerador gratuito (Pollinations) ou ativa a faturação na Google.'
+    if (kind === 'auth') return 'A chave do Gemini é inválida. Verifica-a em Definições.'
+    if (kind === 'model') return 'Modelo de imagem do Gemini não encontrado. Verifica-o em Definições.'
+  }
+  if (kind === 'quota' || kind === 'overloaded') return 'O gerador de imagens está ocupado. Tenta de novo daqui a uns minutos.'
+  if (kind === 'network') return 'Sem ligação ao gerador de imagens. Verifica a rede.'
+  if (kind === 'timeout') return 'O gerador de imagens demorou demasiado. Tenta de novo.'
+  if (kind === 'blocked') return 'O pedido de imagem foi bloqueado pelo gerador.'
+  return 'O gerador de imagens não devolveu uma imagem. Tenta de novo.'
+}
+
+const geradorDe = (s: Settings) => s.geradorCapas ?? 'pollinations'
+
+/** Há tudo o que é preciso para criar capas (opção ligada e, no Gemini, uma chave). */
+export const podeCriarCapas = (s: Settings) => s.capasIA !== false && (geradorDe(s) === 'pollinations' || !!chaveGemini(s))
+
 // Estado das capas em criação (para mostrar «A criar a capa…» em qualquer página).
 type Estado = { aGerar: boolean; erro?: string }
 let estados: Record<string, Estado> = {}
@@ -90,19 +142,21 @@ export function useEstadoCapa(tripId: string): Estado | undefined {
 export async function criarCapa(trip: Pick<Trip, 'id' | 'destino' | 'etapas'>, settings?: Settings): Promise<void> {
   if (estados[trip.id]?.aGerar) return
   const s = settings ?? (await getSettings())
+  const gerador = geradorDe(s)
   const apiKey = chaveGemini(s)
-  if (!apiKey) throw new Error('Para criar a capa com IA é preciso uma chave do Gemini em Definições.')
-  const model = s.modeloImagem?.trim() || MODELO_IMAGEM
+  if (gerador === 'gemini' && !apiKey) throw new Error('Para criar a capa com o Gemini é preciso uma chave do Gemini em Definições (ou escolhe o gerador gratuito).')
+  const model = gerador === 'gemini' ? s.modeloImagem?.trim() || MODELO_IMAGEM : 'pollinations/flux'
   definir(trip.id, { aGerar: true })
   try {
-    const blob = await gerarImagem({ apiKey, model, prompt: promptCapa(cidadesDaViagem(trip)) })
+    const prompt = promptCapa(cidadesDaViagem(trip))
+    const blob = gerador === 'gemini' ? await gerarImagem({ apiKey: apiKey!, model, prompt }) : await gerarImagemPollinations({ prompt })
     // A viagem pode ter sido apagada entretanto.
     if (await db.trips.get(trip.id)) await db.capas.put({ tripId: trip.id, blob, cidades: chaveCapa(trip), modelo: model, criadaEm: new Date().toISOString() })
     definir(trip.id, undefined)
   } catch (e) {
-    const erro = (e as Error).message
+    const erro = erroCapaCurto(e, gerador)
     definir(trip.id, { aGerar: false, erro })
-    throw e
+    throw new Error(erro, { cause: e })
   }
 }
 
@@ -110,7 +164,7 @@ export async function criarCapa(trip: Pick<Trip, 'id' | 'destino' | 'etapas'>, s
 export async function capaAutomatica(trip: Pick<Trip, 'id' | 'destino' | 'etapas'>): Promise<void> {
   try {
     const s = await getSettings()
-    if (s.capasIA === false || !chaveGemini(s)) return
+    if (!podeCriarCapas(s)) return
     await criarCapa(trip, s)
   } catch { /* fica a foto da Wikipédia; o erro aparece na capa */ }
 }
@@ -135,7 +189,7 @@ const definirProg = (p: Progresso | undefined) => { progresso = p; ouvintesProg.
 export function useProgressoCapas(): Progresso | undefined {
   return useSyncExternalStore((f) => { ouvintesProg.add(f); return () => { ouvintesProg.delete(f) } }, () => progresso)
 }
-const CHAVE_TENTADAS = 'capas-ia-tentadas'
+const CHAVE_TENTADAS = 'capas-ia-tentadas-v2'
 const tentadas = (): Set<string> => { try { return new Set(JSON.parse(sessionStorage.getItem(CHAVE_TENTADAS) ?? '[]') as string[]) } catch { return new Set() } }
 const marcarTentada = (id: string) => { try { sessionStorage.setItem(CHAVE_TENTADAS, JSON.stringify([...tentadas(), id])) } catch { /* sem sessionStorage */ } }
 
@@ -145,7 +199,7 @@ export async function criarCapasEmFalta(trips: Pick<Trip, 'id' | 'destino' | 'et
   aCorrer = true
   try {
     const s = await getSettings()
-    if (s.capasIA === false || !chaveGemini(s)) return
+    if (!podeCriarCapas(s)) return
     const existentes = new Set(await db.capas.toCollection().primaryKeys())
     const ja = tentadas()
     const falta = trips.filter((t) => !t.filhaDe && !existentes.has(t.id) && !ja.has(t.id))
@@ -159,12 +213,20 @@ export async function criarCapasEmFalta(trips: Pick<Trip, 'id' | 'destino' | 'et
         definirProg({ feitas: ++feitas, total: falta.length })
       } catch (e) {
         definirProg({ feitas, total: falta.length, erro: (e as Error).message })
-        // Quota, chave ou modelo: as seguintes falhariam pelo mesmo motivo.
-        if (e instanceof LLMError && ['quota', 'auth', 'model', 'network'].includes(e.kind)) return
+        // Quota, chave, modelo ou rede: as seguintes falhariam pelo mesmo motivo.
+        const causa = (e as Error).cause
+        if (causa instanceof LLMError && ['quota', 'auth', 'model', 'network', 'overloaded'].includes(causa.kind)) return
       }
     }
     if (!progresso?.erro) definirProg(undefined)
   } finally {
     aCorrer = false
   }
+}
+
+/** Volta a tentar criar as capas em falta (esquece as tentativas desta sessão). */
+export async function tentarCapasDeNovo(trips: Pick<Trip, 'id' | 'destino' | 'etapas' | 'filhaDe'>[]): Promise<void> {
+  try { sessionStorage.removeItem(CHAVE_TENTADAS) } catch { /* sem sessionStorage */ }
+  definirProg(undefined)
+  await criarCapasEmFalta(trips)
 }
