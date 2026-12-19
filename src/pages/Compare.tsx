@@ -10,6 +10,7 @@ import { METEO, OSM } from '@/lib/origens'
 import Disclaimer from '@/components/Disclaimer'
 import { CompareRadar } from '@/components/Lazy'
 import { createTripObject, db, defaultProfile, saveTrip } from '@/lib/db'
+import { capaAutomatica } from '@/lib/capa'
 import { createProvider } from '@/lib/llm'
 import { LLMError } from '@/lib/llm/errors'
 import { runCompare, type CompareInput, type CompareResult } from '@/lib/llm/runCompare'
@@ -85,6 +86,7 @@ export default function Compare() {
       dataInicio: `${i.mes}-01`, dataFim: undefined,
     })
     await saveTrip(trip)
+    void capaAutomatica(trip)
     nav(`/viagem/${trip.id}`)
   }
 

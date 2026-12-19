@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { confirmar } from '@/lib/dialogs'
+import { avisar, confirmar } from '@/lib/dialogs'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bed, Brain as BrainIcon, CalendarDays, Compass, FileText, Heart, LayoutDashboard, Loader2, Map as MapIcon, MoreHorizontal, Pencil, PiggyBank, Plane, Sparkles, Trash2, Train, Wand2 } from 'lucide-react'
-import DestinoFoto from '@/components/DestinoFoto'
+import { Bed, Brain as BrainIcon, CalendarDays, Compass, FileText, Heart, ImageOff, ImagePlus, LayoutDashboard, Loader2, Map as MapIcon, MoreHorizontal, Pencil, PiggyBank, Plane, Sparkles, Trash2, Train, Wand2 } from 'lucide-react'
+import CapaViagem, { useCapaUrl } from '@/components/CapaViagem'
+import { apagarCapa, atualizarCapaSeMudou, criarCapa, useEstadoCapa } from '@/lib/capa'
 import { db, deleteTrip, saveTrip } from '@/lib/db'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -50,7 +51,9 @@ const GRUPOS: [string, string[]][] = [
 ]
 
 /** Menu «⋯» com ações raras ou perigosas (apagar), para não ficarem ao lado de «Editar». */
-function MaisOpcoes({ onApagar, rotulo }: { onApagar: () => void; rotulo: string }) {
+interface OpcaoMenu { rotulo: string; icone: typeof Trash2; onClick: () => void; disabled?: boolean }
+
+function MaisOpcoes({ onApagar, rotulo, opcoes = [] }: { onApagar: () => void; rotulo: string; opcoes?: OpcaoMenu[] }) {
   const [pos, setPos] = useState<{ top: number; right: number }>()
   const aberto = !!pos
   const setAberto = (v: boolean | ((a: boolean) => boolean)) => {
@@ -75,7 +78,13 @@ function MaisOpcoes({ onApagar, rotulo }: { onApagar: () => void; rotulo: string
         <MoreHorizontal size={18} />
       </button>
       {pos && createPortal(
-        <div ref={menuRef} role="menu" style={{ top: pos.top, right: pos.right }} className="anim-pop fixed z-50 w-56 rounded-2xl border border-slate-200 bg-white/95 p-1.5 text-sm text-slate-800 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/90 dark:text-slate-100">
+        <div ref={menuRef} role="menu" style={{ top: pos.top, right: pos.right }} className="anim-pop fixed z-50 w-64 rounded-2xl border border-slate-200 bg-white/95 p-1.5 text-sm text-slate-800 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/90 dark:text-slate-100">
+          {opcoes.map((o) => (
+            <button key={o.rotulo} type="button" role="menuitem" disabled={o.disabled} onClick={() => { setAberto(false); o.onClick() }}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-white/10">
+              <o.icone size={16} />{o.rotulo}
+            </button>
+          ))}
           <button type="button" role="menuitem" onClick={() => { setAberto(false); onApagar() }}
             className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50">
             <Trash2 size={16} />{rotulo}
@@ -130,6 +139,8 @@ export default function TripLayout() {
   const [editing, setEditing] = useState(false)
   const aGerar = useAGerar(id)
   const rota = useLocation().pathname.split('/').filter(Boolean)[2] ?? ''
+  const estadoCapa = useEstadoCapa(id)
+  const temCapa = !!useCapaUrl(id)
 
   if (trip === undefined) return <div role="status" aria-label="A carregar a viagem" className="space-y-3"><div className="skeleton h-56 rounded-3xl" /><div className="skeleton h-10 w-2/3 rounded-full" /><div className="skeleton h-40 rounded-2xl" /></div>
   if (!trip) return <p role="alert">Viagem não encontrada. <Link className="underline" to="/viagens">Voltar às viagens</Link></p>
@@ -141,13 +152,15 @@ export default function TripLayout() {
   return (
     <div className="space-y-4">
       <RoteiroBar trip={trip} />
-      <DestinoFoto destino={trip.etapas?.[0]?.cidade ?? trip.destino} className="min-h-72 rounded-[2rem] border border-white/15 shadow-[0_40px_80px_-40px_rgba(0,0,0,.9)]">
+      <CapaViagem trip={trip} className="min-h-72 rounded-[2rem] border border-white/15 shadow-[0_40px_80px_-40px_rgba(0,0,0,.9)]">
         <div className="absolute inset-0 -z-0 bg-gradient-to-r from-slate-950/70 via-slate-950/20 to-transparent" />
         <div className="relative flex min-h-72 flex-col justify-between gap-6 p-5 text-white sm:p-8">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className="rounded-full border border-white/20 bg-slate-950/40 px-3 py-1 backdrop-blur-md">{trip.origem} → {trip.destino}</span>
             {trip.dataInicio && <span className="rounded-full border border-white/20 bg-slate-950/40 px-3 py-1 backdrop-blur-md">{formatDate(trip.dataInicio)}{trip.dataFim ? ` – ${formatDate(trip.dataFim)}` : ''}</span>}
             {eRoteiro && <span className="rounded-full border border-gold/50 bg-slate-950/40 px-3 py-1 text-gold-soft backdrop-blur-md">Roteiro · {trip.etapas!.length} cidades</span>}
+            {estadoCapa?.aGerar && <span role="status" className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/40 px-3 py-1 backdrop-blur-md"><Loader2 size={13} className="animate-spin" />A criar a capa com IA…</span>}
+            {estadoCapa?.erro && <button type="button" onClick={() => void avisar(estadoCapa.erro!, 'Não foi possível criar a capa')} className="rounded-full border border-red-300/50 bg-slate-950/40 px-3 py-1 text-red-200 backdrop-blur-md">A capa com IA falhou — ver porquê</button>}
           </div>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
@@ -158,11 +171,14 @@ export default function TripLayout() {
               {!eRoteiro && <GerarTudoButton trip={trip} />}
               {!eRoteiro && <ConflictBell trip={trip} />}
               {!eCidade && <Button variant="secondary" aria-label={editing ? 'Fechar' : 'Editar'} className="!border-white/30 !bg-white/15 !text-white" onClick={() => setEditing((e) => !e)}><Pencil size={16} /><span className="hidden sm:inline">{editing ? 'Fechar' : 'Editar'}</span></Button>}
-              {!eCidade && <MaisOpcoes rotulo={eRoteiro ? 'Apagar roteiro' : 'Apagar viagem'} onApagar={async () => { if (await confirmar(eRoteiro ? `Apagar o roteiro "${trip.titulo}" e TODAS as suas cidades? Esta ação não pode ser desfeita.` : `Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { if (eRoteiro) await apagarRoteiro(trip); else await deleteTrip(trip.id); nav('/viagens') } }} />}
+              {!eCidade && <MaisOpcoes opcoes={[
+                { rotulo: temCapa ? 'Refazer capa com IA' : 'Criar capa com IA', icone: ImagePlus, disabled: estadoCapa?.aGerar, onClick: () => { criarCapa(trip).catch((e: Error) => avisar(e.message, 'Não foi possível criar a capa')) } },
+                ...(temCapa ? [{ rotulo: 'Voltar à foto do destino', icone: ImageOff, onClick: () => { void apagarCapa(trip.id) } }] : []),
+              ]} rotulo={eRoteiro ? 'Apagar roteiro' : 'Apagar viagem'} onApagar={async () => { if (await confirmar(eRoteiro ? `Apagar o roteiro "${trip.titulo}" e TODAS as suas cidades? Esta ação não pode ser desfeita.` : `Apagar "${trip.titulo}"? Esta ação não pode ser desfeita.`)) { if (eRoteiro) await apagarRoteiro(trip); else await deleteTrip(trip.id); nav('/viagens') } }} />}
             </div>
           </div>
         </div>
-      </DestinoFoto>
+      </CapaViagem>
 
       {eCidade && <p className="text-xs text-slate-500">Esta cidade faz parte de um roteiro: datas, origem e viajantes editam-se no roteiro (Visão geral → Editar).</p>}
       {editing && eRoteiro && (
@@ -170,7 +186,7 @@ export default function TripLayout() {
           <RoteiroForm submitLabel="Guardar roteiro" existente={trip} regressoInicial={!!trip.regresso}
             etapasIniciais={trip.etapas!.map((e) => ({ id: e.id, cidade: e.cidade, diaInicio: e.diaInicio, diaFim: e.diaFim }))}
             initial={{ titulo: trip.titulo, origem: trip.origem, destino: trip.destino, dataInicio: trip.dataInicio, dataFim: trip.dataFim, flexivel: trip.flexivel, orcamentoTotal: trip.orcamentoTotal, moeda: trip.moeda, perfil: trip.perfil }}
-            onDone={() => setEditing(false)} />
+            onDone={(t) => { setEditing(false); void atualizarCapaSeMudou(t) }} />
         </Card>
       )}
       {editing && !eRoteiro && (
@@ -178,7 +194,7 @@ export default function TripLayout() {
           <TripForm
             submitLabel="Guardar alterações"
             initial={{ titulo: trip.titulo, origem: trip.origem, destino: trip.destino, dataInicio: trip.dataInicio, dataFim: trip.dataFim, flexivel: trip.flexivel, orcamentoTotal: trip.orcamentoTotal, moeda: trip.moeda, perfil: trip.perfil }}
-            onSubmit={async (v) => { await saveTrip({ ...trip, ...v, titulo: v.titulo.trim() || `Viagem a ${v.destino}` }); setEditing(false) }}
+            onSubmit={async (v) => { const nova = { ...trip, ...v, titulo: v.titulo.trim() || `Viagem a ${v.destino}` }; await saveTrip(nova); setEditing(false); void atualizarCapaSeMudou(nova) }}
           />
         </Card>
       )}

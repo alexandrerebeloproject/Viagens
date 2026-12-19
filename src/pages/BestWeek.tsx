@@ -8,6 +8,7 @@ import { Field } from '@/components/ui/Field'
 import Disclaimer from '@/components/Disclaimer'
 import SourceList from '@/components/SourceList'
 import { createTripObject, db, defaultProfile, saveTrip } from '@/lib/db'
+import { capaAutomatica } from '@/lib/capa'
 import { flightLinks, hotelLinks } from '@/lib/deeplinks'
 import { createProvider } from '@/lib/llm'
 import { LLMError } from '@/lib/llm/errors'
@@ -82,6 +83,7 @@ export default function BestWeek() {
       dataInicio: inicio, dataFim: addDays(inicio, i.dias - 1),
     })
     await saveTrip(trip)
+    void capaAutomatica(trip)
     nav(`/viagem/${trip.id}`)
   }
 
