@@ -5,6 +5,7 @@ import RoteiroForm from '@/components/RoteiroForm'
 import { cn } from '@/lib/utils'
 import TripForm from '@/components/TripForm'
 import { createTripObject, saveTrip } from '@/lib/db'
+import { capaAutomatica } from '@/lib/capa'
 import { useSettings } from '@/store/settingsStore'
 
 export default function NewTrip() {
@@ -22,12 +23,13 @@ export default function NewTrip() {
         ))}
       </div>
       <div className="vidro max-w-4xl rounded-3xl p-5 sm:p-6">
-      {multi ? <RoteiroForm initial={initial} submitLabel="Criar roteiro" onDone={(t) => nav(`/viagem/${t.id}`)} /> : <TripForm
+      {multi ? <RoteiroForm initial={initial} submitLabel="Criar roteiro" onDone={(t) => { void capaAutomatica(t); nav(`/viagem/${t.id}`) }} /> : <TripForm
         submitLabel="Criar viagem"
         initial={initial}
         onSubmit={async (v) => {
           const trip = createTripObject(v)
           await saveTrip(trip)
+          void capaAutomatica(trip)
           nav(`/viagem/${trip.id}`)
         }}
       />}

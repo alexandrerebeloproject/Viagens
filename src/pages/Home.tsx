@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, Compass, Download, MapPin, Plus, Ticket, Upload } from 'lucide-react'
-import DestinoFoto from '@/components/DestinoFoto'
+import CapaViagem from '@/components/CapaViagem'
 import RotaMapa, { useCoordenadas } from '@/components/RotaMapa'
 import { nomesDaRota } from '@/lib/pontosRota'
 import { db, exportBackup, importTrips } from '@/lib/db'
@@ -97,7 +97,7 @@ export default function Home() {
                   {futuras.slice(0, 3).map((t) => (
                     <li key={t.id}>
                       <Link to={`/viagem/${t.id}`} onMouseEnter={() => setSelId(t.id)} onFocus={() => setSelId(t.id)} className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-white/10">
-                        <DestinoFoto destino={t.etapas?.[0]?.cidade ?? t.destino} zoom={false} className="h-11 w-11 shrink-0 rounded-lg" />
+                        <CapaViagem trip={t} zoom={false} className="h-11 w-11 shrink-0 rounded-lg" />
                         <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{t.titulo}</span><span className="block text-[11px] text-white/60">{formatDate(t.dataInicio)}</span></span>
                         <span className="text-[11px] font-semibold text-gold-soft">{daysUntil(t.dataInicio)} d</span>
                       </Link>
@@ -121,7 +121,7 @@ export default function Home() {
           const dias = daysBetween(t.dataInicio, t.dataFim)
           return (
             <Link key={t.id} to={`/viagem/${t.id}`} onMouseEnter={() => setSelId(t.id)} onFocus={() => setSelId(t.id)} className="anim-up group" style={atraso(Math.min(i, 8) * 0.06)}>
-              <DestinoFoto destino={t.etapas?.[0]?.cidade ?? t.destino} className="h-80 rounded-[1.75rem] border border-white/20 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] transition duration-300 group-hover:-translate-y-1 group-hover:border-gold/60">
+              <CapaViagem trip={t} className="h-80 rounded-[1.75rem] border border-white/20 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] transition duration-300 group-hover:-translate-y-1 group-hover:border-gold/60">
                 <div className="flex h-full flex-col justify-between p-3 text-white">
                   <div className="flex flex-wrap gap-2 p-1 text-[11px] font-semibold">
                     {until !== undefined && until >= 0 && <span className="rounded-full border border-gold/50 bg-slate-950/45 px-3 py-1 text-gold-soft backdrop-blur-md">Faltam {until} dia(s)</span>}
@@ -136,7 +136,7 @@ export default function Home() {
                     <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 transition group-hover:border-gold group-hover:bg-gold/25"><ArrowRight size={16} /></span>
                   </div>
                 </div>
-              </DestinoFoto>
+              </CapaViagem>
             </Link>
           )
         })}

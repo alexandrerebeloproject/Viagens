@@ -146,6 +146,10 @@ export interface Settings {
   /** Limites de quota do Gemini definidos pelo utilizador (por omissão: valores de referência por modelo). */
   quotaLimites?: { pedidosDia?: number; pesquisasDia?: number; pedidosMin?: number; tokensMin?: number }
   guardados?: Partial<Record<Provider, { apiKey: string; model: string }>>
+  /** Modelo do Gemini usado para criar as capas das viagens (imagem). */
+  modeloImagem?: string
+  /** Criar automaticamente a capa com IA ao criar uma viagem (por omissão: sim, se houver chave do Gemini). */
+  capasIA?: boolean
 }
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }
@@ -181,4 +185,6 @@ export interface PlanoFinal { concluidoEm: string; atualizadoEm: string; itens: 
 export interface Ficheiro { id: string; tripId: string; itemId?: string; nome: string; tipo: string; tamanho: number; blob: Blob; criadoEm: string }
 
 /** Uma cidade do roteiro. Dias do roteiro, começando em 1; o dia em que acaba uma etapa pode ser o dia em que começa a seguinte (dia de viagem). */
+/** Capa da viagem criada com IA (imagem com os monumentos das cidades), guardada só neste browser. */
+export interface Capa { tripId: string; blob: Blob; /** Cidades para que foi criada (para saber se ficou desatualizada). */ cidades: string; modelo: string; criadaEm: string }
 export interface Etapa { id: string; cidade: string; diaInicio: number; diaFim: number; tripId: string }
