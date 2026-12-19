@@ -59,7 +59,7 @@ describe('páginas dos módulos', () => {
     expect(nomes()).toEqual(['Hotel Barato', 'Hotel Família', 'Hotel Luxo'])
     await userEvent.type(screen.getByLabelText(/Preço máximo/), '100')
     expect(nomes()).toEqual(['Hotel Barato'])
-    expect(screen.getByText('1 de 3 hotéis')).toBeInTheDocument()
+    expect(screen.getByText(/^1 de 3 hotéis/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('tab', { name: 'Casais' }))
     const painel = screen.getByRole('tabpanel')
     expect(within(painel).getByText('Romântico')).toBeInTheDocument()

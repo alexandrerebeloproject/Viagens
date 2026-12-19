@@ -34,6 +34,25 @@ export function hotelUrl(nome: string, p: LinkParams): string {
   return bookingUrl({ ...p, destino: `${nome}, ${p.destino}` })
 }
 
+/** Trivago não tem parâmetros públicos estáveis: pesquisa no próprio site através do Google. */
+export function trivagoUrl(p: LinkParams): string {
+  return siteSearch('trivago.pt', `${p.destino}${quando(p)}`)
+}
+
+export function expediaUrl(p: LinkParams): string {
+  const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: '1' })
+  if (p.checkin) q.set('startDate', p.checkin)
+  if (p.checkout) q.set('endDate', p.checkout)
+  return `https://www.expedia.pt/Hotel-Search?${q}`
+}
+
+export function hotelsComUrl(p: LinkParams): string {
+  const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: '1' })
+  if (p.checkin) q.set('startDate', p.checkin)
+  if (p.checkout) q.set('endDate', p.checkout)
+  return `https://pt.hotels.com/Hotel-Search?${q}`
+}
+
 export function googleHotelsUrl(p: LinkParams): string {
   const datas = p.checkin && p.checkout ? ` de ${p.checkin} a ${p.checkout}` : ''
   return `https://www.google.com/travel/search?q=${e(`hotéis em ${p.destino}${datas}`)}`
@@ -83,7 +102,7 @@ const quando = (p: LinkParams, comVolta = true) =>
 export function hotelLinks(p: LinkParams): DeepLink[] {
   return [
     { id: 'booking', label: 'Booking.com', url: bookingUrl(p) },
-    { id: 'trivago', label: 'Trivago', url: siteSearch('trivago.pt', `hotéis ${p.destino}${quando(p)}`) },
+    { id: 'trivago', label: 'Trivago', url: trivagoUrl(p) },
     { id: 'google-hotels', label: 'Google Hotéis', url: googleHotelsUrl(p) },
     { id: 'tripadvisor', label: 'TripAdvisor', url: tripAdvisorUrl(`hotéis ${p.destino}${quando(p)}`) },
   ]

@@ -59,3 +59,34 @@ describe('transportView', () => {
     expect(scoreGlobal({ conforto: 4, seguranca: 5, sustentabilidade: 2 })).toBe(3.7)
   })
 })
+
+describe('hotéis: filtros, totais e histórico', async () => {
+  const { filtrarHoteis, rotuloNota, totalEstadia, juntarHistorico, tendencia, alternarGuardado, estaGuardado } = await import('./hotelsView')
+  const mk = (nome: string, min: number, max: number, extra: Record<string, unknown> = {}) => ({
+    nome, localizacao: { nome, bairro: 'Centro' }, categoria: 3, precoMedioNoite: { min, max, moeda: 'EUR' }, vantagens: [], desvantagens: [],
+    distanciaAtracoes: [], acessoTransportes: '', perfilIdeal: [], relacaoQualidadePreco: 7, ...extra,
+  })
+  const hs = [mk('A', 50, 70, { pequenoAlmoco: true, avaliacao: { nota: 9.1, escala: 10, fonte: 'x' } }), mk('B', 150, 200, { categoria: 5, cancelamentoGratis: true })] as never[]
+  it('filtra por preço, estrelas, nota e comodidades', () => {
+    expect(filtrarHoteis(hs, { min: 100 }).map((h: { nome: string }) => h.nome)).toEqual(['B'])
+    expect(filtrarHoteis(hs, { estrelas: 4 })).toHaveLength(1)
+    expect(filtrarHoteis(hs, { notaMin: 9 })).toHaveLength(1)
+    expect(filtrarHoteis(hs, { pequenoAlmoco: true, cancelamentoGratis: true })).toHaveLength(0)
+  })
+  it('calcula o total da estadia e o rótulo da nota', () => {
+    expect(totalEstadia(60, 4, 1)).toBe(240)
+    expect(rotuloNota(9.1)).toBe('Excelente')
+    expect(rotuloNota(7.5)).toBe('Bom')
+  })
+  it('guarda o histórico e a tendência por geração', () => {
+    const h1 = juntarHistorico(undefined, hs, '2026-01-01')
+    const h2 = juntarHistorico(h1, [mk('A', 70, 90)] as never[], '2026-02-01')
+    expect(tendencia(h2, 'A')).toBe(20)
+    expect(tendencia(h2, 'B')).toBeUndefined()
+    expect(juntarHistorico(h2, hs, '2026-02-01').A).toHaveLength(2)
+  })
+  it('alterna os guardados', () => {
+    const t = { guardados: alternarGuardado({ guardados: [] } as never, 'Hotel X') } as never
+    expect(estaGuardado(t, 'hotel x')).toBe(true)
+  })
+})
