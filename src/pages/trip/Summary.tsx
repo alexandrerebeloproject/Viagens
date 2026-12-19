@@ -24,6 +24,17 @@ function Facto({ rotulo, valor, sub }: { rotulo: string; valor: string; sub?: st
   return <Stat rotulo={rotulo} valor={valor} sub={sub} icone={ICONES_FACTO[i]} indice={i} />
 }
 
+/** Contagem decrescente, dia da viagem em curso, ou há quanto tempo acabou. */
+export function estadoPartida(diasAte: number | null | undefined, dias: number): { valor: string; sub?: string } {
+  if (diasAte == null) return { valor: '—', sub: 'Sem data de início' }
+  if (diasAte === 0) return { valor: 'Hoje!', sub: 'Boa viagem' }
+  if (diasAte > 0) return { valor: diasAte === 1 ? 'Amanhã' : `Faltam ${diasAte} dias`, sub: 'até à partida' }
+  const dia = -diasAte + 1
+  if (dia <= dias) return { valor: `Dia ${dia} de ${dias}`, sub: 'Em viagem' }
+  const ha = dia - dias
+  return { valor: 'Concluída', sub: ha < 31 ? `há ${ha} dia(s)` : ha < 365 ? `há ${Math.round(ha / 30)} mes(es)` : `há ${Math.round(ha / 365)} ano(s)` }
+}
+
 export default function Summary({ trip, pausaMs }: { trip: Trip; pausaMs?: number }) {
   const k = kpis(trip)
   const linhas = estadoDosModulos(trip)
@@ -41,7 +52,7 @@ export default function Summary({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">Resumo</h2>
-        <GerarTudoButton trip={trip} pausaMs={pausaMs} />
+        {prontos < linhas.length && <GerarTudoButton trip={trip} pausaMs={pausaMs} />}
       </div>
 
       {trip.planoFinal && <Card><p className="text-sm">Plano final concluído: <Link className={link} to={`/em-viagem/${trip.id}`}>abrir bilhetes e reservas (Em viagem)</Link></p></Card>}
@@ -49,7 +60,7 @@ export default function Summary({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Facto rotulo="Destino" valor={trip.destino} sub={`desde ${trip.origem}`} />
         <Facto rotulo="Datas" valor={trip.dataInicio ? formatDate(trip.dataInicio) : 'Por definir'} sub={`${dias} dia(s) · ${pessoas} pessoa(s)${trip.flexivel ? ' · datas flexíveis' : ''}`} />
-        <Facto rotulo="Partida" valor={k.diasAtePartida == null ? '—' : k.diasAtePartida < 0 ? 'Em viagem/concluída' : `em ${k.diasAtePartida} dias`} />
+        <Facto rotulo="Partida" {...estadoPartida(k.diasAtePartida, dias)} />
         <Facto rotulo="Módulos" valor={`${prontos}/${linhas.length} gerados`} />
       </div>
 

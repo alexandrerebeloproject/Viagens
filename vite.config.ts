@@ -18,8 +18,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Viagens — Consultor de Viagens Pessoal',
-        short_name: 'Viagens',
+        name: "Rabbelo's Travel — Consultor de Viagens Pessoal",
+        short_name: "Rabbelo's",
         description: 'Planeador de viagens pessoal: itinerários, hotéis, transportes e orçamento.',
         lang: 'pt-PT',
         start_url: base,

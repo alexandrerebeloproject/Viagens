@@ -3,7 +3,8 @@ import ModuleRunner from '@/components/ModuleRunner'
 import PriceTag from '@/components/PriceTag'
 import ChooseBox from '@/components/ChooseBox'
 import AdicionarEscolha from '@/components/AdicionarEscolha'
-import DeepLinkButtons from '@/components/DeepLinkButtons'
+import ReservarMenu from '@/components/ReservarMenu'
+import { norm } from '@/lib/nomes'
 import Disclaimer from '@/components/Disclaimer'
 import { Section } from '@/components/Section'
 import { Map } from '@/components/Lazy'
@@ -18,12 +19,21 @@ import type { ItineraryData } from '@/lib/schemas/itinerary'
 import type { Trip } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
+/** Dia cuja zona coincide com o bairro/local da experiência; senão o dia com menos atividades. */
+export function diaSugerido(it: ItineraryData, exp: Experience): number {
+  const alvo = [exp.local.bairro, exp.local.nome].filter(Boolean).map((x) => norm(x!))
+  const porZona = it.dias.find((d) => { const z = norm(d.zona ?? ''); return !!z && alvo.some((a) => a && (z.includes(a) || a.includes(z) || z.split(' ').some((w) => w.length > 3 && a.includes(w)))) })
+  if (porZona) return porZona.numero
+  return [...it.dias].sort((a, b) => a.blocos.length - b.blocos.length)[0]?.numero ?? 1
+}
+
 function AddToItinerary({ exp, trip }: { exp: Experience; trip: Trip }) {
   const itinerario = trip.modules.itinerary?.data as ItineraryData | undefined
-  const [dia, setDia] = useState<number>(itinerario?.dias[0]?.numero ?? 1)
+  const [dia, setDia] = useState<number>(() => (itinerario ? diaSugerido(itinerario, exp) : 1))
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const sugerido = itinerario ? diaSugerido(itinerario, exp) : undefined
   if (!itinerario) return <p className="text-xs text-slate-500">Gera primeiro o itinerário para poderes adicionar esta experiência a um dia.</p>
 
   const add = async () => {
@@ -47,7 +57,7 @@ function AddToItinerary({ exp, trip }: { exp: Experience; trip: Trip }) {
     <div className="flex flex-wrap items-center gap-2">
       <label className="flex items-center gap-1 text-xs">Dia
         <select aria-label={`Dia para ${exp.nome}`} className="w-auto py-1" value={dia} onChange={(e) => setDia(Number(e.target.value))}>
-          {itinerario.dias.map((d) => <option key={d.numero} value={d.numero}>{d.numero} — {d.zona}</option>)}
+          {itinerario.dias.map((d) => <option key={d.numero} value={d.numero}>{d.numero} — {d.zona}{d.numero === sugerido ? ' (sugerido)' : ''}</option>)}
         </select>
       </label>
       <Button variant="secondary" className="px-3 py-1 text-xs" disabled={busy} onClick={() => void add()}>Adicionar ao itinerário</Button>
@@ -73,8 +83,10 @@ function Card({ exp, trip, indice }: { exp: Experience; trip: Trip; indice: numb
       </div>
       <p className="text-sm">{exp.descricao}</p>
       <p className="text-sm"><PriceTag money={exp.preco} /> · <span className="text-slate-500">Reservar: {exp.ondeReservar}</span></p>
-      <DeepLinkButtons links={[...linksDaExperiencia(exp, trip.destino), { id: 'ta', label: 'TripAdvisor', url: tripAdvisorUrl(`${exp.nome} ${trip.destino}`) }, { id: 'maps', label: 'Mapa', url: mapsSearchUrl(`${exp.nome}, ${trip.destino}`) }]} />
-      <ChooseBox trip={trip} c={{ categoria: 'atividade', nome: exp.nome, money: exp.preco, unidade: 'pessoa', link: monumentUrl(exp.nome, trip.destino, exp.local.url) }} />
+      <div className="flex flex-wrap items-center gap-2">
+        <ChooseBox trip={trip} c={{ categoria: 'atividade', nome: exp.nome, money: exp.preco, unidade: 'pessoa', link: monumentUrl(exp.nome, trip.destino, exp.local.url) }} />
+        <ReservarMenu links={[...linksDaExperiencia(exp, trip.destino), { id: 'ta', label: 'TripAdvisor', url: tripAdvisorUrl(`${exp.nome} ${trip.destino}`) }, { id: 'maps', label: 'Mapa', url: mapsSearchUrl(`${exp.nome}, ${trip.destino}`) }]} />
+      </div>
       <AddToItinerary exp={exp} trip={trip} />
     </li>
   )

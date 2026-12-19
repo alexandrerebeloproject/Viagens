@@ -20,7 +20,7 @@ export function GerarTudoButton({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
     <Button disabled={!apiKey.trim() || aGerar} title={!apiKey.trim() ? 'Falta a chave de API' : faltam ? `Gera ${faltam} módulo(s) por fazer ou desatualizado(s)` : 'Está tudo gerado: volta a gerar tudo'}
       onClick={async () => {
         const refazer = faltam === 0
-        if (refazer && !(await confirmar('Está tudo gerado. Isto volta a gerar TODOS os módulos e substitui o que existe (incluindo edições manuais). Continuar?'))) return
+        if (refazer && !(await confirmar(`Está tudo gerado. Isto volta a gerar os ${PASSOS.length} módulos (cerca de ${PASSOS.length * 2} pedidos à IA, o que pode esgotar a quota gratuita do dia) e substitui o que existe, incluindo edições manuais. Continuar?`))) return
         void gerarTudo(trip, { refazer, pauseMs: pausaMs })
       }}>
       <Rocket size={16} />{faltam === 0 ? 'Refazer tudo' : 'Gerar tudo'}

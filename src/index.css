@@ -15,7 +15,7 @@
 
   /* neutros: creme / areia (claro) e castanho-café (escuro) */
   --color-slate-50: #fbf7ef; --color-slate-100: #f5eee0; --color-slate-200: #eadfca; --color-slate-300: #d9cbae;
-  --color-slate-400: #a79b86; --color-slate-500: #7b705e; --color-slate-600: #594f41; --color-slate-700: #3d3529;
+  --color-slate-400: #a79b86; --color-slate-500: #6b6150; --color-slate-600: #594f41; --color-slate-700: #3d3529;
   --color-slate-800: #2a241b; --color-slate-900: #1c1812; --color-slate-950: #12100c;
 
   --color-sun: #d9743c;
@@ -64,6 +64,9 @@
   .glass { @apply border border-white/50 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/70; }
   .skeleton { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent) 0 0 / 200% 100%, var(--color-slate-200); animation: shimmer 1.6s linear infinite; }
   .dark .skeleton { background-color: var(--color-slate-700); }
+  /* Texto secundário legível no tema escuro (o slate-500 tem pouco contraste sobre o castanho-café). */
+  .dark .text-slate-500 { color: #b8ad98; }
+  .dark .text-slate-400 { color: #c9bfab; }
 }
 
 @media (prefers-reduced-motion: reduce) {
