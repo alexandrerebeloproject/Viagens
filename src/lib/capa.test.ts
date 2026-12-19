@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createTripObject, db, defaultProfile, defaultSettings } from './db'
-import { capaAutomatica, chaveCapa, chaveGemini, cidadesDaViagem, criarCapa, gerarImagem, promptCapa } from './capa'
+import { capaAutomatica, chaveCapa, chaveGemini, cidadesDaViagem, criarCapa, erroCapaCurto, gerarImagem, promptCapa, urlPollinations } from './capa'
+import { LLMError } from './llm/errors'
 import type { Settings } from './types'
 
 const PNG = btoa('png-falso')
 const respostaImagem = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: PNG } }] } }] }), { status: 200 })
-const settings = (o: Partial<Settings> = {}): Settings => ({ ...defaultSettings, provider: 'gemini', apiKey: 'k', ...o })
+const settings = (o: Partial<Settings> = {}): Settings => ({ ...defaultSettings, provider: 'gemini', apiKey: 'k', geradorCapas: 'gemini', ...o })
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -55,6 +56,27 @@ describe('capas com IA', () => {
     const put = vi.spyOn(db.capas, 'put').mockResolvedValue(t.id)
     await criarCapa(t, settings({ modeloImagem: 'modelo-x' }))
     expect(put).toHaveBeenCalledWith(expect.objectContaining({ tripId: t.id, cidades: 'roma', modelo: 'modelo-x' }))
+  })
+
+  it('por omissão usa o Pollinations, gratuito e sem chave', async () => {
+    const t = createTripObject({ origem: 'Lisboa', destino: 'Veneza', perfil: defaultProfile })
+    await db.trips.put(t)
+    const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(new Uint8Array(2000), { status: 200, headers: { 'Content-Type': 'image/jpeg' } }))
+    const put = vi.spyOn(db.capas, 'put').mockResolvedValue(t.id)
+    await criarCapa(t, { ...defaultSettings, apiKey: '' })
+    const url = String(f.mock.calls[0][0])
+    expect(url).toMatch(/^https:\/\/image\.pollinations\.ai\/prompt\//)
+    expect(decodeURIComponent(url)).toContain('Veneza')
+    expect(put).toHaveBeenCalledWith(expect.objectContaining({ tripId: t.id, modelo: 'pollinations/flux' }))
+    expect(urlPollinations('p', 7)).toContain('seed=7')
+  })
+
+  it('mostra mensagens de erro curtas', async () => {
+    expect(erroCapaCurto(new LLMError('quota', 'You exceeded your current quota... muito texto'), 'gemini')).toBe('O teu plano do Gemini não inclui imagens. Em Definições, escolhe o gerador gratuito (Pollinations) ou ativa a faturação na Google.')
+    expect(erroCapaCurto(new LLMError('quota'))).toMatch(/ocupado/)
+    const t = createTripObject({ origem: 'Lisboa', destino: 'Porto', perfil: defaultProfile })
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"error":{"message":"You exceeded your current quota"}}', { status: 429 }))
+    await expect(criarCapa(t, settings())).rejects.toThrow(/^O teu plano do Gemini não inclui imagens/)
   })
 
   it('sem chave do Gemini ou com a opção desligada, não faz pedidos', async () => {

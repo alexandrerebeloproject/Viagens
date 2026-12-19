@@ -146,9 +146,11 @@ export interface Settings {
   /** Limites de quota do Gemini definidos pelo utilizador (por omissão: valores de referência por modelo). */
   quotaLimites?: { pedidosDia?: number; pesquisasDia?: number; pedidosMin?: number; tokensMin?: number }
   guardados?: Partial<Record<Provider, { apiKey: string; model: string }>>
+  /** Gerador das capas com IA: Pollinations (gratuito, sem chave; por omissão) ou Gemini (chave da Google, pode ter custos). */
+  geradorCapas?: 'pollinations' | 'gemini'
   /** Modelo do Gemini usado para criar as capas das viagens (imagem). */
   modeloImagem?: string
-  /** Criar automaticamente a capa com IA ao criar uma viagem (por omissão: sim, se houver chave do Gemini). */
+  /** Criar automaticamente a capa com IA ao criar uma viagem (por omissão: sim). */
   capasIA?: boolean
 }
 
