@@ -125,3 +125,46 @@ export async function apagarCapa(tripId: string) {
   await db.capas.delete(tripId)
   definir(tripId, undefined)
 }
+
+// Capas em falta (viagens criadas antes desta funcionalidade): criadas uma a uma, uma tentativa por viagem e sessão.
+type Progresso = { feitas: number; total: number; erro?: string }
+let progresso: Progresso | undefined
+let aCorrer = false
+const ouvintesProg = new Set<() => void>()
+const definirProg = (p: Progresso | undefined) => { progresso = p; ouvintesProg.forEach((f) => f()) }
+export function useProgressoCapas(): Progresso | undefined {
+  return useSyncExternalStore((f) => { ouvintesProg.add(f); return () => { ouvintesProg.delete(f) } }, () => progresso)
+}
+const CHAVE_TENTADAS = 'capas-ia-tentadas'
+const tentadas = (): Set<string> => { try { return new Set(JSON.parse(sessionStorage.getItem(CHAVE_TENTADAS) ?? '[]') as string[]) } catch { return new Set() } }
+const marcarTentada = (id: string) => { try { sessionStorage.setItem(CHAVE_TENTADAS, JSON.stringify([...tentadas(), id])) } catch { /* sem sessionStorage */ } }
+
+/** Cria as capas com IA das viagens que ainda não têm (se houver chave do Gemini e a opção estiver ligada). */
+export async function criarCapasEmFalta(trips: Pick<Trip, 'id' | 'destino' | 'etapas' | 'filhaDe'>[]): Promise<void> {
+  if (aCorrer) return
+  aCorrer = true
+  try {
+    const s = await getSettings()
+    if (s.capasIA === false || !chaveGemini(s)) return
+    const existentes = new Set(await db.capas.toCollection().primaryKeys())
+    const ja = tentadas()
+    const falta = trips.filter((t) => !t.filhaDe && !existentes.has(t.id) && !ja.has(t.id))
+    if (!falta.length) return
+    let feitas = 0
+    definirProg({ feitas, total: falta.length })
+    for (const t of falta) {
+      marcarTentada(t.id)
+      try {
+        await criarCapa(t, s)
+        definirProg({ feitas: ++feitas, total: falta.length })
+      } catch (e) {
+        definirProg({ feitas, total: falta.length, erro: (e as Error).message })
+        // Quota, chave ou modelo: as seguintes falhariam pelo mesmo motivo.
+        if (e instanceof LLMError && ['quota', 'auth', 'model', 'network'].includes(e.kind)) return
+      }
+    }
+    if (!progresso?.erro) definirProg(undefined)
+  } finally {
+    aCorrer = false
+  }
+}
