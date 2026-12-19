@@ -203,6 +203,12 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
   const [realce, setRealce] = useState<string>()
   const [comparar, setComparar] = useState<string[]>([])
   const [verComparacao, setVerComparacao] = useState(false)
+  const comparacaoRef = useRef<HTMLDivElement>(null)
+  // Ao abrir a comparação, leva o utilizador diretamente à tabela (e não ao topo da página).
+  const [pedidoComparar, setPedidoComparar] = useState(0)
+  useEffect(() => {
+    if (pedidoComparar) comparacaoRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [pedidoComparar])
 
   const generatedAt = trip.modules.hotels?.generatedAt
   useEffect(() => {
@@ -290,7 +296,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
         </ol>
       </Section>
 
-      {verComparacao && aComparar.length > 0 && <Comparacao hoteis={aComparar} trip={trip} onFechar={() => setVerComparacao(false)} onTirar={alternarComparar} />}
+      {verComparacao && aComparar.length > 0 && <div ref={comparacaoRef} className="scroll-mt-48"><Comparacao hoteis={aComparar} trip={trip} onFechar={() => setVerComparacao(false)} onTirar={alternarComparar} /></div>}
 
       <div className="grid gap-4 lg:grid-cols-[15rem_1fr]">
         <form aria-label="Filtros" onSubmit={aplicar} className="vidro h-fit space-y-3 rounded-2xl p-4 text-sm lg:sticky lg:top-56">
@@ -358,7 +364,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
           <span className="flex gap-2">
             <button type="button" className="underline" onClick={() => { setComparar([]); setVerComparacao(false) }}>Limpar</button>
             <button type="button" disabled={comparar.length < 2} className="rounded-full bg-sky-700 px-3 py-1 font-semibold text-white disabled:opacity-50"
-              onClick={() => { setVerComparacao(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Comparar lado a lado</button>
+              onClick={() => { setVerComparacao(true); setPedidoComparar((n) => n + 1) }}>Comparar lado a lado</button>
           </span>
         </div>
       )}
