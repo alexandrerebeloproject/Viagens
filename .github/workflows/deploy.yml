@@ -2,13 +2,15 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: true
 jobs:
   build:
@@ -20,9 +22,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Teste de ponta a ponta (serviços externos simulados): impede que uma página partida chegue ao site.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with: { path: dist }
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
