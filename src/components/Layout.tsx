@@ -3,7 +3,10 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Home, Plane, Ticket, CalendarSearch, Gauge, Plus, Scale, Settings, Volume2, VolumeX } from 'lucide-react'
 import DialogHost from './DialogHost'
 import FundoApp from './FundoApp'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { iniciarSomDeToque, useSom } from '@/lib/sound'
+import { db } from '@/lib/db'
+import { atualizarCopiaAutomatica, copiaAutomaticaSuportada, pedirArmazenamentoPersistente } from '@/lib/copias'
 import { cn } from '@/lib/utils'
 
 const items = [
@@ -31,6 +34,15 @@ export default function Layout() {
   const { pathname } = useLocation()
   const som = useSom()
   useEffect(() => iniciarSomDeToque(), [])
+  // Pede ao browser para não apagar as viagens quando tiver pouco espaço.
+  useEffect(() => { void pedirArmazenamentoPersistente() }, [])
+  // Cópia automática: atualiza o ficheiro escolhido 10 s depois da última alteração.
+  const ultimaAlteracao = useLiveQuery(async () => (await db.trips.orderBy('updatedAt').last())?.updatedAt, [])
+  useEffect(() => {
+    if (!copiaAutomaticaSuportada()) return
+    const t = setTimeout(() => void atualizarCopiaAutomatica(), 10000)
+    return () => clearTimeout(t)
+  }, [ultimaAlteracao])
   return (
     <div className="min-h-screen">
       <FundoApp />

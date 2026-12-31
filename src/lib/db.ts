@@ -31,6 +31,7 @@ export class ViagensDB extends Dexie {
   cache!: EntityTable<CacheEntry, 'key'>
   chats!: EntityTable<ChatMessage, 'id'>
   ficheiros!: EntityTable<Ficheiro, 'id'>
+  kv!: EntityTable<{ k: string; v: unknown }, 'k'>
 
   constructor(name = 'viagens') {
     super(name)
@@ -43,6 +44,8 @@ export class ViagensDB extends Dexie {
     this.version(2).stores({ ficheiros: 'id, tripId, itemId' })
     // As capas criadas com IA foram retiradas: apaga a tabela (e as imagens) de quem já a tinha.
     this.version(4).stores({ capas: null })
+    // Valores avulsos que não cabem nas definições (ex.: o ficheiro escolhido para a cópia automática).
+    this.version(5).stores({ kv: 'k' })
   }
 }
 

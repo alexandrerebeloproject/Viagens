@@ -8,6 +8,7 @@ import { listGeminiModels, testGeminiConnection } from '@/lib/gemini-ping'
 import { listAnthropicModels, testAnthropicConnection } from '@/lib/anthropic-ping'
 import { FORNECEDORES, trocarFornecedor } from '@/lib/providers'
 import type { Settings as S } from '@/lib/types'
+import CopiasCard from '@/components/CopiasCard'
 
 export default function Settings() {
   const { settings, update } = useSettings()
@@ -62,6 +63,7 @@ export default function Settings() {
           {status && <span role="status" className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>{status.message}</span>}
         </div>
       </Card>
+      <CopiasCard />
       <Card className="space-y-4">
         <h2 className="font-semibold">Preferências</h2>
         <Field label="Moeda preferida">

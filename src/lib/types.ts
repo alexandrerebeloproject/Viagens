@@ -146,6 +146,8 @@ export interface Settings {
   /** Limites de quota do Gemini definidos pelo utilizador (por omissão: valores de referência por modelo). */
   quotaLimites?: { pedidosDia?: number; pesquisasDia?: number; pedidosMin?: number; tokensMin?: number }
   guardados?: Partial<Record<Provider, { apiKey: string; model: string }>>
+  /** Data da última cópia de segurança (exportação manual ou automática). */
+  ultimaCopia?: string
 }
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }
