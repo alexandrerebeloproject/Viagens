@@ -85,8 +85,9 @@ try {
   await page.waitForSelector('button:has-text("Regenerar")', { timeout: 30000 })
   check(await page.locator(`text=${fx.hotels.hoteis[0].nome}`).count() > 0, 'Hotéis: o nome do hotel aparece')
   await page.click('button:has-text("Buscar preços dos")')
-  await page.waitForSelector('text=Preços que já comparaste')
-  check(await page.locator('text=Preços de 3 de 3 hotéis').count() > 0, 'Hotéis: os preços reais preenchem a comparação')
+  // A tabela aparece logo com o primeiro hotel: espera-se pelo resumo, que só surge depois dos três.
+  await page.waitForSelector('text=Preços de 3 de 3 hotéis')
+  check(await page.locator('text=Preços que já comparaste').count() > 0, 'Hotéis: os preços reais preenchem a comparação')
 
   await nav('Dashboard')
   await page.waitForSelector('text=Excel para Power BI')
