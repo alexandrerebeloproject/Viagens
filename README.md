@@ -126,3 +126,11 @@ Os separadores da viagem estão agrupados por fase: **Planear** (Resumo, Planead
 - **Prazos**: cada item do plano final aceita «Cancelamento grátis até»; a app avisa nos 7 dias anteriores e lembra o check-in online dos voos.
 - **Calendário com lembretes (.ics)**: itens com data, check-in (24 h antes) e prazos de cancelamento, com alarme.
 - **Sugestões de bagagem** (Dashboard): com base na previsão do tempo ou no clima médio do mês, para juntar à checklist.
+
+## Dados, partilha e lembretes
+
+- **Dados:** a app pede ao browser armazenamento permanente, lembra de fazer cópias de segurança e, no Chrome/Edge do computador, pode manter uma cópia automática num ficheiro à escolha.
+- **Partilha:** o plano final pode ser enviado como texto, PDF ou link só de leitura (o plano vai comprimido no próprio link).
+- **Lembretes:** voos, cancelamentos e check-out aparecem na app; as notificações do sistema só surgem com a app aberta (para alarmes, usa o `.ics`).
+- **Quota:** uma pesquisa exatamente igual é reaproveitada durante 3 dias; «Regenerar» pesquisa sempre de novo.
+

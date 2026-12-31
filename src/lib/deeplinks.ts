@@ -95,6 +95,9 @@ export function mapsSearchUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${e(query)}`
 }
 
+/** Abre o Google Maps com o caminho desde onde a pessoa está até ao destino. */
+export const mapsIrUrl = (destino: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`
+
 export function mapsDirectionsUrl(origin: string, destination: string, mode: 'transit' | 'walking' | 'driving' = 'transit'): string {
   return `https://www.google.com/maps/dir/?api=1&origin=${e(origin)}&destination=${e(destination)}&travelmode=${mode}`
 }

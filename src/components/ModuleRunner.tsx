@@ -5,6 +5,7 @@ import { Loader2, RefreshCw, Sparkles, X } from 'lucide-react'
 import { Button } from './ui/Button'
 import { Card } from './ui/Card'
 import SourceList from './SourceList'
+import CustoIA from './CustoIA'
 import { ORIGENS_POR_MODULO } from '@/lib/origens'
 import { hashInputs } from '@/lib/llm/hash'
 import { LLMError } from '@/lib/llm/errors'
@@ -51,6 +52,8 @@ export default function ModuleRunner<T, U = T>({ trip, def, title, children }: P
           </Button>
         )}
       </div>
+
+      {!noKey && !running && <CustoIA />}
 
       {noKey && (
         <Card><p className="text-sm">Falta a chave de API. <Link to="/definicoes" className="text-sky-700 dark:text-sky-400 underline">Abrir Definições</Link></p></Card>

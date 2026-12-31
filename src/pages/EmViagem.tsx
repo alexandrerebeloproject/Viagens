@@ -6,6 +6,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BellRing, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import Ficheiros from '@/components/Ficheiros'
 import Despesas from '@/components/Despesas'
+import Lembretes from '@/components/Lembretes'
+import MapaDoDia from '@/components/MapaDoDia'
+import Partilhar from '@/components/Partilhar'
 import { downloadText } from '@/lib/download'
 import { buildIcsPlano } from '@/lib/export/ics'
 import { Button } from '@/components/ui/Button'
@@ -96,6 +99,10 @@ export function PlanoFinalView({ trip }: { trip: Trip }) {
       </div>
       <p className="-mt-2 text-xs text-slate-500">Cada item com data, o check-in online dos voos (24 h antes) e o último dia para cancelar sem custos, com alarme. Importa no Google Calendar, Outlook ou iPhone.</p>
 
+      <Lembretes trips={[trip]} />
+      <MapaDoDia trip={trip} />
+      <Partilhar trip={trip} />
+
       <Card className="space-y-2">
         <h2 className="font-semibold">Despesas da viagem</h2>
         <Despesas trip={trip} />
@@ -141,6 +148,7 @@ export default function EmViagem() {
   return (
     <div className="space-y-4">
       <PageHeader sobretitulo="Na estrada" titulo="Em viagem">Os teus planos finais com bilhetes, faturas e reservas, tudo num só sítio. Para criar um, abre uma viagem → «Minhas escolhas» → «Concluir plano».</PageHeader>
+      <Lembretes trips={com} />
       {com.length === 0 ? <Card><p className="text-sm">Ainda não concluíste nenhum plano.</p></Card> : (
         <ul className="space-y-2">{com.map((t) => (
           <li key={t.id}><Link to={`/em-viagem/${t.id}`} className="vidro block rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-gold/60">

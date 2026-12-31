@@ -8,6 +8,7 @@ import { nomesDaRota } from '@/lib/pontosRota'
 import { db, exportBackup, importTrips } from '@/lib/db'
 import { avisoCopia, registarCopia, retomarCopiaAutomatica, useEstadoCopia } from '@/lib/copias'
 import { useSettings } from '@/store/settingsStore'
+import Lembretes from '@/components/Lembretes'
 import { daysBetween, daysUntil, formatDate } from '@/lib/format'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -119,6 +120,7 @@ export default function Home() {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Importar ficheiro" onChange={(e) => void onImport(e.target.files?.[0])} />
       </section>
       {msg && <p role="status" className="text-sm">{msg}</p>}
+      <Lembretes trips={visiveis} />
       {(() => {
         if (estadoCopia.estado === 'permissao') return (
           <div role="status" className="vidro flex flex-wrap items-center justify-between gap-3 rounded-2xl border-gold/40 p-3 text-sm">

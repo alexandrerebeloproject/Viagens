@@ -11,6 +11,7 @@ const EmViagem = lazy(() => import('./pages/EmViagem'))
 const Home = lazy(() => import('./pages/Home'))
 const Settings = lazy(() => import('./pages/Settings'))
 const NewTrip = lazy(() => import('./pages/NewTrip'))
+const Ver = lazy(() => import('./pages/Ver'))
 const TripLayout = lazy(() => import('./pages/trip/TripLayout'))
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="melhor-semana" element={<BestWeek />} />
         <Route path="em-viagem" element={<EmViagem />} />
         <Route path="em-viagem/:id" element={<EmViagem />} />
+        <Route path="ver/:dados" element={<Ver />} />
         <Route path="quota" element={<Quota />} />
         <Route path="definicoes" element={<Settings />} />
         <Route path="viagem/:id/*" element={<TripLayout />} />
