@@ -1,5 +1,5 @@
 // Smoke test de ponta a ponta: usa a app compilada (vite preview) com TODOS os serviços externos simulados
-// (Gemini, Nominatim, OSRM, Open-Meteo, RestCountries, Frankfurter), por isso não precisa de chave real.
+// (Gemini, Nominatim, OSRM, Open-Meteo, RestCountries, Frankfurter, trivago), por isso não precisa de chave real.
 // Correr: npm run build && npm run e2e
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -8,6 +8,7 @@ import { chromium } from 'playwright'
 
 const fx = JSON.parse(readFileSync(new URL('../src/test/fixtures/roma-modulos.json', import.meta.url), 'utf8'))
 const PORT = 4179
+const ANO = new Date().getFullYear() + 1 // datas futuras: só assim há preços para pedir
 const URL_BASE = `http://localhost:${PORT}/Viagens/`
 // O Vite corre diretamente (sem «npx» pelo meio), para que o kill no fim o feche mesmo.
 const vite = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url))
@@ -51,6 +52,11 @@ try {
   await ctx.route('**/routing.openstreetmap.de/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ code: 'Ok', routes: [{ duration: 780, distance: 950 }] }) }))
   await ctx.route('**/archive-api.open-meteo.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ daily: { time: ['2025-05-15'], temperature_2m_max: [22], temperature_2m_min: [12], precipitation_sum: [0] } }) }))
   await ctx.route('**/api.open-meteo.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ daily: { time: [], temperature_2m_max: [], temperature_2m_min: [], precipitation_sum: [], weather_code: [] } }) }))
+  await ctx.route('**/mcp.trivago.com/**', (r) => {
+    const nome = JSON.parse(r.request().postData()).params.arguments.query.split(', ')[0]
+    const oferta = { advertiser: 'Booking.com', price_per_stay: '1,200€', currency: 'EUR', deal_url: 'https://www.trivago.pt/oferta' }
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ result: { structuredContent: { accommodations: [{ accommodation_name: nome, deals: [oferta] }] } } }) })
+  })
   await ctx.route('**/restcountries.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
   await ctx.route('**/frankfurter.*/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ rates: { USD: 1.1 } }) }))
   await ctx.route('**/tile.openstreetmap.org/**', (r) => r.abort())
@@ -62,8 +68,8 @@ try {
   await page.goto(`${URL_BASE}#/nova`)
   await page.fill('input[placeholder="Roma, Itália"]', 'Roma')
   await page.fill('input[placeholder="Lisboa"]', 'Lisboa')
-  await page.locator('input[type=date]').first().fill('2026-05-01')
-  await page.locator('input[type=date]').nth(1).fill('2026-05-05')
+  await page.locator('input[type=date]').first().fill(`${ANO}-05-01`)
+  await page.locator('input[type=date]').nth(1).fill(`${ANO}-05-05`)
   await page.click('text=Criar viagem')
   await page.waitForSelector('h1:has-text("Viagem a Roma")')
   check(true, 'Viagem criada')
@@ -78,6 +84,9 @@ try {
   await page.click('button:has-text("Gerar")')
   await page.waitForSelector('button:has-text("Regenerar")', { timeout: 30000 })
   check(await page.locator(`text=${fx.hotels.hoteis[0].nome}`).count() > 0, 'Hotéis: o nome do hotel aparece')
+  await page.click('button:has-text("Buscar preços dos")')
+  await page.waitForSelector('text=Preços que já comparaste')
+  check(await page.locator('text=Preços de 3 de 3 hotéis').count() > 0, 'Hotéis: os preços reais preenchem a comparação')
 
   await nav('Dashboard')
   await page.waitForSelector('text=Excel para Power BI')

@@ -90,6 +90,8 @@ export interface Trip {
   guardados?: string[]
   /** Preços por noite que o utilizador viu nos sites de reservas, por nome do hotel. `valor` é o mais barato. */
   precosVistos?: Record<string, PrecoVisto>
+  /** Idades das crianças, pedidas para ir buscar preços. */
+  idadesCriancas?: number[]
   /** Histórico das estimativas (ponto médio por noite) a cada geração dos hotéis, por nome. */
   historicoPrecos?: Record<string, { em: string; valor: number }[]>
   /** Despesas reais registadas durante a viagem. */
@@ -131,11 +133,21 @@ export interface Escolha {
 }
 
 export type SitePreco = 'booking' | 'trivago' | 'google' | 'expedia' | 'hotels' | 'outro'
+export interface PrecoSite {
+  valor: number
+  em: string
+  /** Datas e hóspedes em que foi visto. */
+  para?: string
+  /** Preço trazido pela app (trivago), com a ligação para a oferta e as condições. */
+  auto?: boolean
+  url?: string
+  condicoes?: string
+}
 export interface PrecoVisto {
   valor: number
   em: string
-  /** Preço em cada site. `para` = datas e hóspedes em que foi visto. Ausente nas viagens antigas (um só preço). */
-  sites?: Partial<Record<SitePreco, { valor: number; em: string; para?: string }>>
+  /** Preço em cada site: um dos `SitePreco` ou o nome de outro site. Ausente nas viagens antigas (um só preço). */
+  sites?: Record<string, PrecoSite>
 }
 
 export type Provider = 'gemini' | 'anthropic'

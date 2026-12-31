@@ -25,6 +25,7 @@ Cada opção sugerida (hotéis, transportes, passes, experiências, atrações, 
 - Os pedidos de IA vão diretamente do navegador ao fornecedor. Para mapas, clima e câmbios são usados serviços abertos (OpenStreetMap/Nominatim/OSRM, Open-Meteo, RestCountries, Frankfurter), apenas com nomes de locais e coordenadas.
 - «Limpar dados do site» no navegador apaga as viagens e a chave: exporta antes. A exportação inclui os ficheiros anexados.
 - Ao escrever o destino e a origem, as sugestões de cidades vêm do Photon (`photon.komoot.io`, só o texto escrito).
+- Só quando carregas em «Buscar preços», o nome do hotel, o destino, as datas e o número de pessoas (e idades das crianças) são enviados à trivago (`mcp.trivago.com`).
 
 ## Chave de API
 **Google Gemini (gratuito, recomendado)**
@@ -113,7 +114,8 @@ Redesenho só visual (a lógica e as funcionalidades são as mesmas): paleta oce
 - **Comparar lado a lado** até 4 hotéis (preço, total, nota, bairro, transportes, prós e contras).
 - **Guardar ♡** (para decidir depois, não conta para o orçamento) é diferente de **Escolher** (entra em «Minhas escolhas»).
 - **Vi o preço real**: escreve o preço que encontraste no site; passa a ser usado no total, na ordenação e ao escolher.
-- **Comparar preços entre sites**: em cada hotel (e em «Procurar um hotel»), abre Booking, Trivago, Google Hotéis, Expedia, Hotels.com ou o site do hotel, escreve o preço que vês (por noite ou total da estadia) e a app assinala o mais barato e quanto poupas. «Preços que já comparaste» junta todos os hotéis numa tabela. Os preços são os que escreves: a app não os vai buscar sozinha. Se mudares as datas ou o número de pessoas, deixam de contar.
+- **Comparar preços entre sites**: em cada hotel (e em «Procurar um hotel»), abre Booking, Trivago, Google Hotéis, Expedia, Hotels.com ou o site do hotel, escreve o preço que vês (por noite ou total da estadia) e a app assinala o mais barato e quanto poupas. «Preços que já comparaste» junta todos os hotéis numa tabela. Se mudares as datas ou o número de pessoas, os preços deixam de contar.
+- **Buscar preços** (em cada hotel ou em todos): a app pede à [trivago](https://mcp.trivago.com) os preços reais para as tuas datas (Booking.com e outros sites), com ligação para a oferta e condições (pequeno-almoço, cancelamento). Não precisa de chave. Com crianças, pede as idades. O serviço é gratuito mas não tem garantias: pode mudar ou falhar, e os termos da trivago limitam o uso a pessoal e não comercial (para vender a app é preciso autorização deles).
 - **TripAdvisor e mapa** em cada hotel.
 - **Tendência**: cada vez que regeneras, a app guarda a estimativa e mostra ↑/↓ face à anterior.
 

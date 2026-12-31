@@ -10,7 +10,7 @@ import { noitesDa, procurarEscolha, quartosDa } from '@/lib/escolhas'
 import { formatMoney } from '@/lib/format'
 import { midMoney } from '@/lib/money'
 import { mesmaCoisa } from '@/lib/nomes'
-import { melhorPreco, precosDoHotel, rotuloSite, urlsDoHotel } from '@/lib/precos'
+import { linkDoPreco, melhorPreco, precosDoHotel, rotuloSite, urlsDoHotel } from '@/lib/precos'
 import type { Hotel } from '@/lib/schemas/hotels'
 import type { Escolha, Trip } from '@/lib/types'
 
@@ -53,7 +53,7 @@ export default function ProcurarHotel({ trip, hoteis = [], onVer }: { trip: Trip
       id: crypto.randomUUID(), categoria: 'hotel', nome: naLista?.nome ?? q, origem: naLista ? 'sugerida' : 'manual',
       preco: valor ?? usarComparado?.valor ?? Math.round(midMoney(estimado) ?? 0), moeda: estimado ? estimado.moeda : trip.moeda, precoAjustado: valor != null || !!usarComparado,
       ...(usarComparado ? { precoDoSite: true } : {}),
-      unidade: 'noite', quantidade: Math.max(1, noites || 1), link: linkOk ?? urls[usarComparado?.site ?? 'booking'],
+      unidade: 'noite', quantidade: Math.max(1, noites || 1), link: linkOk ?? linkDoPreco(urls, usarComparado),
       ...(notas.trim() ? { notas: notas.trim() } : {}), reservado: false, criadaEm: new Date().toISOString(),
     }
     await patchTrip(trip.id, (t) => ({ escolhas: [...(t.escolhas ?? []), nova] }))

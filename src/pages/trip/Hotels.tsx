@@ -8,6 +8,7 @@ import ChooseBox from '@/components/ChooseBox'
 import ProcurarHotel from '@/components/ProcurarHotel'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
 import PrecosPorSite, { TabelaPrecos } from '@/components/PrecosPorSite'
+import { BuscarTodos } from '@/components/BuscarPrecos'
 import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { Button } from '@/components/ui/Button'
@@ -15,7 +16,7 @@ import { Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
 import { patchTrip } from '@/lib/db'
 import { hotelPaginaUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams } from '@/lib/deeplinks'
-import { SITES, melhorPreco, precoVisto, precosDoHotel, rotuloSite, urlsDoHotel } from '@/lib/precos'
+import { linkDoPreco, melhorPreco, ordenarSites, precoVisto, precosDoHotel, rotuloSite, urlsDoHotel } from '@/lib/precos'
 import { noitesDa, quartosDa } from '@/lib/escolhas'
 import { formatMoney } from '@/lib/format'
 import {
@@ -108,7 +109,7 @@ function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar
           className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium', guardado ? 'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-200' : 'border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-200')}>
           <Heart size={13} className={guardado ? 'fill-current' : ''} />{guardado ? 'Guardado' : 'Guardar'}
         </button>
-        <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: visto != null ? { min: visto, max: visto, moeda: h.precoMedioNoite.moeda } : h.precoMedioNoite, unidade: 'noite', link: urls[maisBarato?.site ?? 'booking'] }} />
+        <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: visto != null ? { min: visto, max: visto, moeda: h.precoMedioNoite.moeda } : h.precoMedioNoite, unidade: 'noite', link: linkDoPreco(urls, maisBarato) }} />
         <label className={cn('inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-2.5 py-0.5 text-xs font-medium dark:border-slate-600', !comparar && !podeComparar && 'opacity-50')}>
           <input type="checkbox" checked={comparar} disabled={!comparar && !podeComparar} onChange={onComparar} aria-label={`Comparar ${h.nome}`} />Comparar
         </label>
@@ -128,9 +129,9 @@ function Comparacao({ hoteis, trip, onFechar, onTirar }: { hoteis: Hotel[]; trip
   const precoDe = precoDeTrip(trip)
   const linhas: [string, (h: Hotel) => ReactNode][] = [
     ['Preço estimado/noite', (h) => <PriceTag money={h.precoMedioNoite} />],
-    ...SITES.filter((s) => hoteis.some((h) => precosDoHotel(trip, h.nome).some((p) => p.atual && p.site === s.id))).map((s): [string, (h: Hotel) => ReactNode] => [s.label, (h) => {
+    ...ordenarSites(hoteis.flatMap((h) => precosDoHotel(trip, h.nome).filter((p) => p.atual).map((p) => p.site))).map((site): [string, (h: Hotel) => ReactNode] => [rotuloSite(site), (h) => {
       const lista = precosDoHotel(trip, h.nome)
-      const p = lista.find((x) => x.atual && x.site === s.id)
+      const p = lista.find((x) => x.atual && x.site === site)
       if (!p) return '—'
       const barato = p.site === melhorPreco(lista)?.site && lista.filter((x) => x.atual).length > 1
       return <span className={barato ? 'font-semibold text-green-700 dark:text-green-400' : undefined}>{formatMoney(Math.round(p.valor), h.precoMedioNoite.moeda)}{barato && ' · mais barato'}</span>
@@ -331,6 +332,7 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
             <p className="text-xs text-slate-500 dark:text-slate-400">Toca num preço para ver o hotel na lista.{semMapa > 0 ? ` ${semMapa} hotel(éis) não foram localizados no mapa.` : ''}</p>
           </Section>
           <ProcurarHotel trip={trip} hoteis={d.hoteis} onVer={(n) => irPara(idHotel(n))} />
+          <BuscarTodos trip={trip} nomes={lista.map((h) => h.nome)} moeda={d.hoteis[0]?.precoMedioNoite.moeda ?? trip.moeda} />
           <TabelaPrecos trip={trip} moeda={d.hoteis[0]?.precoMedioNoite.moeda ?? trip.moeda} />
           <p ref={resultadosRef} className="scroll-mt-56 text-sm text-slate-500 dark:text-slate-400" role="status">{lista.length} de {d.hoteis.length} hotéis{noMapa < lista.length ? ` (${noMapa} no mapa)` : ''} · total para {noitesDa(trip)} noite(s) e {quartosDa(trip)} quarto(s)</p>
           <ul className="space-y-3">{lista.map((h) => (

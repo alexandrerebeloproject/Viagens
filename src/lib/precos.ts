@@ -1,7 +1,7 @@
 /** Comparação de preços entre sites: o utilizador regista o que vê em cada um e a app compara. */
 import { bookingUrl, expediaUrl, hotelPaginaUrl, hotelsComUrl, siteOficialUrl, tripLinkParams, trivagoUrl } from './deeplinks'
 import { mesmaCoisa, norm } from './nomes'
-import type { PrecoVisto, SitePreco, Trip } from './types'
+import type { PrecoSite, PrecoVisto, SitePreco, Trip } from './types'
 
 export const SITES: { id: SitePreco; label: string }[] = [
   { id: 'booking', label: 'Booking.com' },
@@ -11,7 +11,16 @@ export const SITES: { id: SitePreco; label: string }[] = [
   { id: 'hotels', label: 'Hotels.com' },
   { id: 'outro', label: 'Site do hotel' },
 ]
-export const rotuloSite = (id: SitePreco) => SITES.find((s) => s.id === id)!.label
+/** Nome a mostrar: os sites fixos têm rótulo próprio; os outros já vêm com o nome. */
+export const rotuloSite = (id: string) => SITES.find((s) => s.id === id)?.label ?? id
+
+/** Ids presentes, com os sites fixos primeiro (pela ordem do quadro). */
+export function ordenarSites(ids: Iterable<string>): string[] {
+  const todos = [...new Set(ids)]
+  const fixos = SITES.map((s) => s.id as string)
+  return [...fixos.filter((f) => todos.includes(f)), ...todos.filter((x) => !fixos.includes(x)).sort((a, b) => a.localeCompare(b, 'pt'))]
+}
+export const eSiteFixo = (id: string) => SITES.some((s) => s.id === id)
 
 export function urlsDoHotel(trip: Trip, nome: string): Record<SitePreco, string> {
   const base = tripLinkParams(trip)
@@ -31,7 +40,7 @@ function chaveDe(mapa: Record<string, PrecoVisto>, nome: string): string | undef
   return chaves.find((k) => norm(k) === norm(nome)) ?? chaves.find((k) => mesmaCoisa(k, nome))
 }
 
-export interface PrecoNoSite { site: SitePreco; valor: number; em: string; atual: boolean }
+export interface PrecoNoSite { site: string; valor: number; em: string; atual: boolean; auto?: boolean; url?: string; condicoes?: string }
 
 export function precosDoHotel(trip: Trip, nome: string): PrecoNoSite[] {
   const mapa = trip.precosVistos ?? {}
@@ -40,9 +49,9 @@ export function precosDoHotel(trip: Trip, nome: string): PrecoNoSite[] {
   const v = mapa[k]
   if (!v.sites) return [{ site: 'outro', valor: v.valor, em: v.em, atual: true }]
   const para = paraDaViagem(trip)
-  return SITES.flatMap(({ id }) => {
-    const p = v.sites![id]
-    return p ? [{ site: id, valor: p.valor, em: p.em, atual: !p.para || p.para === para }] : []
+  return ordenarSites(Object.keys(v.sites)).map((site) => {
+    const p = v.sites![site]
+    return { site, valor: p.valor, em: p.em, atual: !p.para || p.para === para, auto: p.auto, url: p.url, condicoes: p.condicoes }
   })
 }
 
@@ -53,14 +62,17 @@ export function melhorPreco(lista: PrecoNoSite[]): PrecoNoSite | undefined {
 
 export const precoVisto = (trip: Trip, nome: string): number | undefined => melhorPreco(precosDoHotel(trip, nome))?.valor
 
-/** Guarda (ou apaga, com `undefined`) o preço por noite visto num site e atualiza a escolha desse hotel. */
-export function registarPreco(trip: Trip, nome: string, site: SitePreco, valor: number | undefined, agora = new Date()): Partial<Trip> {
+/** Para onde ir reservar este preço: a própria oferta ou, se foi escrito à mão, a pesquisa no site. */
+export const linkDoPreco = (urls: Record<SitePreco, string>, p?: PrecoNoSite): string =>
+  p?.url ?? urls[(p && eSiteFixo(p.site) ? p.site : 'booking') as SitePreco]
+
+/** Altera os preços de um hotel, recalcula o mais barato e atualiza a escolha desse hotel. */
+function alterar(trip: Trip, nome: string, mudar: (sites: Record<string, PrecoSite>) => void): Partial<Trip> {
   const mapa = { ...(trip.precosVistos ?? {}) }
   const k = chaveDe(mapa, nome) ?? nome
   const antes = mapa[k]
-  const sites: NonNullable<PrecoVisto['sites']> = { ...(antes?.sites ?? (antes ? { outro: { valor: antes.valor, em: antes.em } } : {})) }
-  if (valor == null) delete sites[site]
-  else sites[site] = { valor: Math.round(valor * 100) / 100, em: agora.toISOString(), para: paraDaViagem(trip) }
+  const sites: Record<string, PrecoSite> = { ...(antes?.sites ?? (antes ? { outro: { valor: antes.valor, em: antes.em } } : {})) }
+  mudar(sites)
   const todos = Object.values(sites)
   if (todos.length) {
     const min = todos.reduce((a, b) => (b.valor < a.valor ? b : a))
@@ -72,12 +84,28 @@ export function registarPreco(trip: Trip, nome: string, site: SitePreco, valor: 
     // Não mexe em reservas nem em preços que a pessoa escreveu à mão.
     if (e.categoria !== 'hotel' || e.unidade !== 'noite' || e.reservado || !mesmaCoisa(e.nome, nome)) return e
     if (e.precoAjustado && !e.precoDoSite) return e
-    if (melhor != null) return { ...e, preco: melhor, precoAjustado: true, precoDoSite: true }
+    if (melhor != null) return { ...e, preco: Math.round(melhor * 100) / 100, precoAjustado: true, precoDoSite: true }
     if (!e.precoDoSite) return e
     const estimado = e.estimativa ? Math.round((e.estimativa.min + e.estimativa.max) / 2) : 0
     return { ...e, preco: estimado, precoAjustado: false, precoDoSite: false }
   })
   return { precosVistos: mapa, ...(escolhas ? { escolhas } : {}) }
+}
+
+/** Guarda (ou apaga, com `undefined`) o preço por noite que a pessoa escreveu para um site. */
+export function registarPreco(trip: Trip, nome: string, site: string, valor: number | undefined, agora = new Date()): Partial<Trip> {
+  return alterar(trip, nome, (sites) => {
+    if (valor == null) delete sites[site]
+    else sites[site] = { valor: Math.round(valor * 10000) / 10000, em: agora.toISOString(), para: paraDaViagem(trip) }
+  })
+}
+
+/** Substitui os preços trazidos antes pela app; os escritos à mão noutros sites mantêm-se. */
+export function registarOfertas(trip: Trip, nome: string, ofertas: { site: string; valor: number; url: string; condicoes?: string }[], agora = new Date()): Partial<Trip> {
+  return alterar(trip, nome, (sites) => {
+    for (const [id, p] of Object.entries(sites)) if (p.auto) delete sites[id]
+    for (const { site, ...o } of ofertas) sites[site] = { ...o, auto: true, em: agora.toISOString(), para: paraDaViagem(trip) }
+  })
 }
 
 /** Lê «1 234,50 €», «1.234» ou «89.9». `null` = campo vazio; `undefined` = não é um preço. */
