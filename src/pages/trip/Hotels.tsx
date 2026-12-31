@@ -7,17 +7,20 @@ import PriceTag from '@/components/PriceTag'
 import ChooseBox from '@/components/ChooseBox'
 import ProcurarHotel from '@/components/ProcurarHotel'
 import DeepLinkButtons from '@/components/DeepLinkButtons'
+import PrecosPorSite, { TabelaPrecos } from '@/components/PrecosPorSite'
+import { BuscarTodos } from '@/components/BuscarPrecos'
 import Disclaimer from '@/components/Disclaimer'
 import { Bullets, Section } from '@/components/Section'
 import { Button } from '@/components/ui/Button'
 import { Map } from '@/components/Lazy'
 import type { MapMarker } from '@/components/MapView'
 import { patchTrip } from '@/lib/db'
-import { bookingUrl, expediaUrl, googleHotelsUrl, hotelPaginaUrl, hotelsComUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams, trivagoUrl } from '@/lib/deeplinks'
+import { hotelPaginaUrl, mapsSearchUrl, tripAdvisorUrl, tripLinkParams } from '@/lib/deeplinks'
+import { linkDoPreco, melhorPreco, ordenarSites, precoVisto, precosDoHotel, rotuloSite, urlsDoHotel } from '@/lib/precos'
 import { noitesDa, quartosDa } from '@/lib/escolhas'
 import { formatMoney } from '@/lib/format'
 import {
-  alternarGuardado, bairroDe, estaGuardado, filtrarHoteis, findHotel, juntarHistorico, nota10, precoDeTrip, precoVisto, rotuloNota,
+  alternarGuardado, bairroDe, estaGuardado, filtrarHoteis, findHotel, juntarHistorico, nota10, precoDeTrip, rotuloNota,
   sortHotels, tendencia, PERTO_OPCOES, tipoDe, totalEstadia, type HotelFiltros, type HotelSort,
 } from '@/lib/hotelsView'
 import { midMoney } from '@/lib/money'
@@ -48,32 +51,11 @@ function NotaBadge({ h }: { h: Hotel }) {
   )
 }
 
-function PrecoVistoInput({ trip, nome }: { trip: Trip; nome: string }) {
-  const atual = precoVisto(trip, nome)
-  const [v, setV] = useState(atual != null ? String(atual) : '')
-  const guardar = (txt: string) => {
-    const n = Number(txt.replace(',', '.'))
-    void patchTrip(trip.id, (t) => {
-      const mapa = { ...(t.precosVistos ?? {}) }
-      if (!txt.trim() || !Number.isFinite(n) || n <= 0) delete mapa[nome]
-      else mapa[nome] = { valor: n, em: new Date().toISOString() }
-      return { precosVistos: mapa }
-    })
-  }
-  return (
-    <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-      Vi o preço real
-      <input type="number" min={0} inputMode="decimal" value={v} placeholder={`€/noite`} aria-label={`Preço real por noite de ${nome}`}
-        className="!w-24 !px-2 !py-1 !text-xs" onChange={(e) => setV(e.target.value)} onBlur={(e) => guardar(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
-    </label>
-  )
-}
-
 function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar }: {
   h: Hotel; trip: Trip; ativo: boolean; onHover: (id?: string) => void; comparar: boolean; onComparar: () => void; podeComparar: boolean
 }) {
-  const lp = { ...tripLinkParams(trip), destino: `${h.nome}, ${trip.destino}` }
+  const urls = urlsDoHotel(trip, h.nome)
+  const maisBarato = melhorPreco(precosDoHotel(trip, h.nome))
   const noites = noitesDa(trip), quartos = quartosDa(trip)
   const visto = precoVisto(trip, h.nome)
   const porNoite = visto ?? midMoney(h.precoMedioNoite)
@@ -95,7 +77,7 @@ function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar
             {h.cancelamentoGratis && <span className="rounded-full bg-green-100 px-2 py-0.5 text-green-800 dark:bg-green-950 dark:text-green-200">Cancelamento gratuito</span>}
           </div>
         </div>
-        <div className="text-right text-sm">
+        <div className="ml-auto text-right text-sm">
           <NotaBadge h={h} />
           <p className="mt-1"><PriceTag money={h.precoMedioNoite} /><span className="text-xs text-slate-500"> /noite</span>
             {tend != null && tend !== 0 && <span className={cn('ml-1 inline-flex items-center text-xs', tend > 0 ? 'text-red-600' : 'text-green-600')} title="Variação desde a geração anterior">
@@ -104,7 +86,7 @@ function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar
           {porNoite != null && porNoite > 0 && (
             <p className="text-base font-semibold" title={`${noites} noite(s) × ${quartos} quarto(s)`}>
               {formatMoney(totalEstadia(porNoite, noites, quartos), h.precoMedioNoite.moeda)}
-              <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">total · {noites} noite(s), {quartos} quarto(s){visto != null ? ' · preço que viste' : ''}</span>
+              <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">total · {noites} noite(s), {quartos} quarto(s){maisBarato && visto != null ? ` · preço em ${rotuloSite(maisBarato.site)}` : ''}</span>
             </p>
           )}
           <p className="text-xs text-slate-500 dark:text-slate-400">Qualidade/preço {h.relacaoQualidadePreco}/10</p>
@@ -127,20 +109,14 @@ function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar
           className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium', guardado ? 'border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-200' : 'border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-200')}>
           <Heart size={13} className={guardado ? 'fill-current' : ''} />{guardado ? 'Guardado' : 'Guardar'}
         </button>
-        <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: visto != null ? { min: visto, max: visto, moeda: h.precoMedioNoite.moeda } : h.precoMedioNoite, unidade: 'noite', link: bookingUrl(lp) }} />
+        <ChooseBox trip={trip} c={{ categoria: 'hotel', nome: h.nome, money: visto != null ? { min: visto, max: visto, moeda: h.precoMedioNoite.moeda } : h.precoMedioNoite, unidade: 'noite', link: linkDoPreco(urls, maisBarato) }} />
         <label className={cn('inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-2.5 py-0.5 text-xs font-medium dark:border-slate-600', !comparar && !podeComparar && 'opacity-50')}>
           <input type="checkbox" checked={comparar} disabled={!comparar && !podeComparar} onChange={onComparar} aria-label={`Comparar ${h.nome}`} />Comparar
         </label>
-        <PrecoVistoInput trip={trip} nome={h.nome} />
       </div>
-      <div className="mt-3">
-        <p className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">Ver preço em:</p>
+      <div className="mt-3 space-y-2">
+        <PrecosPorSite trip={trip} nome={h.nome} moeda={h.precoMedioNoite.moeda} />
         <DeepLinkButtons links={[
-          { id: 'b', label: 'Booking.com', url: bookingUrl(lp) },
-          { id: 'tv', label: 'Trivago', url: trivagoUrl(lp) },
-          { id: 'g', label: 'Google Hotéis', url: googleHotelsUrl(lp) },
-          { id: 'e', label: 'Expedia', url: expediaUrl(lp) },
-          { id: 'hc', label: 'Hotels.com', url: hotelsComUrl(lp) },
           { id: 't', label: 'TripAdvisor', url: tripAdvisorUrl(`${h.nome} ${trip.destino}`) },
           { id: 'm', label: 'Mapa', url: mapsSearchUrl(`${h.nome}, ${trip.destino}`) },
         ]} />
@@ -152,7 +128,14 @@ function HotelCard({ h, trip, ativo, onHover, comparar, onComparar, podeComparar
 function Comparacao({ hoteis, trip, onFechar, onTirar }: { hoteis: Hotel[]; trip: Trip; onFechar: () => void; onTirar: (nome: string) => void }) {
   const precoDe = precoDeTrip(trip)
   const linhas: [string, (h: Hotel) => ReactNode][] = [
-    ['Preço/noite', (h) => <PriceTag money={h.precoMedioNoite} />],
+    ['Preço estimado/noite', (h) => <PriceTag money={h.precoMedioNoite} />],
+    ...ordenarSites(hoteis.flatMap((h) => precosDoHotel(trip, h.nome).filter((p) => p.atual).map((p) => p.site))).map((site): [string, (h: Hotel) => ReactNode] => [rotuloSite(site), (h) => {
+      const lista = precosDoHotel(trip, h.nome)
+      const p = lista.find((x) => x.atual && x.site === site)
+      if (!p) return '—'
+      const barato = p.site === melhorPreco(lista)?.site && lista.filter((x) => x.atual).length > 1
+      return <span className={barato ? 'font-semibold text-green-700 dark:text-green-400' : undefined}>{formatMoney(Math.round(p.valor), h.precoMedioNoite.moeda)}{barato && ' · mais barato'}</span>
+    }]),
     ['Total da estadia', (h) => { const p = precoDe(h); return p ? formatMoney(totalEstadia(p, noitesDa(trip), quartosDa(trip)), h.precoMedioNoite.moeda) : '—' }],
     ['Nota', (h) => (h.avaliacao ? `${nota10(h).toFixed(1).replace('.', ',')} ${rotuloNota(nota10(h))}` : '—')],
     ['Estrelas', (h) => (h.categoria ? '★'.repeat(h.categoria) : '—')],
@@ -349,6 +332,8 @@ function Content({ d, trip }: { d: HotelsData; trip: Trip }) {
             <p className="text-xs text-slate-500 dark:text-slate-400">Toca num preço para ver o hotel na lista.{semMapa > 0 ? ` ${semMapa} hotel(éis) não foram localizados no mapa.` : ''}</p>
           </Section>
           <ProcurarHotel trip={trip} hoteis={d.hoteis} onVer={(n) => irPara(idHotel(n))} />
+          <BuscarTodos trip={trip} nomes={lista.map((h) => h.nome)} moeda={d.hoteis[0]?.precoMedioNoite.moeda ?? trip.moeda} />
+          <TabelaPrecos trip={trip} moeda={d.hoteis[0]?.precoMedioNoite.moeda ?? trip.moeda} />
           <p ref={resultadosRef} className="scroll-mt-56 text-sm text-slate-500 dark:text-slate-400" role="status">{lista.length} de {d.hoteis.length} hotéis{noMapa < lista.length ? ` (${noMapa} no mapa)` : ''} · total para {noitesDa(trip)} noite(s) e {quartosDa(trip)} quarto(s)</p>
           <ul className="space-y-3">{lista.map((h) => (
             <HotelCard key={h.nome} h={h} trip={trip} ativo={realce === idHotel(h.nome)} onHover={setRealce}
@@ -381,7 +366,7 @@ export default function Hotels({ trip }: { trip: Trip }) {
       <ModuleRunner trip={trip} def={hotelsDef} title="Melhores hotéis">
         {(d) => <Content d={d} trip={trip} />}
       </ModuleRunner>
-      {!trip.modules.hotels && <ProcurarHotel trip={trip} />}
+      {!trip.modules.hotels && <><ProcurarHotel trip={trip} /><TabelaPrecos trip={trip} moeda={trip.moeda} /></>}
       {trip.modules.hotels && <PreferenciasBusca trip={trip} pagina="hoteis" />}
     </div>
   )

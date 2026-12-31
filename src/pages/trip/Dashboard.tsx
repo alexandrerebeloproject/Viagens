@@ -13,7 +13,7 @@ import { DiasBarras, GastoDonut, Map } from '@/components/Lazy'
 import { BookingsManager, ChecklistManager, ContactsManager } from '@/components/TripLists'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { documentosUrgentes, eventosCalendario, agruparPorData, gastoPorCategoria, gastoPorDia, kpis, marcadores, previsaoAplicavel } from '@/lib/dashboard'
+import { documentosUrgentes, eventosCalendario, agruparPorData, gastoPorCategoria, gastoPorDia, kpis, marcadores, previsaoAplicavel, legendaGasto } from '@/lib/dashboard'
 import { patchTrip } from '@/lib/db'
 import { documentosDoPlaneador } from '@/lib/conciergeActions'
 import { downloadBlob, downloadText } from '@/lib/download'
@@ -60,7 +60,7 @@ export default function Dashboard({ trip }: { trip: Trip }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi rotulo="Orçamento" valor={k.orcamento ? formatMoney(k.orcamento, k.moeda) : '—'} sub={k.orcamento ? undefined : 'Não definido'} />
         <Kpi rotulo="Gasto previsto" valor={k.gastoPrevisto != null ? formatMoney(k.gastoPrevisto, k.moeda) : '—'}
-          sub={k.comparacao.estado === 'excedido' ? `Excede em ${formatMoney(-k.comparacao.diferenca, k.moeda)}` : k.comparacao.estado === 'dentro' ? `Sobram ${formatMoney(k.comparacao.diferenca, k.moeda)}` : 'Gera o Orçamento'}
+          sub={legendaGasto(k)}
           alerta={k.comparacao.estado === 'excedido'} />
         <Kpi rotulo="Custo diário" valor={k.custoDiario != null ? formatMoney(k.custoDiario, k.moeda) : '—'} sub="para todo o grupo" />
         <Kpi rotulo="Reservas" valor={`${k.reservasFeitas} feitas`} sub={`${k.reservasPendentes} por reservar`} alerta={k.reservasPendentes > 0 && k.diasAtePartida != null && k.diasAtePartida >= 0 && k.diasAtePartida < 14} />

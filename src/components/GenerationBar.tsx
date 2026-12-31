@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { confirmar } from '@/lib/dialogs'
 import { Loader2, Rocket, X } from 'lucide-react'
 import { Button } from './ui/Button'
+import { usePedidosRestantes } from './CustoIA'
+import { PEDIDOS_POR_GERACAO } from '@/lib/usage'
 import { PASSOS } from '@/lib/orchestrator'
 import { emFaltaOuAntigos } from '@/lib/summary'
 import type { Trip } from '@/lib/types'
@@ -16,11 +18,16 @@ export function GerarTudoButton({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
   const aGerar = useAGerar(trip.id).length > 0
   const gerarTudo = useGeneration((g) => g.gerarTudo)
   const faltam = emFaltaOuAntigos(trip)
+  const restam = usePedidosRestantes()
+  const custo = (faltam || PASSOS.length) * PEDIDOS_POR_GERACAO
+  const conta = restam == null ? '' : ` ≈ ${custo} pedidos; restam ≈ ${restam} hoje.`
   return (
-    <Button disabled={!apiKey.trim() || aGerar} title={!apiKey.trim() ? 'Falta a chave de API' : faltam ? `Gera ${faltam} módulo(s) por fazer ou desatualizado(s)` : 'Está tudo gerado: volta a gerar tudo'}
+    <Button disabled={!apiKey.trim() || aGerar} title={!apiKey.trim() ? 'Falta a chave de API' : (faltam ? `Gera ${faltam} módulo(s) por fazer ou desatualizado(s).` : 'Está tudo gerado: volta a gerar tudo.') + conta}
       onClick={async () => {
         const refazer = faltam === 0
         if (refazer && !(await confirmar(`Está tudo gerado. Isto volta a gerar os ${PASSOS.length} módulos (cerca de ${PASSOS.length * 2} pedidos à IA, o que pode esgotar a quota gratuita do dia) e substitui o que existe, incluindo edições manuais. Continuar?`))) return
+        // Avisa antes de começar se a quota de hoje não chegar para tudo.
+        else if (restam != null && restam < custo && !(await confirmar(`Gerar tudo usa ≈ ${custo} pedidos e só restam ≈ ${restam} hoje: alguns módulos podem ficar por fazer. Continuar?`))) return
         void gerarTudo(trip, { refazer, pauseMs: pausaMs })
       }}>
       <Rocket size={16} />{faltam === 0 ? 'Refazer tudo' : 'Gerar tudo'}

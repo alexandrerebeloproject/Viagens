@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { confirmar } from '@/lib/dialogs'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, ExternalLink, FileText, Image as Img, Paperclip, Trash2 } from 'lucide-react'
-import { db } from '@/lib/db'
+import { db, patchTrip } from '@/lib/db'
 import { novoFicheiro, tamanhoLegivel } from '@/lib/planoFinal'
 import type { Ficheiro } from '@/lib/types'
 
@@ -21,10 +21,13 @@ const descarregar = (f: Ficheiro) => {
 export default function Ficheiros({ tripId, itemId, rotulo = 'Anexar ficheiros' }: { tripId: string; itemId?: string; rotulo?: string }) {
   const lista = useLiveQuery(() => db.ficheiros.where('tripId').equals(tripId).filter((f) => f.itemId === itemId).toArray(), [tripId, itemId])
   const input = useRef<HTMLInputElement>(null)
+  // Marca a viagem como alterada: assim a cópia automática e o lembrete de cópia contam com os ficheiros.
+  const marcarAlterada = () => patchTrip(tripId, () => ({})).catch(() => undefined)
 
   const adicionar = async (files: FileList | null) => {
     if (!files?.length) return
     await db.ficheiros.bulkAdd([...files].map((f) => novoFicheiro(tripId, f, itemId)))
+    await marcarAlterada()
     void navigator.storage?.persist?.()
     if (input.current) input.current.value = ''
   }
@@ -40,7 +43,7 @@ export default function Ficheiros({ tripId, itemId, rotulo = 'Anexar ficheiros' 
               <span className="text-xs text-slate-500">{tamanhoLegivel(f.tamanho)}</span>
               <button type="button" aria-label={`Abrir ${f.nome}`} onClick={() => abrir(f)}><ExternalLink size={16} /></button>
               <button type="button" aria-label={`Descarregar ${f.nome}`} onClick={() => descarregar(f)}><Download size={16} /></button>
-              <button type="button" aria-label={`Apagar ${f.nome}`} onClick={async () => { if (await confirmar(`Apagar o ficheiro "${f.nome}"?`)) void db.ficheiros.delete(f.id) }}><Trash2 size={16} className="text-red-600" /></button>
+              <button type="button" aria-label={`Apagar ${f.nome}`} onClick={async () => { if (await confirmar(`Apagar o ficheiro "${f.nome}"?`)) void db.ficheiros.delete(f.id).then(marcarAlterada) }}><Trash2 size={16} className="text-red-600" /></button>
             </li>
           ))}
         </ul>

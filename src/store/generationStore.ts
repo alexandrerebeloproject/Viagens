@@ -3,6 +3,7 @@ import { db, saveModule } from '@/lib/db'
 import { createProvider } from '@/lib/llm'
 import { LLMError } from '@/lib/llm/errors'
 import { runModule, type ModuleDef } from '@/lib/llm/runModule'
+import { comReutilizacao } from '@/lib/llm/reutilizar'
 import { connectionsDef } from '@/lib/modules/connections'
 import { PASSOS, planearTudo, type Progresso } from '@/lib/orchestrator'
 import type { ModuleKey, Trip } from '@/lib/types'
@@ -31,6 +32,18 @@ export const chaveTarefa = (tripId: string, key: string) => `${tripId}:${key}`
 const aborts = new Map<string, AbortController>()
 const vazio: TarefaModulo = { running: false, progress: '', error: null }
 const planoVazio: TarefaPlano = { running: false, prog: null, msg: '', erro: '' }
+
+/** Corre um módulo reaproveitando pesquisas iguais (exceto ao regenerar). Se a resposta não prestar, esquece a pesquisa. */
+async function correr<T, U>(def: ModuleDef<T, U>, trip: Trip, o: { fresco: boolean; signal: AbortSignal; onProgress: (m: string) => void; provider?: ReturnType<typeof createProvider> }) {
+  const { settings } = useSettings.getState()
+  const r = comReutilizacao(o.provider ?? createProvider(settings), { model: `${settings.provider}:${settings.model}`, pesquisaWeb: settings.pesquisaWeb !== false, fresco: o.fresco })
+  try {
+    return await runModule(def, trip, r.provider, { model: settings.model, signal: o.signal, onProgress: o.onProgress })
+  } catch (e) {
+    if (e instanceof LLMError && e.kind === 'invalid') await r.esquecer()
+    throw e
+  }
+}
 
 export const useGeneration = create<GenState>()((set, get) => {
   const setModulo = (k: string, p: Partial<TarefaModulo>) =>
@@ -78,10 +91,7 @@ export const useGeneration = create<GenState>()((set, get) => {
       aborts.set(k, ctrl)
       setModulo(k, { running: true, progress: '', error: null })
       try {
-        const { settings } = useSettings.getState()
-        const r = await runModule(def, trip, createProvider(settings), {
-          model: settings.model, signal: ctrl.signal, onProgress: (m) => setModulo(k, { progress: m }),
-        })
+        const r = await correr(def, trip, { fresco: !!trip.modules[def.key], signal: ctrl.signal, onProgress: (m) => setModulo(k, { progress: m }) })
         await saveModule(trip.id, def.key, r)
       } catch (e) {
         if (!(e instanceof LLMError && e.kind === 'cancelled')) setModulo(k, { error: e as Error })
@@ -114,9 +124,7 @@ export const useGeneration = create<GenState>()((set, get) => {
           runStep: async (key, t) => {
             const passo = PASSOS.find((p) => p.key === key)!
             setPlano(id, { msg: `${passo.label}: a pesquisar e organizar…` })
-            const r = await runModule(passo.def, t, provider, {
-              model: settings.model, signal: ctrl.signal, onProgress: (m) => setPlano(id, { msg: `${passo.label}: ${m}` }),
-            })
+            const r = await correr(passo.def, t, { provider, fresco: !!opts.refazer || !!t.modules[key], signal: ctrl.signal, onProgress: (m) => setPlano(id, { msg: `${passo.label}: ${m}` }) })
             await saveModule(id, key, r)
           },
         }, {

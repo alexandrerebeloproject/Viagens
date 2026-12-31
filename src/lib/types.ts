@@ -88,8 +88,10 @@ export interface Trip {
   planoFinal?: PlanoFinal
   /** Opções guardadas para decidir depois (♡), por nome. Não contam para o orçamento. */
   guardados?: string[]
-  /** Preço por noite que o utilizador viu no site de reservas, por nome do hotel. */
-  precosVistos?: Record<string, { valor: number; em: string }>
+  /** Preços por noite que o utilizador viu nos sites de reservas, por nome do hotel. `valor` é o mais barato. */
+  precosVistos?: Record<string, PrecoVisto>
+  /** Idades das crianças, pedidas para ir buscar preços. */
+  idadesCriancas?: number[]
   /** Histórico das estimativas (ponto médio por noite) a cada geração dos hotéis, por nome. */
   historicoPrecos?: Record<string, { em: string; valor: number }[]>
   /** Despesas reais registadas durante a viagem. */
@@ -117,6 +119,8 @@ export interface Escolha {
   estimativa?: { min: number; max: number }
   /** true quando o utilizador alterou o preço (já não é a estimativa da app). */
   precoAjustado?: boolean
+  /** O preço veio da comparação entre sites (acompanha o mais barato registado). */
+  precoDoSite?: boolean
   unidade: UnidadePreco
   /** Nº de noites, refeições, bilhetes por pessoa, etc. */
   quantidade: number
@@ -126,6 +130,24 @@ export interface Escolha {
   reservado: boolean
   reservadoEm?: string
   criadaEm: string
+}
+
+export type SitePreco = 'booking' | 'trivago' | 'google' | 'expedia' | 'hotels' | 'outro'
+export interface PrecoSite {
+  valor: number
+  em: string
+  /** Datas e hóspedes em que foi visto. */
+  para?: string
+  /** Preço trazido pela app (trivago), com a ligação para a oferta e as condições. */
+  auto?: boolean
+  url?: string
+  condicoes?: string
+}
+export interface PrecoVisto {
+  valor: number
+  em: string
+  /** Preço em cada site: um dos `SitePreco` ou o nome de outro site. Ausente nas viagens antigas (um só preço). */
+  sites?: Record<string, PrecoSite>
 }
 
 export type Provider = 'gemini' | 'anthropic'
@@ -146,6 +168,8 @@ export interface Settings {
   /** Limites de quota do Gemini definidos pelo utilizador (por omissão: valores de referência por modelo). */
   quotaLimites?: { pedidosDia?: number; pesquisasDia?: number; pedidosMin?: number; tokensMin?: number }
   guardados?: Partial<Record<Provider, { apiKey: string; model: string }>>
+  /** Data da última cópia de segurança (exportação manual ou automática). */
+  ultimaCopia?: string
 }
 
 export interface CacheEntry { key: string; value: unknown; expiresAt: number }

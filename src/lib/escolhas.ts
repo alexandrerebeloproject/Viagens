@@ -107,7 +107,7 @@ export function marcarReservado(lista: Escolha[], id: string, reservado: boolean
 }
 
 export function ajustarPreco(lista: Escolha[], id: string, preco: number): Escolha[] {
-  return atualizarEscolha(lista, id, { preco: Math.max(0, preco), precoAjustado: true })
+  return atualizarEscolha(lista, id, { preco: Math.max(0, preco), precoAjustado: true, precoDoSite: false })
 }
 
 /** Heurística para classificar blocos do itinerário. */

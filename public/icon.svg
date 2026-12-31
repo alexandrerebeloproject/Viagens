@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0ea5e9"/><path d="M96 300l320-132-84 196-64-52-60 64-8-84z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2742"/><stop offset="1" stop-color="#0a0f1e"/></linearGradient>
+    <radialGradient id="brilho" cx=".5" cy=".95" r=".7"><stop offset="0" stop-color="#e2b86b" stop-opacity=".45"/><stop offset="1" stop-color="#e2b86b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ouro" gradientUnits="userSpaceOnUse" x1="128" y1="140" x2="384" y2="396"><stop offset="0" stop-color="#f7dc9a"/><stop offset=".55" stop-color="#e2b86b"/><stop offset="1" stop-color="#b8862f"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fundo)"/>
+  <rect width="512" height="512" rx="112" fill="url(#brilho)"/>
+  <g fill="none" stroke="url(#ouro)" stroke-linecap="round">
+    <circle cx="256" cy="268" r="128" stroke-width="16"/>
+    <ellipse cx="256" cy="268" rx="56" ry="128" stroke-width="10"/>
+    <line x1="256" y1="140" x2="256" y2="396" stroke-width="10"/>
+    <path d="M136 222 Q256 252 376 222" stroke-width="10"/>
+    <path d="M136 314 Q256 284 376 314" stroke-width="10"/>
+    <line x1="128" y1="268" x2="384" y2="268" stroke-width="10"/>
+  </g>
+  <path d="M92 352 C 60 220, 180 92, 340 104" fill="none" stroke="#f6e3b4" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 24" opacity=".9"/>
+  <g transform="translate(392 118) rotate(72) scale(5.4) translate(-11.5 -12)">
+    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fff8e6" stroke="#0d1426" stroke-width=".9" stroke-linejoin="round"/>
+  </g>
+</svg>

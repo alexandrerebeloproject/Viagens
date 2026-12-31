@@ -16,7 +16,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: "Rabbelo's Travel — Consultor de Viagens Pessoal",
         short_name: "Rabbelo's",
@@ -30,14 +30,15 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,jpg}'],
-        // Bibliotecas pesadas só de exportação (Excel/PDF/ZIP) não entram na instalação inicial:
+        // Bibliotecas de exportação (Excel/PDF/ZIP) e o mapa-mundo decorativo não entram na instalação inicial:
         // ficam em cache na primeira vez que forem usadas.
-        globIgnores: ['**/exceljs*.js', '**/jspdf*.js', '**/html2canvas*.js', '**/jszip*.js', '**/purify*.js', '**/index.es-*.js'],
+        globIgnores: ['**/land-50m*.js', '**/exceljs*.js', '**/jspdf*.js', '**/html2canvas*.js', '**/jszip*.js', '**/purify*.js', '**/index.es-*.js'],
         runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.includes('/assets/') && url.pathname.endsWith('.js'), handler: 'CacheFirst', options: { cacheName: 'modulos-exportacao', expiration: { maxEntries: 40 } } }],
         navigateFallback: 'index.html',
       },

@@ -1,0 +1,68 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "isError": false,
+  "structuredContent": {
+   "accommodations": [
+    {
+     "accommodation_name": "Hotel Artemide",
+     "country_city": "Roma, Itália",
+     "deals": [
+      {
+       "advertiser": "Booking.com",
+       "price_per_night": "408€",
+       "price_per_stay": "1,632€",
+       "currency": "EUR",
+       "deal_url": "https://www.trivago.pt/pt/lm/hotel-artemide-roma?n=0",
+       "price_attributes": [
+        {
+         "id": "roomOnly",
+         "name": "Pequeno-almoço não incluído."
+        },
+        {
+         "id": "nonRefundable",
+         "name": "Não reembolsável"
+        }
+       ]
+      },
+      {
+       "advertiser": "Prestigia",
+       "price_per_night": "490€",
+       "price_per_stay": "1,961€",
+       "currency": "EUR",
+       "deal_url": "https://www.trivago.pt/pt/lm/hotel-artemide-roma?n=1",
+       "price_attributes": [
+        {
+         "id": "roomOnly",
+         "name": "Pequeno-almoço não incluído."
+        },
+        {
+         "id": "nonRefundable",
+         "name": "Não reembolsável"
+        }
+       ]
+      },
+      {
+       "advertiser": "sembo",
+       "price_per_night": "471€",
+       "price_per_stay": "1,885€",
+       "currency": "EUR",
+       "deal_url": "https://www.trivago.pt/pt/lm/hotel-artemide-roma?n=2",
+       "price_attributes": [
+        {
+         "id": "roomOnly",
+         "name": "Pequeno-almoço não incluído."
+        },
+        {
+         "id": "nonRefundable",
+         "name": "Não reembolsável"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, Compass, Download, MapPin, Plus, Ticket, Upload } from 'lucide-react'
+import { ArrowRight, CalendarClock, ChevronRight, ClipboardList, Compass, Download, MapPin, Plus, ShieldAlert, ShieldCheck, Ticket, Upload } from 'lucide-react'
 import DestinoFoto from '@/components/DestinoFoto'
 import RotaMapa, { useCoordenadas } from '@/components/RotaMapa'
 import { nomesDaRota } from '@/lib/pontosRota'
 import { db, exportBackup, importTrips } from '@/lib/db'
+import { avisoCopia, registarCopia, retomarCopiaAutomatica, useEstadoCopia } from '@/lib/copias'
+import { useSettings } from '@/store/settingsStore'
+import Lembretes from '@/components/Lembretes'
 import { daysBetween, daysUntil, formatDate } from '@/lib/format'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -15,6 +18,12 @@ export default function Home() {
   const trips = useLiveQuery(() => db.trips.orderBy('updatedAt').reverse().toArray(), [])
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
+  const ultimaCopia = useSettings((st) => st.settings.ultimaCopia)
+  const estadoCopia = useEstadoCopia()
+  const exportar = async () => {
+    downloadText(await exportBackup(trips ?? []), 'viagens-backup.json', 'application/json')
+    await registarCopia()
+  }
 
   const onImport = async (file?: File) => {
     if (!file) return
@@ -52,7 +61,7 @@ export default function Home() {
               <div className="anim-up flex flex-wrap gap-2 pt-1" style={atraso(0.2)}>
                 <Link to="/nova"><Button className="px-5 py-2.5"><Plus size={16} />Nova viagem<ArrowRight size={16} /></Button></Link>
                 <Button variant="secondary" className="!border-white/25 !bg-white/10 !text-white" onClick={() => fileRef.current?.click()}><Download size={16} />Importar</Button>
-                <Button variant="secondary" className="!border-white/25 !bg-white/10 !text-white" disabled={!trips?.length} onClick={async () => downloadText(await exportBackup(trips ?? []), 'viagens-backup.json', 'application/json')}><Upload size={16} />Exportar</Button>
+                <Button variant="secondary" className="!border-white/25 !bg-white/10 !text-white" disabled={!trips?.length} onClick={() => void exportar()}><Upload size={16} />Exportar</Button>
               </div>
             </div>
             {sel && (
@@ -111,6 +120,25 @@ export default function Home() {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Importar ficheiro" onChange={(e) => void onImport(e.target.files?.[0])} />
       </section>
       {msg && <p role="status" className="text-sm">{msg}</p>}
+      <Lembretes trips={visiveis} />
+      {(() => {
+        if (estadoCopia.estado === 'permissao') return (
+          <div role="status" className="vidro flex flex-wrap items-center justify-between gap-3 rounded-2xl border-gold/40 p-3 text-sm">
+            <span className="flex items-center gap-2"><ShieldCheck size={18} className="text-gold" aria-hidden="true" />A cópia automática para «{estadoCopia.ficheiro}» está em pausa: o browser pede autorização de novo.</span>
+            <Button variant="secondary" onClick={() => void retomarCopiaAutomatica()}>Retomar cópia</Button>
+          </div>
+        )
+        const aviso = avisoCopia({ ultimaCopia, ultimaAlteracao: trips?.[0]?.updatedAt, nViagens: trips?.length ?? 0 })
+        return aviso && estadoCopia.estado !== 'ok' ? (
+          <div role="status" className="vidro flex flex-wrap items-center justify-between gap-3 rounded-2xl border-amber-400/50 p-3 text-sm">
+            <span className="flex items-center gap-2"><ShieldAlert size={18} className="text-amber-500" aria-hidden="true" />{aviso}</span>
+            <span className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => void exportar()}><Upload size={16} />Exportar agora</Button>
+              <Link to="/definicoes#copias"><Button variant="secondary">Cópia automática</Button></Link>
+            </span>
+          </div>
+        ) : null
+      })()}
       {trips && trips.length === 0 && (
         <Card className="space-y-3 py-10 text-center"><Compass size={40} className="mx-auto text-gold" style={{ animation: 'float 4s ease-in-out infinite' }} /><p>Ainda não tens viagens.</p><Link to="/nova"><Button>Planear a primeira viagem</Button></Link></Card>
       )}
