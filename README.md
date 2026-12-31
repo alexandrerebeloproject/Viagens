@@ -113,7 +113,8 @@ Redesenho só visual (a lógica e as funcionalidades são as mesmas): paleta oce
 - **Comparar lado a lado** até 4 hotéis (preço, total, nota, bairro, transportes, prós e contras).
 - **Guardar ♡** (para decidir depois, não conta para o orçamento) é diferente de **Escolher** (entra em «Minhas escolhas»).
 - **Vi o preço real**: escreve o preço que encontraste no site; passa a ser usado no total, na ordenação e ao escolher.
-- **Ver preço em**: Booking, Trivago, Google Hotéis, Expedia, Hotels.com, TripAdvisor e mapa.
+- **Comparar preços entre sites**: em cada hotel (e em «Procurar um hotel»), abre Booking, Trivago, Google Hotéis, Expedia, Hotels.com ou o site do hotel, escreve o preço que vês (por noite ou total da estadia) e a app assinala o mais barato e quanto poupas. «Preços que já comparaste» junta todos os hotéis numa tabela. Os preços são os que escreves: a app não os vai buscar sozinha. Se mudares as datas ou o número de pessoas, deixam de contar.
+- **TripAdvisor e mapa** em cada hotel.
 - **Tendência**: cada vez que regeneras, a app guarda a estimativa e mostra ↑/↓ face à anterior.
 
 ## Navegação

@@ -88,8 +88,8 @@ export interface Trip {
   planoFinal?: PlanoFinal
   /** Opções guardadas para decidir depois (♡), por nome. Não contam para o orçamento. */
   guardados?: string[]
-  /** Preço por noite que o utilizador viu no site de reservas, por nome do hotel. */
-  precosVistos?: Record<string, { valor: number; em: string }>
+  /** Preços por noite que o utilizador viu nos sites de reservas, por nome do hotel. `valor` é o mais barato. */
+  precosVistos?: Record<string, PrecoVisto>
   /** Histórico das estimativas (ponto médio por noite) a cada geração dos hotéis, por nome. */
   historicoPrecos?: Record<string, { em: string; valor: number }[]>
   /** Despesas reais registadas durante a viagem. */
@@ -117,6 +117,8 @@ export interface Escolha {
   estimativa?: { min: number; max: number }
   /** true quando o utilizador alterou o preço (já não é a estimativa da app). */
   precoAjustado?: boolean
+  /** O preço veio da comparação entre sites (acompanha o mais barato registado). */
+  precoDoSite?: boolean
   unidade: UnidadePreco
   /** Nº de noites, refeições, bilhetes por pessoa, etc. */
   quantidade: number
@@ -126,6 +128,14 @@ export interface Escolha {
   reservado: boolean
   reservadoEm?: string
   criadaEm: string
+}
+
+export type SitePreco = 'booking' | 'trivago' | 'google' | 'expedia' | 'hotels' | 'outro'
+export interface PrecoVisto {
+  valor: number
+  em: string
+  /** Preço em cada site. `para` = datas e hóspedes em que foi visto. Ausente nas viagens antigas (um só preço). */
+  sites?: Partial<Record<SitePreco, { valor: number; em: string; para?: string }>>
 }
 
 export type Provider = 'gemini' | 'anthropic'

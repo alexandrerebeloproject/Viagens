@@ -3,12 +3,15 @@
 // Correr: npm run build && npm run e2e
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const fx = JSON.parse(readFileSync(new URL('../src/test/fixtures/roma-modulos.json', import.meta.url), 'utf8'))
 const PORT = 4179
 const URL_BASE = `http://localhost:${PORT}/Viagens/`
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
+// O Vite corre diretamente (sem «npx» pelo meio), para que o kill no fim o feche mesmo.
+const vite = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url))
+const server = spawn(process.execPath, [vite, 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
 const stop = () => server.kill()
 process.on('exit', stop)
 

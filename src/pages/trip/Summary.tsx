@@ -5,7 +5,7 @@ import { GerarTudoButton } from '@/components/GenerationBar'
 import Forecast from '@/components/Forecast'
 import { Card } from '@/components/ui/Card'
 import { Section } from '@/components/Section'
-import { kpis, documentosUrgentes } from '@/lib/dashboard'
+import { kpis, documentosUrgentes, legendaGasto } from '@/lib/dashboard'
 import { resumoEscolhas } from '@/lib/escolhas'
 import { formatDate, formatMoney } from '@/lib/format'
 import { eConflito, todosInsights } from '@/lib/insights'
@@ -84,7 +84,7 @@ export default function Summary({ trip, pausaMs }: { trip: Trip; pausaMs?: numbe
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Facto rotulo="Orçamento" valor={k.orcamento ? formatMoney(k.orcamento, k.moeda) : '—'} sub={k.orcamento ? undefined : 'Não definido'} />
           <Facto rotulo="Gasto previsto" valor={k.gastoPrevisto != null ? formatMoney(k.gastoPrevisto, k.moeda) : '—'}
-            sub={k.comparacao.estado === 'excedido' ? `Excede em ${formatMoney(-k.comparacao.diferenca, k.moeda)}` : k.comparacao.estado === 'dentro' ? `Sobram ${formatMoney(k.comparacao.diferenca, k.moeda)}` : 'Gera o Orçamento'} />
+            sub={legendaGasto(k)} />
           <Facto rotulo="Minhas escolhas" valor={esc.n ? formatMoney(esc.total, trip.moeda) : '—'} sub={esc.n ? `${esc.n} escolha(s) · ${esc.nReservadas} reservada(s)` : 'Ainda sem escolhas'} />
           <Facto rotulo="Reservas" valor={`${k.reservasFeitas} feitas`} sub={`${proximos} por reservar`} />
         </div>

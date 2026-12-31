@@ -24,7 +24,8 @@ const CURTO: Record<string, string> = { '/viagens': 'Viagens', '/em-viagem': 'Vi
 /** Separador do cabeçalho: ícone por cima do nome; o ativo fica num «cartão» de vidro com rebordo dourado. */
 const separador = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'group flex min-w-[4.75rem] flex-col items-center gap-1 rounded-2xl border px-3 py-2 text-[11px] font-semibold transition duration-200',
+    // Entre 1024 e 1279 px não cabem os nomes completos: usa os curtos.
+    'group flex flex-col items-center gap-1 rounded-2xl border px-2 py-2 text-[11px] font-semibold transition duration-200 xl:min-w-[4.75rem] xl:px-3',
     isActive
       ? 'border-gold/70 bg-white/70 text-gold-deep shadow-[0_0_24px_-6px_rgb(226_184_107/.6)] dark:bg-white/10 dark:text-gold-soft'
       : 'border-transparent text-slate-600 hover:bg-white/50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[.07] dark:hover:text-white',
@@ -56,7 +57,11 @@ export default function Layout() {
           <span aria-hidden="true" className="hidden h-8 w-px bg-slate-300 lg:block dark:bg-white/15" />
           <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Principal">
             {items.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end} className={separador}><Icon size={18} className="transition group-hover:scale-110" aria-hidden="true" /><span className="whitespace-nowrap">{label}</span></NavLink>
+              <NavLink key={to} to={to} end={end} aria-label={label} title={label} className={separador}>
+                <Icon size={18} className="transition group-hover:scale-110" aria-hidden="true" />
+                <span className="whitespace-nowrap xl:hidden">{CURTO[to] ?? label}</span>
+                <span className="hidden whitespace-nowrap xl:inline">{label}</span>
+              </NavLink>
             ))}
           </nav>
           <button type="button" onClick={som.alternar} aria-pressed={som.ativo} aria-label={som.ativo ? 'Desligar sons' : 'Ligar sons'} title={`Sons ${som.ativo ? 'ligados' : 'desligados'}`}
@@ -71,11 +76,11 @@ export default function Layout() {
       {/* Doca inferior (telemóvel e tablet): mosaicos de vidro, com «Nova» em destaque ao centro */}
       <nav
         aria-label="Principal"
-        className="vidro fixed inset-x-2 bottom-2 z-30 flex items-stretch gap-1 rounded-[1.75rem] p-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] lg:hidden"
+        className="vidro fixed inset-x-2 bottom-2 z-30 flex items-stretch gap-0.5 rounded-[1.75rem] p-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] lg:hidden"
       >
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => cn(
-            'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl border px-0.5 py-1.5 text-[10px] font-semibold transition',
+            'flex min-w-0 flex-auto flex-col items-center justify-center gap-0.5 rounded-2xl border py-1.5 text-[10px] font-semibold transition',
             to === '/nova'
               ? 'btn-ouro -my-3 py-3 ring-4 ring-white/40 dark:ring-slate-950/50'
               : isActive ? 'border-gold/60 bg-white/70 text-gold-deep dark:bg-white/10 dark:text-gold-soft' : 'border-transparent text-slate-500 dark:text-slate-300',

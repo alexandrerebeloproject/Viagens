@@ -8,6 +8,7 @@ export interface LinkParams {
   checkout?: string
   adultos?: number
   criancas?: number
+  quartos?: number
   iataOrigem?: string
   iataDestino?: string
 }
@@ -23,7 +24,7 @@ export function toSkyscannerDate(iso: string): string {
 }
 
 export function bookingUrl(p: LinkParams): string {
-  const q = new URLSearchParams({ ss: p.destino, group_adults: String(p.adultos ?? 2), group_children: String(p.criancas ?? 0), no_rooms: '1' })
+  const q = new URLSearchParams({ ss: p.destino, group_adults: String(p.adultos ?? 2), group_children: String(p.criancas ?? 0), no_rooms: String(p.quartos ?? 1) })
   if (p.checkin) q.set('checkin', p.checkin)
   if (p.checkout) q.set('checkout', p.checkout)
   return `https://www.booking.com/searchresults.pt-pt.html?${q}`
@@ -51,14 +52,14 @@ export function trivagoUrl(p: LinkParams): string {
 }
 
 export function expediaUrl(p: LinkParams): string {
-  const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: '1' })
+  const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: String(p.quartos ?? 1) })
   if (p.checkin) q.set('startDate', p.checkin)
   if (p.checkout) q.set('endDate', p.checkout)
   return `https://www.expedia.com/Hotel-Search?${q}`
 }
 
 export function hotelsComUrl(p: LinkParams): string {
-  const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: '1' })
+  const q = new URLSearchParams({ destination: p.destino, adults: String(p.adultos ?? 2), rooms: String(p.quartos ?? 1) })
   if (p.checkin) q.set('startDate', p.checkin)
   if (p.checkout) q.set('endDate', p.checkout)
   return `https://www.hotels.com/Hotel-Search?${q}`
@@ -68,6 +69,9 @@ export function googleHotelsUrl(p: LinkParams): string {
   const datas = p.checkin && p.checkout ? ` de ${p.checkin} a ${p.checkout}` : ''
   return `https://www.google.com/travel/search?q=${e(`hotéis em ${p.destino}${datas}`)}`
 }
+
+/** O site do próprio hotel (às vezes mais barato do que os intermediários). */
+export const siteOficialUrl = (nome: string, destino: string) => google(`${nome} ${destino} site oficial`)
 
 export function skyscannerUrl(p: LinkParams): string {
   const o = p.iataOrigem?.trim().toLowerCase()
@@ -214,6 +218,6 @@ export function tripLinkParams(
 ): LinkParams {
   return {
     destino: trip.destino, origem: trip.origem, checkin: trip.dataInicio, checkout: trip.dataFim,
-    adultos: trip.perfil.adultos, criancas: trip.perfil.criancas, ...iata,
+    adultos: trip.perfil.adultos, criancas: trip.perfil.criancas, quartos: Math.max(1, Math.ceil(trip.perfil.adultos / 2)), ...iata,
   }
 }

@@ -1,5 +1,5 @@
 import { compararOrcamento, parcelas, total, type Comparacao } from './budget'
-import { daysUntil } from './format'
+import { daysUntil, formatMoney } from './format'
 import { dataDoDia, deslocacaoTotalMin } from './itineraryView'
 import { numeroDeDias } from './prompts/itinerary'
 import type { BudgetData } from './schemas/budget'
@@ -38,6 +38,13 @@ export function kpis(trip: Trip, agora = new Date()): Kpis {
     diasAtePartida: daysUntil(trip.dataInicio, agora),
     moeda: trip.moeda,
   }
+}
+
+export function legendaGasto({ gastoPrevisto, comparacao, moeda }: Kpis): string {
+  if (gastoPrevisto == null) return 'Gera o Orçamento'
+  if (comparacao.estado === 'excedido') return `Excede em ${formatMoney(-comparacao.diferenca, moeda)}`
+  if (comparacao.estado === 'dentro') return `Sobram ${formatMoney(comparacao.diferenca, moeda)}`
+  return 'Sem orçamento definido'
 }
 
 export function gastoPorCategoria(trip: Trip): { nome: string; valor: number }[] {

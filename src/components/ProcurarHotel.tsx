@@ -1,14 +1,16 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Check, Search } from 'lucide-react'
 import DeepLinkButtons from './DeepLinkButtons'
+import PrecosPorSite from './PrecosPorSite'
 import { Button } from './ui/Button'
 import { Field } from './ui/Field'
 import { patchTrip } from '@/lib/db'
-import { bookingUrl, expediaUrl, hotelPaginaUrl, hotelsComUrl, mapsSearchUrl, safeHttpsUrl, tripAdvisorUrl, tripLinkParams, trivagoUrl } from '@/lib/deeplinks'
+import { mapsSearchUrl, safeHttpsUrl, tripAdvisorUrl } from '@/lib/deeplinks'
 import { noitesDa, procurarEscolha, quartosDa } from '@/lib/escolhas'
 import { formatMoney } from '@/lib/format'
 import { midMoney } from '@/lib/money'
 import { mesmaCoisa } from '@/lib/nomes'
+import { melhorPreco, precosDoHotel, rotuloSite, urlsDoHotel } from '@/lib/precos'
 import type { Hotel } from '@/lib/schemas/hotels'
 import type { Escolha, Trip } from '@/lib/types'
 
@@ -33,7 +35,8 @@ export default function ProcurarHotel({ trip, hoteis = [], onVer }: { trip: Trip
   const q = nome.trim()
   const naLista = hotelNaLista(hoteis, q)
   const jaEscolhido = q.length >= 3 ? procurarEscolha(trip, naLista?.nome ?? q) : undefined
-  const lp = { ...tripLinkParams(trip), destino: `${q}, ${trip.destino}` }
+  const urls = urlsDoHotel(trip, naLista?.nome ?? q)
+  const comparado = q.length >= 3 ? melhorPreco(precosDoHotel(trip, naLista?.nome ?? q)) : undefined
   const valor = preco.trim() === '' ? undefined : Number(preco.replace(',', '.'))
 
   const adicionar = async (e: FormEvent) => {
@@ -44,15 +47,17 @@ export default function ProcurarHotel({ trip, hoteis = [], onVer }: { trip: Trip
     if (jaEscolhido) return setMsg(`«${jaEscolhido.nome}» já está nas tuas escolhas.`)
     const linkOk = safeHttpsUrl(link.trim())
     // Na lista da app e sem preço: usa a estimativa (ajustável depois em «Minhas escolhas»).
-    const estimado = naLista && valor == null ? naLista.precoMedioNoite : undefined
+    const usarComparado = valor == null ? comparado : undefined
+    const estimado = naLista && valor == null && !usarComparado ? naLista.precoMedioNoite : undefined
     const nova: Escolha = {
       id: crypto.randomUUID(), categoria: 'hotel', nome: naLista?.nome ?? q, origem: naLista ? 'sugerida' : 'manual',
-      preco: valor ?? Math.round(midMoney(estimado) ?? 0), moeda: valor == null && estimado ? estimado.moeda : trip.moeda, precoAjustado: valor != null,
-      unidade: 'noite', quantidade: Math.max(1, noites || 1), link: linkOk ?? bookingUrl(lp),
+      preco: valor ?? usarComparado?.valor ?? Math.round(midMoney(estimado) ?? 0), moeda: estimado ? estimado.moeda : trip.moeda, precoAjustado: valor != null || !!usarComparado,
+      ...(usarComparado ? { precoDoSite: true } : {}),
+      unidade: 'noite', quantidade: Math.max(1, noites || 1), link: linkOk ?? urls[usarComparado?.site ?? 'booking'],
       ...(notas.trim() ? { notas: notas.trim() } : {}), reservado: false, criadaEm: new Date().toISOString(),
     }
     await patchTrip(trip.id, (t) => ({ escolhas: [...(t.escolhas ?? []), nova] }))
-    setMsg(`«${naLista?.nome ?? q}» adicionado às tuas escolhas.${valor == null && !naLista ? ' Indica o preço em «Minhas escolhas» quando o souberes.' : ''}`)
+    setMsg(`«${naLista?.nome ?? q}» adicionado às tuas escolhas.${valor == null && !naLista && !usarComparado ? ' Indica o preço em «Minhas escolhas» quando o souberes.' : ''}`)
     setNome(''); setPreco(''); setLink(''); setNotas('')
   }
 
@@ -74,20 +79,13 @@ export default function ProcurarHotel({ trip, hoteis = [], onVer }: { trip: Trip
               <p className="text-sm">Este hotel está na lista da app ({formatMoney(Math.round(midMoney(naLista.precoMedioNoite) ?? 0), naLista.precoMedioNoite.moeda)}/noite, estimativa).
                 {onVer && <> <button type="button" className="font-medium text-sky-700 underline dark:text-sky-400" onClick={() => onVer(naLista.nome)}>Ver na lista</button></>}</p>
             )}
-            <div>
-              <p className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">Procurar «{q}» em:</p>
-              <DeepLinkButtons links={[
-                { id: 'b', label: 'Booking.com', url: bookingUrl(lp) },
-                { id: 'g', label: 'Google Hotéis', url: hotelPaginaUrl(q, tripLinkParams(trip)) },
-                { id: 'tv', label: 'Trivago', url: trivagoUrl(lp) },
-                { id: 'e', label: 'Expedia', url: expediaUrl(lp) },
-                { id: 'hc', label: 'Hotels.com', url: hotelsComUrl(lp) },
-                { id: 't', label: 'TripAdvisor', url: tripAdvisorUrl(`${q} ${trip.destino}`) },
-                { id: 'm', label: 'Mapa', url: mapsSearchUrl(`${q}, ${trip.destino}`) },
-              ]} />
-            </div>
+            <PrecosPorSite trip={trip} nome={naLista?.nome ?? q} moeda={naLista?.precoMedioNoite.moeda ?? trip.moeda} />
+            <DeepLinkButtons links={[
+              { id: 't', label: 'TripAdvisor', url: tripAdvisorUrl(`${q} ${trip.destino}`) },
+              { id: 'm', label: 'Mapa', url: mapsSearchUrl(`${q}, ${trip.destino}`) },
+            ]} />
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={`Preço por noite (${trip.moeda})`} hint={valor ? `Total: ${formatMoney(Math.round(valor * Math.max(1, noites || 1) * quartosDa(trip)), trip.moeda)} (${quartosDa(trip)} quarto(s))` : naLista ? 'Vazio = usa a estimativa da app' : 'Opcional: podes indicá-lo depois'}>
+              <Field label={`Preço por noite (${trip.moeda})`} hint={valor ? `Total: ${formatMoney(Math.round(valor * Math.max(1, noites || 1) * quartosDa(trip)), trip.moeda)} (${quartosDa(trip)} quarto(s))` : comparado ? `Vazio = usa o mais barato que registaste (${formatMoney(Math.round(comparado.valor), trip.moeda)}, ${rotuloSite(comparado.site)})` : naLista ? 'Vazio = usa a estimativa da app' : 'Opcional: podes indicá-lo depois'}>
                 <input inputMode="decimal" value={preco} onChange={(e) => setPreco(e.target.value)} placeholder="Ex.: 85" />
               </Field>
               <Field label="Noites"><input type="number" min={1} value={noites} onChange={(e) => setNoites(Number(e.target.value))} /></Field>

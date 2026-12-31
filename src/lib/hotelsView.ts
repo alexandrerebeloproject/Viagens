@@ -1,3 +1,4 @@
+import { precoVisto } from './precos'
 import { midMoney } from './money'
 import { mesmaCoisa } from './nomes'
 import type { Hotel } from './schemas/hotels'
@@ -102,11 +103,6 @@ export function rotuloNota(n10: number): string {
 }
 
 /** Preço visto pelo utilizador para este hotel, se o indicou. */
-export function precoVisto(trip: Trip, nome: string): number | undefined {
-  const k = Object.keys(trip.precosVistos ?? {}).find((n) => mesmaCoisa(n, nome))
-  return k ? trip.precosVistos![k].valor : undefined
-}
-
 export const precoDeTrip = (trip: Trip): PrecoDe => (h) => precoVisto(trip, h.nome) ?? precoEstimado(h)
 
 /** Total da estadia para o grupo: preço por noite × noites × quartos. */
